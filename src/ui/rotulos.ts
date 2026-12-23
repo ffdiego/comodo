@@ -41,6 +41,7 @@ export const COMODOS: [TipoComodo, string][] = [
 export const DICAS: Record<Ferramenta, string> = {
   parede: 'Clique no começo e no fim da parede.',
   comodo: 'Clique em dois cantos opostos do cômodo, por dentro das paredes.',
+  corte: 'Clique no começo e no fim da linha de corte. Ela pode ficar em um cômodo ou atravessar a casa.',
   porta: 'Clique na parede onde fica a porta.',
   janela: 'Clique na parede onde fica a janela.',
   vidro: 'Clique na parede da porta de vidro.',

@@ -2,7 +2,7 @@ import { T } from '../catalogo';
 import { colocar } from '../acoes/pecas';
 import { e } from '../estado/loja';
 import type { Ponto } from '../modelo/tipos';
-import { cena, cv, svg } from '../ui/vistas';
+import { cena, cv, naTela, svg } from '../ui/vistas';
 import { pontoNaPlanta } from './ponteiro2d';
 
 /** Arrastar uma peça do catálogo e soltar na planta ou no 3D. */
@@ -19,5 +19,9 @@ export function ligarSoltar(): void {
     });
   };
   receber(svg, pontoNaPlanta);
-  receber(cv, (ev) => cena?.noPlano(ev, 0));
+  receber(cv, (ev) => {
+    const v = naTela();
+    // no corte não dá para saber a profundidade: vai para o meio do primeiro cômodo da vista
+    return v.corte ? v.G.comodos[0]?.centro : cena?.noPlano(ev, 0);
+  });
 }

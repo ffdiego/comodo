@@ -1,14 +1,61 @@
-import { CameraIsometrica } from '../cena/camera';
+import { CameraCorte, CameraIsometrica } from '../cena/camera';
 import { Cena } from '../cena/cena';
-import { e, itens, versao } from '../estado/loja';
+import { T } from '../catalogo';
+import { acharCorte, acharItem, cortes, e, faixa, itens, versao } from '../estado/loja';
+import { cortar, isolar, type Visao } from '../geometria';
 import type { Caixa, Ponto, Ponto3 } from '../modelo/tipos';
+import { desenharCorte } from '../planta2d/corte';
 import { desenhar } from '../planta2d/desenhar';
 import { $ } from './dom';
 
 export const svg = document.getElementById('svg') as unknown as SVGSVGElement;
 export const cv = $<HTMLCanvasElement>('iso');
 export const camera = new CameraIsometrica();
+export const cameraCorte = new CameraCorte();
 export const cena = Cena.criar(cv, camera);
+const cotas = document.getElementById('cotas') as unknown as SVGSVGElement;
+
+/** O que aparece na planta: a casa toda ou só o cômodo escolhido. */
+export const visao2d = (): Visao => isolar(e.G, itens(), e.foco, e.sel);
+/** O que aparece na outra vista: o corte aberto, ou o mesmo que a planta. */
+export function visao3d(): Visao {
+  const c = acharCorte(e.corte);
+  return c ? cortar(e.G, itens(), c) : visao2d();
+}
+/** Última vista desenhada, para o que é clicado nela. */
+let mostrada: Visao = { G: e.G, itens: [], soLuz: [] };
+export const naTela = (): Visao => mostrada;
+let mirada = '';
+/** Aponta a câmera para o corte quando ele abre ou muda de lugar. */
+function mirarCorte(v: Visao): void {
+  const c = acharCorte(e.corte);
+  const chave = c && v.corte ? [c.id, c.x1, c.y1, c.x2, c.y2, c.lado, v.corte.ini, v.corte.fim, v.G.H].join() : '';
+  if (cena) cena.camera = v.corte ? cameraCorte : camera;
+  if (!v.corte || chave === mirada) return void (mirada = chave);
+  mirada = chave;
+  const { reta, ini, fim } = v.corte;
+  const m = (ini + fim) / 2;
+  const { H } = v.G;
+  // sobra dos lados para o pé-direito e embaixo para as medidas dos cômodos
+  const l = cv.clientWidth || 700;
+  const a = cv.clientHeight || 450;
+  cameraCorte.mirar(
+    reta.n,
+    [reta.p[0] + reta.d[0] * m, reta.p[1] + reta.d[1] * m, H / 2 - 12],
+    (fim - ini) * (l / Math.max(l * 0.5, l - 100)),
+    H * (a / Math.max(a * 0.4, a - 170)),
+  );
+}
+function desenharCotas(): void {
+  const v = mostrada.corte;
+  if (!v) return void (cotas.innerHTML &&= '');
+  const i = acharItem(e.sel);
+  const [z0, z1] = i ? faixa(i) : [0, 0];
+  const sel =
+    i && mostrada.itens.includes(i) && T[i.t]!.mod !== 'eletrica' ? { centro: [i.x, i.y] as Ponto, z0, z1 } : null;
+  cotas.innerHTML = desenharCorte(v, mostrada.G.H, cameraCorte, cv.clientWidth, cv.clientHeight, sel);
+}
+if (cena) cena.aoPintar = desenharCotas;
 
 /** Parte visível da planta: x, y, largura e altura em cm. */
 export const janela = { v: [0, 0, 100, 100] as [number, number, number, number] };
@@ -19,14 +66,17 @@ export const centro2d = (): Ponto => [janela.v[0] + janela.v[2] / 2, janela.v[1]
 
 /** Redesenha as duas vistas. refaz = algo além da câmera mudou. */
 export function desenharVistas(refaz = true): void {
-  const { G, sel, modo, noite, vista } = e;
+  const { sel, modo, noite, vista } = e;
   const { piso, acab } = versao();
   if (vista !== '3d') {
+    const v = visao2d();
     svg.setAttribute('viewBox', janela.v.join(' '));
     svg.innerHTML = desenhar(
       {
-        G,
-        itens: itens(),
+        G: v.G,
+        itens: v.itens,
+        cortes: cortes().filter((c) => (modo === 'planta' && !e.foco) || c.id === e.corte || c.id === sel),
+        corte: e.corte,
         sel,
         modo,
         noite,
@@ -40,7 +90,20 @@ export function desenharVistas(refaz = true): void {
     );
   }
   if (cena && vista !== '2d') {
-    cena.estado({ G, itens: itens(), noite, sel, piso, acab, modo, paredes: e.inteiras ? 'inteiras' : 'cortadas' });
+    if (refaz || !mostrada.itens.length) mostrada = visao3d();
+    mirarCorte(mostrada);
+    const { G, itens: L, soLuz } = mostrada;
+    cena.estado({
+      G,
+      itens: L,
+      soLuz,
+      noite,
+      sel,
+      piso,
+      acab,
+      modo,
+      paredes: e.inteiras || mostrada.corte ? 'inteiras' : 'cortadas',
+    });
     cena.pedir(refaz);
   }
 }
@@ -68,7 +131,7 @@ export function voar(az: number, el: number, ct: Ponto3, span: number): void {
   };
   animacao = requestAnimationFrame(quadro);
 }
-/** Mostra a planta toda ou o cômodo em foco nas duas vistas. */
+/** Enquadra a casa toda ou o cômodo escolhido nas duas vistas. */
 export function enquadrar(jaNoLugar = true): void {
   const c = e.G.comodos.find((r) => r.id === e.foco);
   const k: Caixa = c ? c.caixa : e.G.caixa;

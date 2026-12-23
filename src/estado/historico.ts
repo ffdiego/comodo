@@ -1,7 +1,7 @@
 import { copia } from '../modelo/texto';
 import type { Planta, Versao } from '../modelo/tipos';
 import { marcar, salvar } from './gravacao';
-import { acharItem, acharParte, atualizar, e, planta, recalcular, versao } from './loja';
+import { acharCorte, acharItem, acharParte, atualizar, e, planta, recalcular, versao } from './loja';
 
 /** Retrato da versão aberta e da planta dela. */
 export interface Foto {
@@ -60,7 +60,7 @@ function passo(de: Foto[], para: Foto[]): void {
     marcar('versoes', f.id);
     marcar('plantas', f.idPlanta);
     etiqueta = '';
-    if (!acharItem(e.sel) && !acharParte(e.sel)) e.sel = null;
+    if (!acharItem(e.sel) && !acharParte(e.sel) && !acharCorte(e.sel)) e.sel = null;
     recalcular();
     salvar();
   }

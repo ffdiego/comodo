@@ -59,6 +59,22 @@ export interface Geometria {
   alcance(x: number, y: number): Float32Array;
 }
 
+/** Marca as paredes externas: as que têm cômodo só de um lado. */
+export function marcarFora(trechos: Trecho[], em: Geometria['em']): void {
+  for (const p of trechos) {
+    let f = 0,
+      t = 0;
+    for (const s of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+      const x = p.a[0] + (p.b[0] - p.a[0]) * s,
+        y = p.a[1] + (p.b[1] - p.a[1]) * s,
+        o = p.e / 2 + 12;
+      if (em(x + p.n[0] * o, y + p.n[1] * o)) f++;
+      if (em(x - p.n[0] * o, y - p.n[1] * o)) t++;
+    }
+    p.fora = f && !t ? [-p.n[0], -p.n[1]] : t && !f ? p.n : null;
+  }
+}
+
 /** Transforma a planta base em geometria pronta para desenhar, encaixar e iluminar. */
 export function derivar(P: Planta): Geometria {
   const pecas: Trecho[] = [],
@@ -157,19 +173,7 @@ export function derivar(P: Planta): Geometria {
   const em = (x: number, y: number, f = 0) =>
     comodos.find((c) => c.areas.some((a) => x >= a.x - f && x <= a.x + a.l + f && y >= a.y - f && y <= a.y + a.p + f));
   const comodo = (x: number, y: number) => em(x, y) || em(x, y, 14);
-  // parede externa: só um dos lados tem cômodo
-  for (const p of [...pecas, ...vaos]) {
-    let f = 0,
-      t = 0;
-    for (const s of [0.1, 0.3, 0.5, 0.7, 0.9]) {
-      const x = p.a[0] + (p.b[0] - p.a[0]) * s,
-        y = p.a[1] + (p.b[1] - p.a[1]) * s,
-        o = p.e / 2 + 12;
-      if (em(x + p.n[0] * o, y + p.n[1] * o)) f++;
-      if (em(x - p.n[0] * o, y - p.n[1] * o)) t++;
-    }
-    p.fora = f && !t ? [-p.n[0], -p.n[1]] : t && !f ? p.n : null;
-  }
+  marcarFora([...pecas, ...vaos], em);
   const cache = new Map<string, Float32Array>(),
     N = 512;
   // para uma luz em (x,y): distância até a primeira parede em N direções

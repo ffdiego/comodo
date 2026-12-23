@@ -21,6 +21,7 @@ export function abrirVersao(id: string): void {
   e.atual = id;
   e.sel = null;
   e.foco = '';
+  e.corte = '';
   limparFerramentas();
   lembrar('cur', id);
   recalcular();

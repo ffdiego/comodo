@@ -7,6 +7,8 @@ import type { Item, Modulo, Piso, Ponto3 } from '../modelo/tipos';
 export interface EstadoCena {
   G?: Geometria;
   itens: Item[];
+  /** luminárias que clareiam mas não aparecem */
+  soLuz?: Item[];
   noite: boolean;
   piso: Piso;
   sel?: string | null;
@@ -51,7 +53,7 @@ export const rgb = (h: string) => [1, 3, 5].map((k) => Math.pow(parseInt(h.slice
 
 /** Monta os triângulos, as luzes e as caixas de sombra de uma cena. */
 export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha {
-  const { G, itens, sel, acab = {}, modo, paredes } = E,
+  const { G, itens, soLuz = [], sel, acab = {}, modo, paredes } = E,
     { NL, NB } = limites;
   const V: number[] = [],
     Vd: number[] = [],
@@ -261,9 +263,13 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
   }
   const comLuz = new Set<string>(),
     nItens = [...itens].sort((p, q) => (T[q.t]?.f.includes('p') ? 1 : 0) - (T[p.t]?.f.includes('p') ? 1 : 0));
-  for (const i of nItens) {
+  const ocultas = new Set(soLuz);
+  for (const i of [...nItens, ...soLuz]) {
     const t = T[i.t];
     if (!t || !M[i.t]) continue;
+    const oculta = ocultas.has(i),
+      brilhos = brilho.length;
+    if (oculta && t.mod !== 'luz') continue;
     const w = i.w / 2,
       d = i.d / 2,
       h = i.h || t.h,
@@ -299,7 +305,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     if (!k) k = 100 + (i.id === sel ? 1 : 0);
     if (i.id === sel) selId = k;
     lugar(i.x, i.y, z, i.r, k);
-    M[i.t]!(b, w, d, h, cor(i.c ?? t.c), i);
+    if (!oculta) M[i.t]!(b, w, d, h, cor(i.c ?? t.c), i);
     if (t.mod === 'eletrica' && modo === 'eletrica') {
       // destaque do módulo elétrico
       const s = i.st === 'existe' ? '#37c978' : i.st === 'ok' ? '#ffd24a' : '#ff9d4d';
@@ -364,6 +370,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
           i.t === 'ledb' ? 0.05 : null,
         );
     }
+    if (oculta) brilho.length = brilhos;
   }
   // cômodo sem nenhuma luminária: luz provisória de teto, só para a cena não ficar preta
   if (G)

@@ -22,6 +22,8 @@ type Clique = { clientX: number; clientY: number };
 /** Desenha a cena em WebGL. `mini` é a versão leve usada nas miniaturas do catálogo. */
 export class Cena {
   rapido = false;
+  /** chamada depois de cada desenho, para o que fica por cima acompanhar a câmera */
+  aoPintar: (() => void) | null = null;
   private X: Recursos | null = null;
   private malha: Malha | null = null;
   private lado = '';
@@ -190,6 +192,7 @@ export class Cena {
     this.solidos(X, E, malha, VP);
     this.efeitos(X, E, malha, VP, camera.escala(w, h));
     gl.depthMask(true);
+    this.aoPintar?.();
   }
 
   private solidos(X: Recursos, E: EstadoCena, malha: Malha, VP: Float32Array): void {

@@ -1,3 +1,4 @@
+import { criarCorte } from '../acoes/cortes';
 import { editar } from '../estado/historico';
 import { e, planta, type Ferramenta } from '../estado/loja';
 import { novoId } from '../modelo/texto';
@@ -8,11 +9,13 @@ import { desenharVistas, escala2d } from '../ui/vistas';
 const LARGURA: Record<TipoAbertura, number> = { porta: 72, janela: 120, vidro: 150, vao: 90, guarda: 200 };
 const cinco = (v: number) => Math.round(v / 5) * 5;
 
-/** Arredonda para 5 cm. Paredes também ficam retas e grudam nas pontas das outras. */
+/** Ferramentas de linha: começo e fim, sempre retas. */
+const linha = () => e.ferramenta === 'parede' || e.ferramenta === 'corte';
+/** Arredonda para 5 cm. Linhas ficam retas, e paredes grudam nas pontas das outras. */
 export function grudar(p: Ponto, de: Ponto | null = null): Ponto {
   let r: Ponto = [cinco(p[0]), cinco(p[1])];
+  if (de && linha()) r = Math.abs(r[0] - de[0]) < Math.abs(r[1] - de[1]) ? [de[0], r[1]] : [r[0], de[1]];
   if (e.ferramenta !== 'parede') return r;
-  if (de) r = Math.abs(r[0] - de[0]) < Math.abs(r[1] - de[1]) ? [de[0], r[1]] : [r[0], de[1]];
   let perto = 14 / escala2d();
   for (const w of planta().paredes)
     for (const q of [
@@ -94,13 +97,17 @@ function abertura(tipo: TipoAbertura, p: Ponto): void {
 }
 /** Clique na planta com uma ferramenta de desenho na mão. */
 export function usarFerramenta(f: Ferramenta, p: Ponto): void {
-  if (f !== 'parede' && f !== 'comodo') return abertura(f, p);
+  if (f !== 'parede' && f !== 'comodo' && f !== 'corte') return abertura(f, p);
   const a = e.rascunho?.[0];
   if (!a) {
     e.rascunho = [grudar(p)];
     return desenharVistas(false);
   }
-  const b = grudar(p, f === 'parede' ? a : null);
+  const b = grudar(p, a);
   e.rascunho = null;
-  (f === 'parede' ? parede : comodo)(a, b);
+  if (f !== 'corte') return (f === 'parede' ? parede : comodo)(a, b);
+  if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 20) return desenharVistas(false);
+  criarCorte(a, b);
+  // o nome já fica pronto para ser trocado
+  document.querySelector<HTMLInputElement>('#k_nome')?.select();
 }

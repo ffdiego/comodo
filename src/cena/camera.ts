@@ -8,7 +8,7 @@ export interface Raio {
   c: Ponto3;
 }
 /**
- * O que a cena precisa saber de uma câmera. A isométrica é a única hoje.
+ * O que a cena precisa saber de uma câmera. Hoje há a isométrica e a do corte, que olha de frente.
  * Uma câmera em primeira pessoa entra aqui: matriz em perspectiva e raio saindo do olho.
  */
 export interface Camera {
@@ -70,5 +70,21 @@ export class CameraIsometrica implements Camera {
     const t = (115 - q[2]!) / Math.max(0.2, C[2]);
     const p: Ponto = [q[0]! + C[0] * t, q[1]! + C[1] * t];
     this.ct = [Math.max(x[0] - 40, Math.min(x[2] + 40, p[0])), Math.max(x[1] - 40, Math.min(x[3] + 40, p[1])), 115];
+  }
+}
+
+/** Câmera de um corte: olha na horizontal, sem perspectiva. */
+export class CameraCorte extends CameraIsometrica {
+  override el = 0;
+  /** Olha para n, com a vista toda na tela. */
+  mirar(n: Ponto, centro: Ponto3, largura: number, altura: number): void {
+    this.az = Math.atan2(-n[0], -n[1]) / RAD;
+    this.ct = centro;
+    this.span = Math.max(largura, altura / 0.76);
+  }
+  override arrastar(c0: Ponto3, dx: number, dy: number, l: number, a: number): void {
+    const s = this.escala(l, a);
+    const { R } = this.eixos();
+    this.ct = [c0[0] - (R[0] * dx) / s, c0[1] - (R[1] * dx) / s, c0[2] + dy / s];
   }
 }

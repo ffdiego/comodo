@@ -65,6 +65,9 @@
     {"id":"f8","t":"fxbox","n":"Box da suíte","x":-75,"y":542.5,"w":110,"d":73,"r":180,"m":1},
     {"id":"f9","t":"fxbox","n":"Box social","x":65,"y":542.5,"w":110,"d":73,"r":180}
   ],
+  "cortes": [
+    {"id":"corte-tv","nome":"Parede da TV","x1":10,"y1":130,"x2":370,"y2":130,"lado":1}
+  ],
   "decoracaoPadrao": {
     "piso": "n",
     "acab": {"n2":"k"},

@@ -1,5 +1,5 @@
 import { T } from '../../catalogo';
-import { e, planta, versao } from '../../estado/loja';
+import { cortes, e, planta, versao } from '../../estado/loja';
 import { escreverPlanta } from '../../modelo/arquivo';
 import { dec, esc, num } from '../../modelo/texto';
 import type { Parede } from '../../modelo/tipos';
@@ -39,6 +39,14 @@ export function painelPlanta(): string {
     ]
       .map(([k, n]) => `<option value="${k}" ${versao().piso === k ? 'selected' : ''}>${n}</option>`)
       .join('')}</select></label></div><p class="nota">A cor de cada parede fica nas propriedades dela.</p>` +
+    `<h3>Cortes</h3>${
+      cortes()
+        .map(
+          (c) =>
+            `<div class="li"><button class="n" data-el="${esc(c.id)}">${esc(c.nome)}</button><span><button data-corte="${esc(c.id)}" aria-pressed="${e.corte === c.id}">Ver</button></span></div>`,
+        )
+        .join('') || '<p class="nota">Vistas de frente, em 2D, a partir de uma linha na planta.</p>'
+    }${e.edita ? `<div class="bt"><button data-f="corte" aria-pressed="${e.ferramenta === 'corte'}">Desenhar um corte</button></div>` : ''}` +
     `<h3>Cômodos</h3>${e.G.comodos.map((c) => li(c, dec(c.area) + ' m²')).join('')}<h3>Paredes</h3>${p.paredes.map((w) => li(w, L(w) + ' cm')).join('')}<h3>Aberturas</h3>${p.aberturas.map((a) => li(a, `${num(a.l)} × ${num(a.h || 212)} cm`)).join('')}<h3>Louças, shafts e sancas</h3>${p.fixos.map((f) => li(f, `${num(f.w)} × ${num(f.d)} cm`)).join('')}${p.blocos.map((b) => li(b, `${num(b.l)} × ${num(b.p)} cm`)).join('')}` +
     (p.notas ? `<h3>Observações</h3><p class="nota">${esc(p.notas)}</p>` : '') +
     `<details id="dj"><summary>Planta em texto (JSON)</summary><p class="nota">É o mesmo conteúdo do arquivo da planta. Para trocar de planta, use Plantas e versões, no alto.</p><textarea id="pj" rows="9" readonly aria-label="Planta em JSON">${esc(escreverPlanta(p))}</textarea><div class="bt"><button id="pcopia">Copiar</button></div></details>`

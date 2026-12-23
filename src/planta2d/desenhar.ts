@@ -1,7 +1,8 @@
 import { PISO, T, cor } from '../catalogo';
 import { bb, folgas, poly, type Geometria } from '../geometria';
 import { esc } from '../modelo/texto';
-import type { Item, Modulo, Piso, Poligono, Ponto } from '../modelo/tipos';
+import { retaDoCorte } from '../geometria';
+import type { Corte, Item, Modulo, Piso, Poligono, Ponto } from '../modelo/tipos';
 import { escuro } from './luz';
 import { TIN, escura, peca } from './pecas';
 
@@ -15,6 +16,9 @@ export interface Estado2D {
   acab?: Record<string, string>;
   /** peças com aviso */
   alerta?: Set<string>;
+  /** linhas de corte à mostra, e qual está aberta */
+  cortes?: Corte[];
+  corte?: string;
   /** régua: um ou dois pontos */
   medida?: Ponto[] | null;
   /** desenho em andamento de parede ou cômodo */
@@ -23,7 +27,7 @@ export interface Estado2D {
 
 /** Conteúdo do SVG da planta. k = cm por pixel, para textos e linhas manterem o tamanho na tela. */
 export function desenhar(E: Estado2D, k: number): string {
-  const { G, itens, sel, modo, noite, piso, acab = {}, alerta, medida, rascunho } = E,
+  const { G, itens, sel, modo, noite, piso, acab = {}, alerta, medida, rascunho, cortes = [], corte } = E,
     P = G.P,
     f = PISO[piso] || PISO.p!,
     [fw, fh] = piso === 'p' || !piso ? [60, 60] : piso === 'q' ? [400, 400] : [120, 18];
@@ -122,6 +126,27 @@ export function desenhar(E: Estado2D, k: number): string {
       b.poly,
       `data-el="${esc(b.id)}" fill="url(#ha)" ${b.id === sel ? 'stroke="#ffb800" stroke-width="3"' : ''} ${modo === 'planta' ? '' : 'pointer-events="none"'}`,
     );
+  for (const c of cortes) {
+    const { n } = retaDoCorte(c),
+      viva = c.id === corte || c.id === sel,
+      reto = `M${c.x1} ${c.y1}L${c.x2} ${c.y2}`,
+      seta = (x: number, y: number) =>
+        `M${x} ${y}l${n[0] * 16 * k} ${n[1] * 16 * k}m${(-n[0] * 6 - n[1] * 5) * k} ${(-n[1] * 6 + n[0] * 5) * k}l${(n[0] * 6 + n[1] * 5) * k} ${(n[1] * 6 - n[0] * 5) * k}l${(-n[0] * 6 + n[1] * 5) * k} ${(-n[1] * 6 - n[0] * 5) * k}`,
+      setas = seta(c.x1, c.y1) + seta(c.x2, c.y2);
+    s +=
+      `<g data-corte="${esc(c.id)}" fill="none" stroke-linecap="round"><path d="${reto}" stroke="#000" stroke-opacity="0" stroke-width="${18 * k}" pointer-events="stroke"/>` +
+      `<g pointer-events="none"><path d="${reto}${setas}" stroke="${TIN}" stroke-width="${5 * k}"/><path d="${reto}" stroke="${viva ? '#ffd24a' : '#fff'}" stroke-width="${2.4 * k}" stroke-dasharray="${14 * k} ${5 * k} ${3 * k} ${5 * k}"/><path d="${setas}" stroke="${viva ? '#ffd24a' : '#fff'}" stroke-width="${2.4 * k}"/>` +
+      (c.id === sel
+        ? [c.x1, c.y1, c.x2, c.y2]
+            .map((v, j, A) =>
+              j % 2
+                ? ''
+                : `<circle cx="${v}" cy="${A[j + 1]}" r="${7 * k}" fill="#fff" stroke="#2447c6" stroke-width="${3 * k}"/>`,
+            )
+            .join('')
+        : '') +
+      `</g></g>`;
+  }
   s += '<g pointer-events="none" font-family="Instrument Sans,system-ui,sans-serif" font-weight="600">';
   if (modo === 'eletrica')
     for (const i of L)
@@ -171,6 +196,12 @@ export function desenhar(E: Estado2D, k: number): string {
             (v ? ` transform="rotate(-90 ${i.x} ${i.y})"` : ''),
         );
     }
+  for (const c of cortes) {
+    // nome perto do começo, do lado de trás da linha
+    const { n } = retaDoCorte(c),
+      t = Math.min(0.5, (c.nome.length * 4 * k + 14 * k) / (Math.hypot(c.x2 - c.x1, c.y2 - c.y1) || 1));
+    s += tx(c.x1 + (c.x2 - c.x1) * t - n[0] * 14 * k, c.y1 + (c.y2 - c.y1) * t - n[1] * 14 * k, c.nome, 12, halo);
+  }
   const cota = (a: number, b: number, c: number, d: number, v: number) => {
     const x = (a + c) / 2,
       y = (b + d) / 2,

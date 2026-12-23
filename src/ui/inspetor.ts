@@ -1,10 +1,22 @@
 import { CORES, NOMES, T, cor, ehInterruptor, lmBase, moduloDe, wattsBase } from '../catalogo';
 import { base } from '../geometria';
-import { acharItem, acharParte, e, itens, planta, versao, type ListaPlanta } from '../estado/loja';
+import { acharCorte, acharItem, acharParte, e, itens, planta, versao, type ListaPlanta } from '../estado/loja';
 import { editar } from '../estado/historico';
 import { esc, num } from '../modelo/texto';
-import type { Abertura, Area, Bloco, Comodo, EstadoPonto, Item, Parede, Peca, TipoComodo } from '../modelo/tipos';
-import { duplicar, remover } from '../acoes/pecas';
+import type {
+  Abertura,
+  Area,
+  Bloco,
+  Comodo,
+  Corte,
+  EstadoPonto,
+  Item,
+  Parede,
+  Peca,
+  TipoComodo,
+} from '../modelo/tipos';
+import { escolherCorte, inverterCorte } from '../acoes/cortes';
+import { duplicar, remover, temAltura } from '../acoes/pecas';
 import { $, alvo, esquecerHtml, html } from './dom';
 import { ABERTURAS, COMODOS, ESTADOS } from './rotulos';
 import { atualizar } from '../estado/loja';
@@ -75,13 +87,12 @@ function fichaItem(i: Item): string {
   const q = T[i.t]!;
   const z = base(i, itens(), planta().fixos);
   const eletrica = q.mod === 'eletrica';
-  const solto = q.mod === 'luz' || /[ws]/.test(q.f);
   const s =
     `<label>Nome<input id="p_n" maxlength="40" value="${esc(i.n)}"></label>` +
     (!eletrica || i.t === 'qdc'
       ? `<div class="f">${campo('p_w', 'Largura', i.w)}${campo('p_d', 'Profund.', i.d)}${campo('p_h', 'Altura', i.h || q.h)}</div>`
       : '') +
-    `<div class="f">${campo('p_r', 'Ângulo', i.r, 'step="15"')}${solto ? campo('p_z', 'Do piso', decimal(z)) : ''}</div>` +
+    `<div class="f">${campo('p_r', 'Ângulo', i.r, 'step="15"')}${temAltura(i) ? campo('p_z', 'Do piso', decimal(z)) : ''}</div>` +
     (q.mod === 'luz' ? camposLuz(i) : '') +
     (eletrica ? camposEletrica(i, z) : paleta(i.c ?? q.c)) +
     `<div class="bt ed"><button data-a="rot">Girar 90°</button><button data-a="cp">Duplicar</button><button data-a="rm" class="risco">Remover</button></div>`;
@@ -147,19 +158,27 @@ function fichaParte(lista: ListaPlanta, o: Parte): string {
   );
 }
 
+const fichaCorte = (c: Corte) =>
+  `${cabecalho('Corte')}<fieldset ${e.edita ? '' : 'disabled'}><label>Nome<input id="k_nome" maxlength="40" value="${esc(c.nome)}"></label>` +
+  `<div class="bt"><button data-a="kinv">Olhar para o outro lado</button><button data-a="rm" class="risco">Remover</button></div>` +
+  `<div class="f d2">${campo('k_x1', 'Começo x', c.x1)}${campo('k_y1', 'Começo y', c.y1)}${campo('k_x2', 'Fim x', c.x2)}${campo('k_y2', 'Fim y', c.y2)}</div></fieldset>` +
+  (e.corte === c.id ? '' : '<div class="bt"><button data-a="kver" class="forte">Ver este corte</button></div>') +
+  `<p class="nota">A seta mostra para onde você olha. Aparece o que está entre a linha e a parede do fundo, nos cômodos que ela atravessa. Arraste a linha ou as pontas na planta.</p>`;
+
 // ---------- desenho ----------
 const painel = $('insp');
 /** Mostra as propriedades do que está selecionado. */
 export function mostrarInspetor(): void {
   const i = acharItem(e.sel);
-  const p = !i && e.modo === 'planta' ? acharParte(e.sel) : null;
-  painel.hidden = !i && !p;
+  const c = acharCorte(e.sel);
+  const p = !i && !c && e.modo === 'planta' ? acharParte(e.sel) : null;
+  painel.hidden = !i && !p && !c;
   if (painel.hidden) {
     painel.dataset.k = '';
     esquecerHtml(painel);
     return;
   }
-  const s = i ? fichaItem(i) : fichaParte(p!.lista, p!.parte);
+  const s = i ? fichaItem(i) : c ? fichaCorte(c) : fichaParte(p!.lista, p!.parte);
   const chave = e.sel + e.modo;
   // enquanto a pessoa digita em um campo, o painel não é refeito: só os outros campos mudam
   const f = document.activeElement;
@@ -246,6 +265,14 @@ export function ligarInspetor(): void {
     const { id, value } = el;
     const i = acharItem(e.sel);
     const sel = e.sel!;
+    const corte = acharCorte(sel);
+    if (corte) {
+      const k = id.slice(2);
+      const n = parseFloat(value);
+      if (k === 'nome') return void (value.trim() && editar(() => (corte.nome = value), id + sel, 'p'));
+      if (/^[xy][12]$/.test(k) && Math.abs(n) <= 5000) editar(() => Object.assign(corte, { [k]: n }), id + sel, 'p');
+      return;
+    }
     if (id === 'phex') return editar(() => (versao().acab[sel] = value), 'pt' + sel);
     if (i) {
       if (id === 'chex') return editar(() => (i.c = value), 'cor' + sel);
@@ -273,6 +300,9 @@ export function ligarInspetor(): void {
       return atualizar();
     }
     if (a === 'rm') return remover();
+    const corte = acharCorte(sel);
+    if (corte && a === 'kinv') return inverterCorte(corte);
+    if (corte && a === 'kver') return escolherCorte(sel);
     if (pt != null)
       return editar(() => {
         if (pt) versao().acab[sel] = pt;

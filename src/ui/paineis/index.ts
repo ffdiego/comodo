@@ -1,5 +1,7 @@
 import { T, moduloDe } from '../../catalogo';
 import { sugerir } from '../../eletrica';
+import { escolherCorte } from '../../acoes/cortes';
+import { pegarFerramenta } from '../../acoes/ferramentas';
 import { colocar, criar } from '../../acoes/pecas';
 import { baixar } from '../../armazenamento/baixar';
 import { marcar, salvar } from '../../estado/gravacao';
@@ -136,13 +138,9 @@ export function ligarPaineis(): void {
       e.busca = '';
       atualizar();
     } else if (d.f) {
-      const f = e.ferramenta === d.f ? null : (d.f as Ferramenta);
-      limparFerramentas();
-      e.ferramenta = f;
-      e.sel = null;
-      if (e.vista === '3d') e.vista = '2d';
-      atualizar();
-    } else if (d.bloco) novoBloco(d.bloco as Bloco['tipo']);
+      pegarFerramenta(d.f as Ferramenta);
+    } else if (d.corte) escolherCorte(e.corte === d.corte ? '' : d.corte);
+    else if (d.bloco) novoBloco(d.bloco as Bloco['tipo']);
     else if (d.liga || d.cena) acender(d.liga, d.cena);
     else if (d.cx)
       editar(() => {

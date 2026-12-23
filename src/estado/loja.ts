@@ -1,11 +1,23 @@
 import { base, derivar, type Faixa, type Geometria } from '../geometria';
 import { T } from '../catalogo';
-import type { Aviso, Dados, Item, Modulo, Peca, PecaFixa, Planta, Ponto, TipoAbertura, Versao } from '../modelo/tipos';
+import type {
+  Aviso,
+  Corte,
+  Dados,
+  Item,
+  Modulo,
+  Peca,
+  PecaFixa,
+  Planta,
+  Ponto,
+  TipoAbertura,
+  Versao,
+} from '../modelo/tipos';
 import { decoracaoVazia } from '../modelo/validacao';
 import { PLANTA_INICIAL, plantaIncluida } from '../plantas';
 
 export type Vista = '2d' | 'duplo' | '3d';
-export type Ferramenta = 'parede' | 'comodo' | TipoAbertura;
+export type Ferramenta = 'parede' | 'comodo' | 'corte' | TipoAbertura;
 export type ListaPlanta = 'paredes' | 'aberturas' | 'comodos' | 'blocos' | 'fixos';
 export const LISTAS: ListaPlanta[] = ['paredes', 'aberturas', 'comodos', 'blocos', 'fixos'];
 
@@ -20,8 +32,10 @@ interface Estado {
   inteiras: boolean;
   /** peça ou parte da planta selecionada */
   sel: string | null;
-  /** cômodo aproximado, ou '' para a planta toda */
+  /** cômodo isolado, ou '' para a casa toda */
   foco: string;
+  /** corte aberto no lugar do 3D, ou '' */
+  corte: string;
   edita: boolean;
   /** planta destravada para edição */
   destravada: boolean;
@@ -60,6 +74,7 @@ export const e: Estado = {
   inteiras: false,
   sel: null,
   foco: '',
+  corte: '',
   edita: true,
   destravada: false,
   ferramenta: null,
@@ -77,6 +92,8 @@ export const planta = (): Planta => e.dados.plantas[versao().planta]!;
 export const itens = (): Item[] => versao().itens;
 export const acharItem = (id: string | null): Item | undefined => itens().find((i) => i.id === id);
 export const acharFixo = (id: string | null): PecaFixa | undefined => planta().fixos.find((i) => i.id === id);
+export const cortes = (): Corte[] => planta().cortes ?? [];
+export const acharCorte = (id: string | null): Corte | undefined => cortes().find((c) => c.id === id);
 export const versoesEmOrdem = (): [string, Versao][] =>
   Object.entries(e.dados.versoes).sort((a, b) => a[1].ord - b[1].ord);
 export const recalcular = (): void => {
@@ -87,6 +104,8 @@ export const faixa = (i: Peca): Faixa => {
   const z = base(i, itens(), planta().fixos);
   return [z, z + (i.h || T[i.t]!.h)];
 };
+/** Maior altura da base para a peça não furar o teto. */
+export const limiteDeAltura = (i: Peca): number => Math.max(0, e.G.H - (i.h || T[i.t]!.h));
 /** Parte da planta base com este id, e a lista em que ela está. */
 export function acharParte(id: string | null) {
   const p = planta();

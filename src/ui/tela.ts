@@ -1,11 +1,15 @@
 import { moduloDe } from '../catalogo';
 import { conferirEletrica, doComodo } from '../eletrica';
-import { conferir } from '../geometria';
+import { comodoDaPeca, conferir } from '../geometria';
 import { editavel } from '../acoes/pecas';
+import { escolherCorte } from '../acoes/cortes';
+import { pegarFerramenta } from '../acoes/ferramentas';
 import { abrirVersao } from '../acoes/versoes';
 import { desfazer, podeDesfazer, podeRefazer, refazer } from '../estado/historico';
 import {
+  acharCorte,
   acharItem,
+  cortes,
   atualizar,
   e,
   faixa,
@@ -103,9 +107,22 @@ export function tela(): void {
   apertado('noite', e.noite);
   apertado('muros', e.inteiras);
   apertado('medir', !!e.medida);
-  $('girar').hidden = $('muros').hidden = vista === '2d';
+  $('girar').hidden = $('muros').hidden = vista === '2d' || !!acharCorte(e.corte);
   $('medir').hidden = vista === '3d';
   escolha('foco', [['', 'Planta toda'], ...e.G.comodos.map((c): [string, string] => [c.id, c.nome])], e.foco);
+  const corte = acharCorte(e.corte);
+  escolha(
+    'corte',
+    [
+      ['', cortes().length ? 'Sem corte' : 'Cortes'],
+      ...cortes().map((c): [string, string] => [c.id, c.nome]),
+      ...(e.edita ? [['+', 'Desenhar um corte…'] as [string, string]] : []),
+    ],
+    corte ? e.corte : '',
+  );
+  $('corte').hidden = !e.edita && !cortes().length;
+  $('fechacorte').hidden = !corte;
+  $('fechacorte').textContent = corte ? `${corte.nome}  ✕` : '';
   // vistas
   svg.classList.toggle('mira', !!(e.ferramenta || e.medida));
   $('dica').textContent = e.medida ? 'Clique em dois pontos para medir.' : e.ferramenta ? DICAS[e.ferramenta] : '';
@@ -134,6 +151,10 @@ export function ligarTela(): void {
     else if (b.dataset.id) {
       e.sel = b.dataset.id;
       const i = acharItem(e.sel);
+      if (i && e.foco && comodoDaPeca(e.G, i)?.id !== e.foco) {
+        e.foco = ''; // a peça está em um cômodo escondido
+        enquadrar(false);
+      }
       if (i && !editavel(i)) e.modo = moduloDe(i.t) as Modulo;
       if (pequeno.matches) e.avisosAbertos = false;
     }
@@ -177,6 +198,12 @@ export function ligarTela(): void {
     enquadrar(false);
     atualizar();
   });
+  $('corte').addEventListener('change', (ev) => {
+    const v = (ev.target as HTMLSelectElement).value;
+    if (v === '+') pegarFerramenta('corte');
+    else escolherCorte(v);
+  });
+  clique('fechacorte', () => escolherCorte(''));
   $('versao').addEventListener('change', (ev) => abrirVersao((ev.target as HTMLSelectElement).value));
   pequeno.addEventListener('change', () => {
     e.edita = !pequeno.matches;

@@ -73,6 +73,18 @@ export interface Peca {
 }
 export type PecaFixa = Peca;
 
+/** Linha de corte: a vista 2D de quem para nela e olha para um dos lados. */
+export interface Corte {
+  id: string;
+  nome: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  /** -1 olha para o outro lado da linha */
+  lado?: number;
+}
+
 export interface Planta {
   formato: typeof FORMATO_PLANTA;
   nome: string;
@@ -83,6 +95,8 @@ export interface Planta {
   comodos: Comodo[];
   blocos: Bloco[];
   fixos: PecaFixa[];
+  /** vistas guardadas, valem para todas as versões */
+  cortes?: Corte[];
   /** usada em toda versão nova desta planta */
   decoracaoPadrao?: DecoracaoPadrao;
 }

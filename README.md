@@ -49,6 +49,8 @@ Medidas em centímetros, `x` para a direita e `y` para baixo. O exemplo completo
   "blocos": [],
   // louças e bancadas: x,y é o centro, r o ângulo, t o tipo no catálogo
   "fixos": [{ "id": "f", "t": "fxlav", "n": "Lavatório", "x": 40, "y": 30, "r": 0, "w": 60, "d": 41 }],
+  // opcional: vistas de frente, a partir de uma linha. "lado": -1 olha para o outro lado
+  "cortes": [{ "id": "k", "nome": "Parede da TV", "x1": 0, "y1": 130, "x2": 300, "y2": 130, "lado": 1 }],
   // opcional
   "decoracaoPadrao": { "nome": "Básica", "piso": "c", "acab": {}, "itens": [], "circuitos": [] },
 }
@@ -56,6 +58,13 @@ Medidas em centímetros, `x` para a direita e `y` para baixo. O exemplo completo
 
 Tipos de cômodo: `sala`, `quarto`, `escritorio`, `cozinha`, `servico`, `banheiro`, `varanda` e `circulacao`.
 O arquivo é conferido na importação, e o que estiver errado aparece em português.
+
+## Cômodo isolado e cortes
+
+Escolher um cômodo na barra mostra só ele, na planta e no 3D. Um corte é uma linha com nome: ela abre, no lugar do 3D,
+a vista de frente do que está entre a linha e a parede do fundo, nos cômodos que atravessa. Fora da casa, mostra a
+fachada. Os cortes ficam na planta base, então valem para todas as versões. Quem faz as duas coisas é
+[`src/geometria/recorte.ts`](src/geometria/recorte.ts), que devolve uma geometria menor para as mesmas vistas.
 
 ## Estrutura
 
@@ -90,9 +99,8 @@ testes/
 
 ## Próximos passos
 
-Ainda não existem, mas a estrutura já prevê:
+Ainda não existe, mas a estrutura já prevê:
 
-- **Mostrar só um ambiente**: cada cômodo tem id e contorno. Falta filtrar paredes e peças em `src/cena/malha.ts`.
 - **Andar pela casa em primeira pessoa**: criar outra classe que implemente `Camera` (`src/cena/camera.ts`), com
   perspectiva. As paredes já saem como segmentos (`G.segs`), que servem para não atravessá-las.
 

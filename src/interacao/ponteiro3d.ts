@@ -1,9 +1,9 @@
-import { editavel, encaixar } from '../acoes/pecas';
+import { editavel, encaixar, temAltura } from '../acoes/pecas';
 import { fotografar, guardar, mudou, type Foto } from '../estado/historico';
-import { atualizar, e, itens, planta } from '../estado/loja';
+import { atualizar, e, faixa, limiteDeAltura } from '../estado/loja';
 import type { Item, Ponto, Ponto3 } from '../modelo/tipos';
 import { conferirTudo } from '../ui/tela';
-import { camera, cena, cv, desenharVistas, pararVoo } from '../ui/vistas';
+import { camera as isometrica, cameraCorte, cena, cv, desenharVistas, naTela, pararVoo } from '../ui/vistas';
 import { Dedos, limitar, roda } from './dedos';
 
 type Gesto =
@@ -20,17 +20,29 @@ type Gesto =
       id: string | null;
       mexeu: boolean;
     }
-  /** z = altura do plano em que a peça desliza */
-  | { tipo: 'peca'; x: number; y: number; peca: Item; z: number; dx: number; dy: number; foto: Foto; mexeu: boolean };
+  /** z = altura do plano em que a peça desliza; no corte, a altura dela no começo. subiu = mudou de altura */
+  | {
+      tipo: 'peca';
+      x: number;
+      y: number;
+      peca: Item;
+      z: number;
+      dx: number;
+      dy: number;
+      foto: Foto;
+      mexeu: boolean;
+      subiu?: boolean;
+    };
 
 const dedos = new Dedos(cv);
 let gesto: Gesto | null = null;
 let quadro = 0;
 export const arrastando3d = (): boolean => !!gesto;
 
-const zoom = (v: number) => (camera.span = limitar(v, 120, 4000));
+const camera = () => (naTela().corte ? cameraCorte : isometrica);
+const zoom = (v: number) => (camera().span = limitar(v, 120, 4000));
 const deslizar = (de: Ponto3, dx: number, dy: number) =>
-  camera.arrastar(de, dx, dy, cv.clientWidth, cv.clientHeight, e.G.caixa);
+  camera().arrastar(de, dx, dy, cv.clientWidth, cv.clientHeight, e.G.caixa);
 
 export function ligarPonteiro3d(): void {
   if (!cena) return;
@@ -51,20 +63,26 @@ export function ligarPonteiro3d(): void {
     dedos.encostou(ev);
     if (dedos.quantos === 2) {
       terminarEdicao();
-      gesto = { tipo: 'pinca', ...dedos.pinca(), span: camera.span, ct: [...camera.ct] };
+      gesto = { tipo: 'pinca', ...dedos.pinca(), span: camera().span, ct: [...camera().ct] };
       return;
     }
     const naPlanta = e.modo === 'planta';
-    const i = c.escolher(ev, naPlanta ? planta().fixos : itens().filter(editavel));
-    const desliza = ev.shiftKey || ev.button > 0;
+    const i = c.escolher(ev, naPlanta ? naTela().G.P.fixos : naTela().itens.filter(editavel));
+    const corte = naTela().corte;
+    const desliza = !!corte || ev.shiftKey || ev.button > 0;
     const { clientX: x, clientY: y } = ev;
     // só arrasta a peça já selecionada; as outras deixam girar a câmera
-    if (i && i.id === e.sel && e.edita && !naPlanta && !desliza) {
+    if (i && i.id === e.sel && e.edita && !naPlanta && !ev.shiftKey && ev.button === 0) {
+      if (corte) {
+        const [z] = faixa(i);
+        gesto = { tipo: 'peca', x, y, peca: i as Item, z, dx: i.x, dy: i.y, foto: fotografar(), mexeu: false };
+        return;
+      }
       const z = c.caixa(i)[2];
       const p = c.noPlano(ev, z);
       gesto = { tipo: 'peca', x, y, peca: i, z, dx: p[0] - i.x, dy: p[1] - i.y, foto: fotografar(), mexeu: false };
     } else {
-      const { az, el, ct } = camera;
+      const { az, el, ct } = camera();
       gesto = { tipo: 'camera', x, y, az, el, ct: [...ct], desliza, id: i?.id ?? null, mexeu: false };
     }
   });
@@ -89,9 +107,20 @@ export function ligarPonteiro3d(): void {
     }
     c.rapido = true;
     if (g.tipo === 'peca') {
-      const p = c.noPlano(ev, g.z);
-      g.peca.x = Math.round(p[0] - g.dx);
-      g.peca.y = Math.round(p[1] - g.dy);
+      const corte = naTela().corte;
+      if (corte) {
+        // de lado, anda ao longo do corte; para cima e para baixo, muda a altura
+        const s = cameraCorte.escala(cv.clientWidth, cv.clientHeight);
+        const { d } = corte.reta;
+        g.peca.x = Math.round(g.dx + (d[0] * dx) / s);
+        g.peca.y = Math.round(g.dy + (d[1] * dx) / s);
+        g.subiu ||= Math.abs(dy) > 12;
+        if (g.subiu && temAltura(g.peca)) g.peca.z = Math.round(limitar(g.z - dy / s, 0, limiteDeAltura(g.peca)));
+      } else {
+        const p = c.noPlano(ev, g.z);
+        g.peca.x = Math.round(p[0] - g.dx);
+        g.peca.y = Math.round(p[1] - g.dy);
+      }
       encaixar(g.peca);
       quadro ||= requestAnimationFrame(() => {
         quadro = 0;
@@ -102,8 +131,8 @@ export function ligarPonteiro3d(): void {
     }
     if (g.desliza) deslizar(g.ct, dx, dy);
     else {
-      camera.az = g.az - dx * 0.35;
-      camera.el = limitar(g.el + dy * 0.25, 12, 88);
+      isometrica.az = g.az - dx * 0.35;
+      isometrica.el = limitar(g.el + dy * 0.25, 12, 88);
     }
     c.pedir(false);
   });
@@ -128,7 +157,7 @@ export function ligarPonteiro3d(): void {
     (ev) => {
       ev.preventDefault();
       pararVoo();
-      zoom(camera.span * roda(ev));
+      zoom(camera().span * roda(ev));
       c.pedir(false);
     },
     { passive: false },

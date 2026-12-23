@@ -38,7 +38,8 @@
           <button data-v="2d">Planta</button><button data-v="duplo">Lado a lado</button><button data-v="3d">3D</button>
         </div>
         <button id="noite" aria-pressed="true">Noite</button>
-        <select id="foco" aria-label="Aproximar cômodo"></select>
+        <select id="foco" aria-label="Mostrar só um cômodo"></select>
+        <select id="corte" aria-label="Corte"></select>
         <button id="girar">Girar 3D</button>
         <button id="muros" aria-pressed="false">Paredes inteiras</button>
         <button id="medir" aria-pressed="false">Medir</button>
@@ -50,6 +51,8 @@
         </div>
         <div id="v3">
           <canvas id="iso" role="img" aria-label="Vista 3D iluminada" tabindex="0"></canvas>
+          <svg id="cotas" aria-hidden="true"></svg>
+          <button id="fechacorte" title="Voltar ao 3D" hidden></button>
           <p id="sem3d" hidden>Este navegador não abre a vista 3D. A planta continua funcionando.</p>
         </div>
       </div>

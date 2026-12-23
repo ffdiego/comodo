@@ -2,8 +2,9 @@ import { T, ehInterruptor, moduloDe, temSinal } from '../catalogo';
 import { RAD, bb, naParede, poly } from '../geometria';
 import { copia, novoId } from '../modelo/texto';
 import type { Caixa, Item, Peca } from '../modelo/tipos';
-import { LISTAS, acharItem, acharParte, e, itens, planta, versao } from '../estado/loja';
+import { LISTAS, acharCorte, acharItem, acharParte, e, itens, planta, versao } from '../estado/loja';
 import { editar } from '../estado/historico';
+import { excluirCorte } from './cortes';
 
 export const criar = (t: string, o: Partial<Item> = {}): Item => {
   const q = T[t]!;
@@ -11,6 +12,8 @@ export const criar = (t: string, o: Partial<Item> = {}): Item => {
 };
 /** Cada módulo só mexe nas peças dele. */
 export const editavel = (i: Peca | undefined): boolean => !!i && moduloDe(i.t) === e.modo;
+/** Peça que pode ficar em qualquer altura: de parede, de teto ou apoiada. */
+export const temAltura = (i: Peca): boolean => moduloDe(i.t) === 'luz' || /[ws]/.test(T[i.t]!.f);
 const ocupaPiso = (i: Peca) => ['moveis', 'fixo'].includes(moduloDe(i.t)!) && !/[px]/.test(T[i.t]!.f);
 
 /** Prende na parede o que é de parede e encosta o resto nos vizinhos a menos de 6 cm. */
@@ -101,6 +104,7 @@ export function duplicar(i: Item): void {
 }
 export function remover(): void {
   const id = e.sel;
+  if (id && acharCorte(id)) return excluirCorte(id);
   if (acharItem(id))
     editar(() => {
       versao().itens = itens().filter((i) => i.id !== id);

@@ -66,6 +66,18 @@ export function validar(v: unknown): string[] {
     talvez(f, ['h', 'z', 'm'], `Peça fixa ${f.id}`);
     if (T[f.t as string]?.mod !== 'fixo') e.push(`Peça fixa ${f.id}: tipo "${f.t}" não existe`);
   });
+  if (v.cortes != null) {
+    if (!Array.isArray(v.cortes)) e.push('"cortes" precisa ser uma lista.');
+    else
+      (v.cortes as unknown[]).forEach((c, i) => {
+        if (!objeto(c) || typeof c.id !== 'string' || !c.id || ids.has(c.id))
+          return void e.push(`cortes[${i}]: "id" ausente ou repetido`);
+        ids.add(c.id);
+        if (typeof c.nome !== 'string') e.push(`Corte ${c.id}: falta "nome"`);
+        nums(c, ['x1', 'y1', 'x2', 'y2'], `Corte ${c.id}`);
+        talvez(c, ['lado'], `Corte ${c.id}`);
+      });
+  }
   if (v.decoracaoPadrao != null && !(objeto(v.decoracaoPadrao) && Array.isArray(v.decoracaoPadrao.itens)))
     e.push('A "decoracaoPadrao" precisa ter a lista "itens".');
   return e;
