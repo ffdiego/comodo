@@ -38,6 +38,10 @@ export const fixos: Record<string, Modelo> = {
     b.cx(Math.min(x, x + s * 26), Math.max(x, x + s * 26), -1, 1, h + 9, h + 11, INOX);
     b.ci(x + s * 26, 0, h + 2, h + 10, 9, 5, LOU);
   },
+  fxven: (b, w, d, h) => {
+    b.cx(-w, w, -d, d - 1, 0, h, '#8b95aa');
+    for (let z = 1; z < h - 1; z += 3) b.cx(-w + 1, w - 1, d - 1, d, z, z + 1.6, LOU);
+  },
   fxchu: (b, w, d, h) => {
     b.cx(-w, w, -d, d, 0, h - 6, '#6f6a67', 3);
     b.cx(-w - 1, w + 1, -d, d + 1, h - 6, h - 2, '#2a2a2e');

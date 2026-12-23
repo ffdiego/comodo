@@ -2,6 +2,7 @@ import { CameraCorte, CameraIsometrica, CameraPessoa } from '../cena/camera';
 import { Cena } from '../cena/cena';
 import { T } from '../catalogo';
 import { acharCorte, acharItem, cortes, e, faixa, itens, versao } from '../estado/loja';
+import { editavel } from '../acoes/pecas';
 import { cortar, isolar, type Visao } from '../geometria';
 import type { Caixa, Ponto, Ponto3 } from '../modelo/tipos';
 import { desenharCorte } from '../planta2d/corte';
@@ -97,6 +98,7 @@ export function desenharVistas(refaz = true): void {
           acab,
           alerta: new Set(e.avisos.map((a) => a[0])),
           medida: e.medida,
+          puxar: e.edita && editavel(acharItem(sel)),
           rascunho: e.rascunho && { t: e.ferramenta, p: e.rascunho },
         },
         1 / escala2d(),

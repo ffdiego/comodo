@@ -1,4 +1,5 @@
-import { T, cor, spots } from '../catalogo';
+import { T, cor, divisoes, ehArmario, spots } from '../catalogo';
+import { FOLGA_AR } from '../geometria';
 import type { Item } from '../modelo/tipos';
 import { simbolo } from './simbolos';
 
@@ -82,6 +83,28 @@ export function peca(i: Item): string {
   } else if (t === 'tecl')
     s += `<path d="M${x + 2} ${y + d * 0.35}h${w - 4}M${x + 2} ${y + d * 0.65}h${w - 4}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="2.4 1"/>`;
   else if (t === 'mouse') s += `<ellipse cx="${w * 0.31}" cy="${d * 0.05}" rx="3.4" ry="6" fill="#fff" ${st}/>`;
+  else if (ehArmario(i)) {
+    const arm = divisoes(i),
+      soma = arm.reduce((v, q) => v + q.l, 0);
+    let q = x;
+    for (const u of arm.slice(0, -1)) s += `<path d="M${(q += (u.l / soma) * w)} ${y}v${d}" ${st}/>`;
+    s += `<path d="M${x} ${y + d - 4}h${w}" ${st}/>`;
+    if (T[t]!.z > 0) s = `<g opacity=".72">${s}<path d="M${x} ${y}L${-x} ${-y}" ${st} stroke-dasharray="5 4"/></g>`;
+  } else if (t === 'cook') {
+    for (const a of [-1, 1])
+      for (const b of [-1, 1])
+        s += `<circle cx="${a * w * 0.25}" cy="${b * d * 0.21 - d * 0.07}" r="7" fill="none" stroke="#b9bec8" stroke-width="2"/>`;
+  } else if (t === 'cuba')
+    s =
+      R(x, y, w, d, c, 5) +
+      R(x + 3, y + 8, w - 6, d - 11, '#8b929e', 6) +
+      `<path d="M0 ${y + 3}v16" stroke="#1d1f26" stroke-width="3" stroke-linecap="round"/>`;
+  else if (t === 'vdiv' || t === 'boxv')
+    s =
+      `<rect x="${x}" y="${y - 6}" width="${w}" height="${d + 12}" fill="transparent"/>` +
+      (t === 'vdiv'
+        ? R(x, -1.5, w, 3, '#9cc7f5', 0)
+        : R(x, -2.5, w * 0.53, 2.5, '#9cc7f5', 0) + R(-w * 0.03, 0, w * 0.53, 2.5, '#9cc7f5', 0));
   else if (t === 'crib') s += R(x + 6, y + 6, w - 12, d - 12, '#fff', 4);
   // luminárias
   else if (t === 'track') {
@@ -113,7 +136,11 @@ export function peca(i: Item): string {
   else if (t === 'fxchu') {
     s = `<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="#fff" stroke="#7d86ad"/>`;
     for (let k = 1; k < 6; k++) s += `<path d="M${x + (w * k) / 6} ${y + 5}V${-y - 5}" stroke="#7d86ad"/>`;
-  } else if (T[t]!.mod === 'fixo')
+  } else if (t === 'fxven')
+    s =
+      `<rect x="${x}" y="${d / 2}" width="${w}" height="${FOLGA_AR}" fill="#2f9bd6" fill-opacity=".16" stroke="#2f9bd6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` +
+      `<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="#2f9bd6"/><path d="M0 ${d / 2 + 5}v15m-4 -5l4 5l4 -5" fill="none" stroke="#2f9bd6" stroke-width="2"/>`;
+  else if (T[t]!.mod === 'fixo')
     s =
       `<rect x="${x}" y="${y}" width="${w}" height="${d}" rx="3" fill="#fff" stroke="#7d86ad"/>` +
       (t === 'fxban'

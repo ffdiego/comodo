@@ -15,6 +15,15 @@ export const poly = (i: Pick<Peca, 'x' | 'y' | 'r' | 'w' | 'd'>): Poligono => {
     ] as Ponto[]
   ).map(([x, y]): Ponto => [i.x + x * c - y * s, i.y + x * s + y * c]);
 };
+/** Meio das duas laterais: a da esquerda e a da direita de quem olha a peça de frente. */
+export const pontas = (i: Pick<Peca, 'x' | 'y' | 'r' | 'w'>): [Ponto, Ponto] => {
+  const x = (Math.cos(i.r * RAD) * i.w) / 2,
+    y = (Math.sin(i.r * RAD) * i.w) / 2;
+  return [
+    [i.x - x, i.y - y],
+    [i.x + x, i.y + y],
+  ];
+};
 export const ret = (x: number, y: number, l: number, p: number): Poligono => [
   [x, y],
   [x + l, y],

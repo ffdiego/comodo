@@ -1,4 +1,5 @@
 import { T } from '../catalogo';
+import { limparArmario } from './marcenaria';
 import {
   FORMATO_PLANTA,
   type Circuito,
@@ -91,6 +92,10 @@ function limparItem(v: unknown): Item | null {
   for (const k of NUMEROS) if (i[k] != null && !numero(i[k])) delete i[k];
   if (i.c != null && !numero(i.c) && typeof i.c !== 'string') delete i.c;
   if (i.arte != null && typeof i.arte !== 'string') delete i.arte;
+  if (i.arm != null) {
+    i.arm = limparArmario(i.arm);
+    if (!i.arm) delete i.arm;
+  }
   if (i.cmd != null) i.cmd = Array.isArray(i.cmd) ? i.cmd.filter((q) => typeof q === 'string') : [];
   return i as unknown as Item;
 }

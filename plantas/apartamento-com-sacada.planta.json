@@ -63,10 +63,12 @@
     {"id":"f6","t":"fxvas","n":"Vaso da suíte","x":-45,"y":474.5,"w":37,"d":70,"r":90},
     {"id":"f7","t":"fxvas","n":"Vaso social","x":35,"y":474.5,"w":37,"d":70,"r":270},
     {"id":"f8","t":"fxbox","n":"Box da suíte","x":-75,"y":542.5,"w":110,"d":73,"r":180,"m":1},
-    {"id":"f9","t":"fxbox","n":"Box social","x":65,"y":542.5,"w":110,"d":73,"r":180}
+    {"id":"f9","t":"fxbox","n":"Box social","x":65,"y":542.5,"w":110,"d":73,"r":180},
+    {"id":"f10","t":"fxven","n":"Saída de ar (posição suposta)","x":437,"y":577.5,"w":25,"d":3,"r":180,"h":15,"z":12}
   ],
   "cortes": [
-    {"id":"corte-tv","nome":"Parede da TV","x1":10,"y1":130,"x2":370,"y2":130,"lado":1}
+    {"id":"corte-tv","nome":"Parede da TV","x1":10,"y1":130,"x2":370,"y2":130,"lado":1},
+    {"id":"corte-coz","nome":"Parede da cozinha","x1":440,"y1":140,"x2":440,"y2":574,"lado":1}
   ],
   "decoracaoPadrao": {
     "piso": "n",
@@ -87,8 +89,16 @@
       {"c":11,"d":188,"h":100,"id":"imy03omjv3d","n":"Cama de casal","r":270,"t":"bed","w":138,"x":-286,"y":479},
       {"c":8,"d":40,"h":52,"id":"imy03omjv3e","n":"Mesa de cabeceira","r":270,"t":"night","w":40,"x":-360,"y":389},
       {"c":11,"d":70,"h":175,"id":"imy03omjv3f","n":"Geladeira","r":90,"t":"fridge","w":62,"x":504,"y":170},
-      {"c":0,"d":60,"h":90,"id":"imy03omjv3g","n":"Fogão 4 bocas","r":90,"t":"stove","w":50,"x":509,"y":384},
-      {"c":0,"d":64,"h":88,"id":"imy03omjv3h","n":"Máquina de lavar","r":180,"t":"wash","w":60,"x":463,"y":547},
+      {"c":0,"d":64,"h":88,"id":"imy03omjv3h","n":"Máquina de lavar","r":90,"t":"wash","w":60,"x":484,"y":475},
+      {"c":2,"d":57,"h":87,"id":"coz01","n":"Balcão da cozinha","r":90,"t":"mbal","w":236,"x":510.5,"y":322,"arm":[{"l":60,"v":[{"a":1,"f":"porta"}]},{"l":75,"v":[{"a":1,"f":"porta"}]},{"l":26,"v":[{"a":1,"f":"vazado"},{"a":1,"f":"vazado"},{"a":1,"f":"vazado"}]},{"l":75,"v":[{"a":1,"f":"porta"}]}]},
+      {"c":12,"d":60,"h":3,"id":"coz02","n":"Bancada São Gabriel","r":90,"t":"pedra","w":236,"x":509,"y":322},
+      {"c":11,"d":40,"h":26,"id":"coz03","n":"Cuba da cozinha","r":90,"t":"cuba","w":48,"x":511,"y":297.5},
+      {"c":12,"d":48,"h":5,"id":"coz04","n":"Cooktop 4 bocas","r":90,"t":"cook","w":56,"x":509,"y":400},
+      {"c":12,"d":1,"h":210,"id":"coz05","n":"Vidro divisório","r":0,"t":"vdiv","w":60,"x":509,"y":440.6},
+      {"c":8,"d":35,"h":65,"id":"coz06","n":"Aéreo da cozinha","r":90,"t":"maer","w":165,"x":521.5,"y":286.5,"z":150,"arm":[{"l":60,"v":[{"a":1,"f":"porta"}]},{"l":45,"v":[{"a":1,"f":"vazado"},{"a":1,"f":"vazado"}]},{"l":60,"v":[{"a":1,"f":"porta"}]}]},
+      {"c":8,"d":60,"h":30,"id":"coz07","n":"Armário sobre a geladeira","r":90,"t":"maer","w":62,"x":509,"y":170,"z":185,"arm":[{"l":62,"v":[{"a":1,"f":"porta"}]}]},
+      {"c":8,"d":35,"h":65,"id":"coz08","n":"Armário da lavanderia","r":90,"t":"maer","w":70,"x":498.5,"y":478,"z":150,"arm":[{"l":70,"v":[{"a":1,"f":"porta"},{"a":0.6,"f":"vazado"}]}]},
+      {"c":12,"d":3,"h":3,"id":"coz09","n":"LED da bancada","r":90,"t":"ledb","w":155,"x":512,"y":286.5,"k":3000,"lm":900,"pw":12,"z":146},
       {"c":2,"d":90,"h":78,"id":"imy03omjv3i","n":"Sofá-cama","r":270,"t":"sofabed","w":190,"x":175,"y":478},
       {"c":8,"d":60,"h":75,"id":"imy03omjv3j","n":"Escrivaninha","r":180,"t":"desk","w":140,"x":299,"y":549},
       {"c":12,"d":58,"h":104,"id":"imy03omjv3k","n":"Cadeira de escritório","r":0,"t":"office","w":58,"x":299,"y":498},
@@ -110,7 +120,7 @@
       {"c":0,"ci":"c2","d":3,"h":12,"id":"e3","n":"Tomada dupla 10 A","r":90,"st":"sugestao","t":"to10d","va":200,"w":8,"x":537.5,"y":2,"z":30},
       {"c":0,"ci":"c2","d":3,"h":12,"id":"e4","n":"Tomada dupla 10 A","r":270,"st":"sugestao","t":"to10d","va":200,"w":8,"x":1.5,"y":278,"z":30},
       {"c":0,"ci":"c3","d":3,"h":12,"id":"e5","n":"Tomada: Geladeira","r":90,"st":"sugestao","t":"to10d","va":500,"w":8,"x":537.5,"y":167,"z":110},
-      {"c":0,"ci":"c3","d":3,"h":12,"id":"e6","n":"Tomada: Fogão 4 bocas","r":90,"st":"sugestao","t":"to10","va":100,"w":8,"x":537.5,"y":383,"z":110},
+      {"c":0,"ci":"c3","d":3,"h":12,"id":"e6","n":"Tomada: Cooktop 4 bocas","r":90,"st":"sugestao","t":"to10","va":100,"w":8,"x":537.5,"y":383,"z":110},
       {"c":0,"ci":"c3","d":3,"h":12,"id":"e7","n":"Tomada: Máquina de lavar","r":180,"st":"sugestao","t":"to10d","va":1000,"w":8,"x":521,"y":577.5,"z":110},
       {"c":6,"ci":"c3","d":3,"h":12,"id":"e8","n":"Tomada da bancada","r":90,"st":"sugestao","t":"to20","va":600,"w":8,"x":537.5,"y":263,"z":110},
       {"c":6,"ci":"c3","d":3,"h":12,"id":"e9","n":"Tomada da bancada","r":90,"st":"sugestao","t":"to20","va":600,"w":8,"x":537.5,"y":335,"z":110},
@@ -130,7 +140,7 @@
       {"c":0,"ci":"c1","cmd":["imy03omjw3t","imy03omjw3v"],"d":3,"h":12,"id":"e23","n":"Interruptor: Suíte","r":180,"st":"sugestao","t":"dim","w":8,"x":-23,"y":368.5,"z":110},
       {"c":0,"ci":"c1","cmd":["imy03omjw3r"],"d":3,"h":12,"id":"e24","n":"Interruptor: Quarto 2","r":270,"st":"sugestao","t":"int1","w":8,"x":131.5,"y":373,"z":110},
       {"c":0,"ci":"c1","cmd":["imy03omjw3p"],"d":3,"h":12,"id":"e25","n":"Interruptor: Circulação","r":180,"st":"sugestao","t":"int1","w":8,"x":12,"y":368.5,"z":110},
-      {"c":0,"ci":"c1","cmd":["imy03omjw3q"],"d":3,"h":12,"id":"e26","n":"Interruptor: Cozinha e serviço","r":270,"st":"sugestao","t":"int1","w":8,"x":380.5,"y":217,"z":110},
+      {"c":0,"ci":"c1","cmd":["imy03omjw3q","coz09"],"d":3,"h":12,"id":"e26","n":"Interruptor: Cozinha e serviço","r":270,"st":"sugestao","t":"int1","w":8,"x":380.5,"y":217,"z":110},
       {"c":0,"d":8,"h":45,"id":"e27","n":"Quadro de distribuição","r":180,"st":"sugestao","t":"qdc","va":0,"w":34,"x":487,"y":121,"z":130}
     ],
     "circuitos": [

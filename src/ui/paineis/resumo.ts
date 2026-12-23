@@ -1,15 +1,18 @@
-import { T, lmBase, moduloDe, wattsBase, type ModuloPeca } from '../../catalogo';
+import { T, divisoes, ehArmario, lmBase, moduloDe, rodape, wattsBase, type ModuloPeca } from '../../catalogo';
 import { e, itens, planta, versao } from '../../estado/loja';
 import { base } from '../../geometria';
+import { descreverArmario } from '../../modelo/marcenaria';
 import { dec, esc, num } from '../../modelo/texto';
 import type { Item } from '../../modelo/tipos';
 import { ESTADOS } from '../rotulos';
 import { titulo } from './partes';
 
+const divisorias = (i: Item): string =>
+  ehArmario(i) ? descreverArmario(divisoes(i), i.w, i.h || T[i.t]!.h, rodape(i)) : '';
 /** Junta peças iguais: [peça, quantidade]. */
 const juntar = (L: Item[]): [Item, number][] => {
   const u: Record<string, [Item, number]> = {};
-  for (const i of L) (u[[i.n, i.w, i.d, i.h].join('|')] ??= [i, 0])[1]++;
+  for (const i of L) (u[[i.n, i.w, i.d, i.h, divisorias(i)].join('|')] ??= [i, 0])[1]++;
   return Object.values(u);
 };
 /** Módulo Resumo: listas para a loja e para o eletricista. */
@@ -24,7 +27,7 @@ export function painelResumo(): string {
       juntar(m('moveis'))
         .map(
           ([i, n]) =>
-            `<div class="li"><span>${n > 1 ? n + '× ' : ''}${esc(i.n)}</span><span class="nota">${num(i.w)} × ${num(i.d)} × ${num(i.h || T[i.t]!.h)}</span></div>`,
+            `<div class="li"><span>${n > 1 ? n + '× ' : ''}${esc(i.n)}${ehArmario(i) ? `<small>${esc(divisorias(i))}</small>` : ''}</span><span class="nota">${num(i.w)} × ${num(i.d)} × ${num(i.h || T[i.t]!.h)}</span></div>`,
         )
         .join('') || '<p class="nota">Nada ainda.</p>'
     }` +
@@ -71,7 +74,7 @@ export const linhas = (): string[][] => [
         ? `${i.lm || lmBase(i.t)} lm, ${i.k || 2700} K, ${i.pw || wattsBase(i.t)} W`
         : q.mod === 'eletrica'
           ? [q.n, i.va ? i.va + ' VA' : '', c?.n, i.st && ESTADOS[i.st]].filter(Boolean).join(', ')
-          : '',
+          : divisorias(i),
     ];
   }),
 ];

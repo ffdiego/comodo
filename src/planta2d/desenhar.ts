@@ -1,8 +1,8 @@
-import { PISO, T, cor, corDaTinta, tintaDaFace } from '../catalogo';
-import { bb, faces, folgas, poly, type Geometria } from '../geometria';
+import { PISO, T, cor, corDaTinta, temSinal, tintaDaFace } from '../catalogo';
+import { bb, faces, folgas, pontas, poly, trocadas, type Geometria } from '../geometria';
 import { esc } from '../modelo/texto';
 import { retaDoCorte } from '../geometria';
-import type { Corte, Item, Modulo, Piso, Poligono, Ponto } from '../modelo/tipos';
+import type { Caixa, Corte, Item, Modulo, Piso, Poligono, Ponto } from '../modelo/tipos';
 import { escuro } from './luz';
 import { TIN, escura, peca } from './pecas';
 
@@ -19,6 +19,8 @@ export interface Estado2D {
   /** linhas de corte à mostra, e qual está aberta */
   cortes?: Corte[];
   corte?: string;
+  /** mostra as pontas de puxar na peça selecionada */
+  puxar?: boolean;
   /** régua: um ou dois pontos */
   medida?: Ponto[] | null;
   /** desenho em andamento de parede ou cômodo */
@@ -27,7 +29,7 @@ export interface Estado2D {
 
 /** Conteúdo do SVG da planta. k = cm por pixel, para textos e linhas manterem o tamanho na tela. */
 export function desenhar(E: Estado2D, k: number): string {
-  const { G, itens, sel, modo, noite, piso, acab = {}, alerta, medida, rascunho, cortes = [], corte } = E,
+  const { G, itens, sel, modo, noite, piso, acab = {}, alerta, medida, rascunho, cortes = [], corte, puxar } = E,
     P = G.P,
     f = PISO[piso] || PISO.p!,
     [fw, fh] = piso === 'p' || !piso ? [60, 60] : piso === 'q' ? [400, 400] : [120, 18];
@@ -57,8 +59,9 @@ export function desenhar(E: Estado2D, k: number): string {
   for (const v of G.vaos)
     if (v.porta)
       s += `<path d="M${v.porta.arco[1]}A${v.L} ${v.L} 0 0 ${v.porta.giro > 0 ? 1 : 0} ${v.porta.arco[7]}" fill="none" stroke="#2447c6" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><path d="M${v.porta.eixo}L${v.porta.arco[7]}" stroke="#2447c6" stroke-width="4"/>`;
+  const novas = trocadas(itens, P.fixos);
   for (const q of P.fixos)
-    if (T[q.t])
+    if (T[q.t] && (modo === 'planta' || !novas.has(q.id)))
       s += `<g class="it" data-id="${esc(q.id)}" data-el="${esc(q.id)}" transform="translate(${q.x} ${q.y}) rotate(${q.r})">${peca(q)}${q.id === sel ? `<rect x="${-q.w / 2 - 2}" y="${-q.d / 2 - 2}" width="${q.w + 4}" height="${q.d + 4}" fill="none" stroke="#2447c6" stroke-width="3" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
   // pintura: uma tira no chão, do lado do cômodo; a parede cobre o que sobra dela
   const tira = modo === 'pintura' ? 8 : 4;
@@ -98,9 +101,11 @@ export function desenhar(E: Estado2D, k: number): string {
               : 6
             : t.f.includes('s')
               ? 3
-              : t.z > 80
-                ? 4
-                : 2;
+              : i.t === 'pedra'
+                ? 2.5
+                : t.z > 80
+                  ? 4
+                  : 2;
   };
   const L = itens.filter((i) => T[i.t]).sort((a, b) => ordem(a) - ordem(b));
   let ja = false;
@@ -181,8 +186,10 @@ export function desenhar(E: Estado2D, k: number): string {
       }
       s += tx(r.centro[0], r.centro[1] - 7 * k, r.nome, 14, halo) + tx(r.centro[0], r.centro[1] + 8 * k, t, 12, halo);
     }
+  const escritos: Caixa[] = [];
   if (modo === 'moveis')
-    for (const i of L) {
+    // de cima para baixo: o nome da peça escondida não passa por cima do da que aparece
+    for (const i of [...L].reverse()) {
       if ((k > 1.4 && i.id !== sel) || T[i.t]!.mod !== 'moveis' || /[pcx]/.test(T[i.t]!.f)) continue;
       const b = bb(poly(i)),
         W = b[2] - b[0],
@@ -190,7 +197,12 @@ export function desenhar(E: Estado2D, k: number): string {
         v = H > W && i.n.length * 6.6 * k > W,
         av = v ? H : W,
         th = v ? W : H;
-      if (i.n.length * 6.6 * k < av - 4 && th > 14 * k)
+      const m = (i.n.length * 6.6 * k) / 2,
+        [mx, my] = v ? [8 * k, m] : [m, 8 * k],
+        aqui: Caixa = [i.x - mx, i.y - my, i.x + mx, i.y + my];
+      if (escritos.some((q) => aqui[0] < q[2] && aqui[2] > q[0] && aqui[1] < q[3] && aqui[3] > q[1])) continue;
+      if (i.n.length * 6.6 * k < av - 4 && th > 14 * k) {
+        escritos.push(aqui);
         s += tx(
           i.x,
           i.y,
@@ -199,6 +211,7 @@ export function desenhar(E: Estado2D, k: number): string {
           `fill="${escura(cor(i.c ?? T[i.t]!.c)) ? '#fff' : TIN}"` +
             (v ? ` transform="rotate(-90 ${i.x} ${i.y})"` : ''),
         );
+      }
     }
   for (const c of cortes) {
     // nome perto do começo, do lado de trás da linha
@@ -229,6 +242,9 @@ export function desenhar(E: Estado2D, k: number): string {
     ] as const)
       if (v > 3 && v < 2e3) s += cota(x1, y1, x2, y2, Math.round(v));
   }
+  if (me && puxar && temSinal(me.t, 'e'))
+    for (const [x, y] of pontas(me))
+      s += `<circle cx="${x}" cy="${y}" r="${7 * k}" fill="#fff" stroke="#2447c6" stroke-width="${3 * k}"/>`;
   if (modo === 'planta') {
     const w = P.paredes.find((w) => w.id === sel);
     if (w)

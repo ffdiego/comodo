@@ -103,10 +103,24 @@ export interface Planta {
 export const FORMATO_PLANTA = 'planta-simples/1';
 
 // ---------- decoração: o que vai por cima da planta ----------
+/** O vão do armário tem porta ou é vazado. */
+export type Frente = 'porta' | 'vazado';
+/** Vão do armário: altura em proporção aos outros da coluna. */
+export interface Nicho {
+  a: number;
+  f: Frente;
+}
+/** Coluna do armário: largura em proporção às outras, e os vãos de cima para baixo. */
+export interface Coluna {
+  l: number;
+  v: Nicho[];
+}
 export type EstadoPonto = 'sugestao' | 'ok' | 'existe';
 export interface Item extends Peca {
   /** imagem do quadro */
   arte?: string;
+  /** divisões do armário sob medida, da esquerda para a direita de quem olha de frente */
+  arm?: Coluna[];
   // iluminação
   /** número de spots */
   s?: number;

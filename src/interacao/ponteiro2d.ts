@@ -1,6 +1,7 @@
-import { editavel, encaixar } from '../acoes/pecas';
+import { editavel, encaixar, esticar } from '../acoes/pecas';
 import { pintarClique } from '../acoes/pintura';
-import { facePerto } from '../geometria';
+import { temSinal } from '../catalogo';
+import { facePerto, pontas } from '../geometria';
 import { fotografar, guardar, mudou, type Foto } from '../estado/historico';
 import { acharCorte, acharFixo, acharItem, atualizar, e, planta, recalcular } from '../estado/loja';
 import { abrirCorte } from '../acoes/cortes';
@@ -25,13 +26,18 @@ type Gesto =
       y: number;
       foto: Foto;
       mexeu: boolean;
+      /** peça embaixo desta: um clique parado na que já estava selecionada passa para ela */
+      debaixo?: string;
     }
+  | { tipo: 'estica'; peca: Item; lado: 1 | -1; fixa: Ponto; foto: Foto; mexeu: boolean }
   | { tipo: 'ponta'; linha: Parede | Corte; ponta: 1 | 2; foto: Foto; mexeu: boolean }
   | { tipo: 'corte'; corte: Corte; de: Corte; p: Ponto; x: number; y: number; foto: Foto; mexeu: boolean };
 
 const dedos = new Dedos(svg);
 let gesto: Gesto | null = null;
 let quadro = 0;
+/** peça escolhida por baixo de outra: é ela que o arrasto move enquanto estiver selecionada */
+let funda = '';
 export const arrastando2d = (): boolean => !!gesto;
 
 /** Ponto da planta, em cm, embaixo do ponteiro. */
@@ -44,8 +50,8 @@ function acompanhar(): void {
   quadro ||= requestAnimationFrame(() => {
     quadro = 0;
     const g = gesto?.tipo;
-    if (g === 'peca') conferirTudo();
-    desenharVistas(g === 'peca' || g === 'ponta' || g === 'corte');
+    if (g === 'peca' || g === 'estica') conferirTudo();
+    desenharVistas(!!g && g !== 'mapa' && g !== 'pinca');
   });
 }
 function comecar(ev: PointerEvent): void {
@@ -85,6 +91,18 @@ function comecar(ev: PointerEvent): void {
           return;
         }
   }
+  const puxada = acharItem(e.sel);
+  if (e.edita && puxada && editavel(puxada) && temSinal(puxada.t, 'e')) {
+    const P = pontas(puxada);
+    const q = P.map((o) => Math.hypot(o[0] - p[0], o[1] - p[1])) as Ponto;
+    const k = q[0] < q[1] ? 0 : 1;
+    // em peça curta na tela, o meio continua servindo para arrastar
+    if (q[k] < Math.min(14 / escala2d(), puxada.w / 3)) {
+      const lado = k ? 1 : -1;
+      gesto = { tipo: 'estica', peca: puxada, lado, fixa: P[k ? 0 : 1], foto: fotografar(), mexeu: false };
+      return;
+    }
+  }
   const alvos = document.elementsFromPoint(ev.clientX, ev.clientY);
   const corte = acharCorte(
     alvos.map((a) => a.closest<SVGElement>('[data-corte]')?.dataset.corte).find(Boolean) ?? null,
@@ -108,10 +126,14 @@ function comecar(ev: PointerEvent): void {
       };
     return atualizar();
   }
+  const nesta = new Set(alvos.map((a) => a.closest<SVGElement>('.it')?.dataset.id));
+  const pilha = [...nesta].filter((k): k is string => !!k && editavel(acharItem(k)));
   const id = naPlanta
     ? alvos.map((a) => a.closest<SVGElement>('[data-el]')?.dataset.el).find(Boolean)
-    : alvos.map((a) => a.closest<SVGElement>('.it')?.dataset.id).find((k) => k && editavel(acharItem(k)));
+    : pilha.find((k) => k === funda && k === e.sel) || pilha[0];
   if (!id) return;
+  const debaixo = id === e.sel && pilha.length > 1 ? pilha[(pilha.indexOf(id) + 1) % pilha.length] : undefined;
+  if (id !== funda) funda = '';
   e.sel = id;
   const peca = naPlanta ? acharFixo(id) : acharItem(id);
   if (peca && podeMover)
@@ -125,6 +147,7 @@ function comecar(ev: PointerEvent): void {
       y: ev.clientY,
       foto: fotografar(),
       mexeu: false,
+      debaixo,
     };
   else mapa.selecionou = true;
   atualizar();
@@ -151,7 +174,8 @@ function mover(ev: PointerEvent): void {
     const s = escala2d();
     janela.v = [g.de[0] - x / s, g.de[1] - y / s, janela.v[2], janela.v[3]];
   } else {
-    if (g.tipo !== 'ponta' && !g.mexeu && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < 4) return;
+    if (g.tipo !== 'ponta' && g.tipo !== 'estica' && !g.mexeu && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < 4)
+      return;
     if (!g.mexeu) guardar(g.foto);
     g.mexeu = true;
     const p = pontoNaPlanta(ev);
@@ -161,7 +185,8 @@ function mover(ev: PointerEvent): void {
       const dy = cinco(p[1] - g.p[1]);
       const { x1, y1, x2, y2 } = g.de;
       Object.assign(g.corte, { x1: x1 + dx, y1: y1 + dy, x2: x2 + dx, y2: y2 + dy });
-    } else if (g.tipo === 'peca') {
+    } else if (g.tipo === 'estica') esticar(g.peca, g.lado, g.fixa, p);
+    else if (g.tipo === 'peca') {
       g.peca.x = Math.round(p[0] - g.dx);
       g.peca.y = Math.round(p[1] - g.dy);
       if (g.fixa) recalcular();
@@ -187,7 +212,7 @@ function terminarEdicao(): boolean {
   const g = gesto;
   gesto = null;
   if (!g || g.tipo === 'pinca' || g.tipo === 'mapa' || !g.mexeu) return false;
-  mudou(g.tipo === 'peca' && !g.fixa ? 'v' : 'p');
+  mudou(g.tipo === 'estica' || (g.tipo === 'peca' && !g.fixa) ? 'v' : 'p');
   return true;
 }
 function soltar(ev: PointerEvent): void {
@@ -204,6 +229,10 @@ function soltar(ev: PointerEvent): void {
       e.sel = null;
       return atualizar();
     }
+  }
+  if (g.tipo === 'peca' && g.debaixo && ev.type === 'pointerup') {
+    e.sel = funda = g.debaixo;
+    return atualizar();
   }
   desenharVistas(false);
 }

@@ -272,3 +272,16 @@ summary {
   text-align: center;
   padding: 24px;
 }
+/* armário sob medida, visto de frente */
+#armf {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  margin: 8px 0;
+}
+#armf [data-vao] {
+  cursor: pointer;
+}
+fieldset[disabled] #armf [data-vao] {
+  cursor: default;
+}
