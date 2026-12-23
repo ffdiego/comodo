@@ -4,7 +4,7 @@ import { escreverPlanta, lerPlanta } from '../src/modelo/arquivo';
 import type { Corte } from '../src/modelo/tipos';
 import { plantaIncluida } from '../src/plantas';
 
-const planta = plantaIncluida('apartamento-exemplo');
+const planta = plantaIncluida('apartamento-com-sacada');
 const itens = planta.decoracaoPadrao!.itens;
 const G = derivar(planta);
 const sala = G.comodos.find((c) => c.nome === 'Sala')!;

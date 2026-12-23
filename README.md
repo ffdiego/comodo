@@ -29,7 +29,7 @@ planta ou a planta com a decoração aberta, desenhar uma do zero e escolher a d
 ## O arquivo da planta
 
 Medidas em centímetros, `x` para a direita e `y` para baixo. O exemplo completo é
-[`plantas/apartamento-exemplo.planta.json`](plantas/apartamento-exemplo.planta.json), e os tipos estão em
+[`plantas/apartamento-com-sacada.planta.json`](plantas/apartamento-com-sacada.planta.json), e os tipos estão em
 [`src/modelo/tipos.ts`](src/modelo/tipos.ts).
 
 ```jsonc

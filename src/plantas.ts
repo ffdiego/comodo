@@ -7,7 +7,7 @@ const textos = import.meta.glob<string>('../plantas/*.planta.json', { query: '?r
 export const PLANTAS_INCLUIDAS: Record<string, string> = Object.fromEntries(
   Object.entries(textos).map(([caminho, t]) => [caminho.split('/').pop()!.replace('.planta.json', ''), t]),
 );
-export const PLANTA_INICIAL = 'apartamento-exemplo';
+export const PLANTA_INICIAL = 'apartamento-com-sacada';
 
 export function plantaIncluida(id: string): Planta {
   const r = lerPlanta(PLANTAS_INCLUIDAS[id] ?? '');

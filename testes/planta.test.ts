@@ -29,14 +29,14 @@ describe('plantas que vêm no aplicativo', () => {
     expect(derivar(p).comodos.length).toBeGreaterThan(0);
     for (const i of p.decoracaoPadrao?.itens ?? []) expect(T[i.t], i.t).toBeDefined();
   });
-  test('o apartamento de exemplo traz a decoração padrão', () => {
-    expect(plantaIncluida('apartamento-exemplo').decoracaoPadrao?.itens).toHaveLength(60);
+  test('o apartamento com sacada traz a decoração padrão', () => {
+    expect(plantaIncluida('apartamento-com-sacada').decoracaoPadrao?.itens).toHaveLength(60);
   });
 });
 
 describe('arquivo da planta', () => {
   test('exportar e importar devolve a mesma planta', () => {
-    for (const p of [casa(), plantaIncluida('apartamento-exemplo')]) {
+    for (const p of [casa(), plantaIncluida('apartamento-com-sacada')]) {
       const r = lerPlanta(escreverPlanta(p));
       expect(r.ok && r.planta).toEqual(p);
     }
@@ -106,7 +106,7 @@ test('a sugestão elétrica cobre o mínimo e não se repete', () => {
 });
 
 test('versão gravada pela página antiga abre igual', () => {
-  const { nome, ...d } = plantaIncluida('apartamento-exemplo').decoracaoPadrao!;
-  const v = { ...d, nome: nome!, ord: 1, planta: 'apartamento-exemplo' };
+  const { nome, ...d } = plantaIncluida('apartamento-com-sacada').decoracaoPadrao!;
+  const v = { ...d, nome: nome!, ord: 1, planta: 'apartamento-com-sacada' };
   expect(limparVersao(structuredClone(v))).toEqual(v);
 });
