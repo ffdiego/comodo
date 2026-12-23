@@ -1,0 +1,193 @@
+import type { Item } from '../modelo/tipos';
+
+/** Módulo a que a peça pertence. */
+export type ModuloPeca = 'moveis' | 'luz' | 'eletrica' | 'fixo';
+/** Ponto elétrico que um aparelho pede. */
+export interface PedidoTomada {
+  /** ampères da tomada */
+  a: number;
+  va: number;
+  /** altura do piso */
+  z: number;
+  /** precisa de circuito só dele */
+  ex?: number;
+}
+export interface TipoPeca {
+  mod: ModuloPeca;
+  /** classe, usada para agrupar o catálogo */
+  cl: string;
+  n: string;
+  w: number;
+  d: number;
+  h: number;
+  c: number;
+  z: number;
+  /**
+   * Sinais: p plano, c cadeira, m mesa, s apoia em cima de outro móvel, w preso na parede,
+   * g pode ficar na frente da janela, x não ocupa o piso
+   */
+  f: string;
+  tom?: PedidoTomada;
+  /** valores iniciais do item */
+  o?: Partial<Item>;
+  /** ampères do ponto elétrico */
+  a?: number;
+  /** quantas tomadas o ponto tem */
+  q?: number;
+  /** letra do símbolo na planta */
+  sm?: string;
+}
+type Linha = [string, string, number, number, number, number, Partial<TipoPeca>?];
+
+export const CLASSES = [
+  'Sala',
+  'Cozinha',
+  'Quarto',
+  'Banheiro',
+  'Escritório',
+  'Área de serviço',
+  'Varanda',
+  'Decoração',
+];
+
+/** Catálogo completo, por tipo. */
+export const T: Record<string, TipoPeca> = Object.create(null);
+/** Cada linha: tipo, nome, largura, profundidade, altura, cor e o que foge do padrão. */
+const add = (mod: ModuloPeca, cl: string, lista: Linha[]) => {
+  for (const [k, n, w, d, h, c, o] of lista) T[k] = { mod, cl, n, w, d, h, c, z: 0, f: '', ...o };
+};
+
+add('moveis', 'Sala', [
+  ['sofa', 'Sofá 2 lugares', 180, 90, 78, 4],
+  ['sofa3', 'Sofá 3 lugares', 220, 95, 78, 4],
+  ['sofal', 'Sofá com chaise', 240, 155, 78, 11],
+  ['sofabed', 'Sofá-cama', 190, 90, 78, 4],
+  ['arm', 'Poltrona', 75, 80, 78, 6],
+  ['rack', 'Rack com TV', 140, 40, 48, 1, { tom: { a: 10, va: 300, z: 30 } }],
+  ['tvp', 'TV na parede', 124, 8, 71, 12, { z: 95, f: 'w', tom: { a: 10, va: 200, z: 120 } }],
+  ['rackb', 'Rack sem TV', 160, 40, 48, 1],
+  ['coffee', 'Mesa de centro', 70, 50, 38, 1],
+  ['side', 'Mesa lateral', 40, 40, 50, 1],
+  ['shelf', 'Estante', 80, 30, 190, 1],
+  ['buffet', 'Aparador', 120, 38, 80, 8],
+  ['shoe', 'Sapateira rasa', 75, 17, 95, 0],
+  ['table', 'Mesa de jantar', 90, 70, 76, 1, { f: 'm' }],
+  ['table4', 'Mesa de jantar 4 lugares', 120, 80, 76, 1, { f: 'm' }],
+  ['round', 'Mesa redonda', 60, 60, 76, 1, { f: 'm' }],
+  ['chair', 'Cadeira', 44, 46, 86, 6, { f: 'c' }],
+]);
+add('moveis', 'Cozinha', [
+  ['fridge', 'Geladeira', 62, 70, 175, 0, { tom: { a: 10, va: 500, z: 110 } }],
+  ['stove', 'Fogão 4 bocas', 50, 60, 90, 0, { tom: { a: 10, va: 100, z: 110 } }],
+  ['coifa', 'Coifa', 60, 48, 70, 11, { z: 165, f: 'w', tom: { a: 10, va: 250, z: 220 } }],
+  ['cab', 'Armário com bancada', 60, 55, 90, 1],
+  ['cabh', 'Armário aéreo', 80, 35, 70, 1, { z: 145, f: 'w' }],
+  ['torre', 'Torre quente', 60, 60, 210, 2, { tom: { a: 20, va: 3000, z: 110, ex: 1 } }],
+  ['micro', 'Micro-ondas', 46, 36, 28, 12, { f: 's', tom: { a: 20, va: 1500, z: 110, ex: 1 } }],
+  ['airf', 'Air fryer', 30, 34, 32, 12, { f: 's', tom: { a: 20, va: 1500, z: 110, ex: 1 } }],
+  ['lavl', 'Lava-louças', 60, 60, 85, 11, { tom: { a: 20, va: 1800, z: 60, ex: 1 } }],
+  ['stool', 'Banqueta', 36, 36, 68, 12, { f: 'c' }],
+  ['prat', 'Prateleira', 80, 22, 4, 8, { z: 150, f: 'w' }],
+]);
+add('moveis', 'Quarto', [
+  ['bed', 'Cama de casal', 138, 188, 100, 5],
+  ['queen', 'Cama queen', 158, 198, 100, 5],
+  ['single', 'Cama de solteiro', 88, 188, 100, 5],
+  ['night', 'Mesa de cabeceira', 40, 40, 52, 1, { tom: { a: 10, va: 100, z: 60 } }],
+  ['ward', 'Guarda-roupa', 200, 60, 225, 1],
+  ['dress', 'Cômoda', 100, 45, 85, 1],
+  ['crib', 'Berço', 70, 130, 90, 0],
+  ['pent', 'Penteadeira', 90, 42, 140, 1],
+]);
+add('moveis', 'Banheiro', [
+  ['gab', 'Gabinete suspenso', 55, 38, 45, 8, { z: 33, f: 'w' }],
+  ['esp', 'Espelho', 60, 3, 80, 11, { z: 110, f: 'w' }],
+  ['espa', 'Armário com espelho', 60, 14, 70, 0, { z: 115, f: 'w' }],
+  ['toa', 'Toalheiro', 60, 10, 45, 6, { z: 95, f: 'w' }],
+  ['lix', 'Lixeira', 22, 22, 30, 11],
+  ['cesto', 'Cesto de roupa', 38, 32, 58, 3],
+]);
+add('moveis', 'Escritório', [
+  ['desk', 'Escrivaninha', 140, 60, 75, 1, { f: 'm', tom: { a: 10, va: 400, z: 30 } }],
+  ['deskv', 'Mesa sem computador', 120, 60, 75, 1, { f: 'm' }],
+  ['office', 'Cadeira de escritório', 58, 58, 104, 2, { f: 'c' }],
+  ['metal', 'Estante de ferro e madeira', 120, 35, 190, 8],
+  ['gav', 'Gaveteiro', 40, 50, 62, 2],
+  ['impr', 'Impressora', 42, 34, 20, 12, { f: 's', tom: { a: 10, va: 200, z: 30 } }],
+]);
+add('moveis', 'Área de serviço', [
+  ['wash', 'Máquina de lavar', 60, 64, 88, 0, { tom: { a: 10, va: 1000, z: 110 } }],
+  ['lava2', 'Lava e seca', 60, 60, 85, 11, { tom: { a: 20, va: 2200, z: 110, ex: 1 } }],
+  ['cabs', 'Armário alto', 50, 45, 200, 0],
+  ['varal', 'Varal de teto', 120, 55, 12, 0, { z: 205, f: 'x' }],
+  ['tabua', 'Tábua de passar', 120, 35, 88, 5],
+]);
+add('moveis', 'Varanda', [
+  ['lounge', 'Cadeira de varanda', 65, 70, 78, 10, { f: 'c' }],
+  ['bench', 'Banco de madeira', 110, 38, 45, 10],
+  ['hort', 'Horta vertical', 80, 18, 120, 8, { z: 60, f: 'w' }],
+  ['vaso', 'Vaso alto com planta', 42, 42, 150, 7],
+]);
+add('moveis', 'Decoração', [
+  ['rug', 'Tapete', 200, 140, 2, 3, { f: 'p' }],
+  ['plant', 'Planta', 35, 35, 110, 7],
+  ['quadro', 'Quadro', 70, 3, 50, 12, { z: 130, f: 'w' }],
+  ['cort', 'Cortina', 160, 12, 235, 3, { z: 5, f: 'gx' }],
+  ['espc', 'Espelho de corpo', 50, 4, 160, 12, { z: 20, f: 'w' }],
+  ['ar', 'Ar-condicionado split', 80, 22, 29, 0, { z: 205, f: 'w', tom: { a: 20, va: 1100, z: 220, ex: 1 } }],
+  ['box', 'Outro móvel', 80, 50, 70, 3],
+]);
+// iluminação: lm (lúmens), k (temperatura de cor), pw (watts)
+add('luz', 'Trilhos e teto', [
+  ['track', 'Trilho com spots', 200, 4, 25, 12, { z: 225, f: 'x', o: { s: 4, lm: 1600, k: 2700, pw: 20 } }],
+  ['pend', 'Pendente', 30, 30, 102, 12, { z: 148, f: 'x', o: { lm: 800, k: 2700, pw: 9 } }],
+  ['plaf', 'Plafon', 36, 36, 9, 0, { z: 241, f: 'x', o: { lm: 1500, k: 3000, pw: 18 } }],
+  ['spot', 'Spot de teto', 10, 10, 12, 12, { z: 238, f: 'x', o: { lm: 450, k: 2700, pw: 6 } }],
+  ['cord', 'Varal de luzes', 190, 4, 8, 12, { z: 204, f: 'x', o: { lm: 500, k: 2200, pw: 10 } }],
+]);
+add('luz', 'Parede e fitas', [
+  ['arand', 'Arandela', 14, 14, 24, 12, { z: 160, f: 'wx', o: { lm: 500, k: 2700, pw: 6 } }],
+  ['led', 'Fita de LED', 130, 3, 3, 9, { z: 98, f: 'x', o: { lm: 600, k: 2700, pw: 12 } }],
+  ['ledb', 'Perfil de LED da bancada', 90, 3, 3, 0, { z: 143, f: 'x', o: { lm: 900, k: 3000, pw: 12 } }],
+]);
+add('luz', 'Piso e mesa', [
+  ['stand', 'Luminária de piso', 30, 30, 158, 12, { o: { lm: 800, k: 2700, pw: 9 }, tom: { a: 10, va: 100, z: 30 } }],
+  ['lamp', 'Abajur', 20, 20, 38, 12, { f: 'sx', o: { lm: 450, k: 2700, pw: 6 } }],
+]);
+// elétrica: sm = símbolo na planta, va = potência prevista
+add('eletrica', 'Tomadas', [
+  ['to10', 'Tomada 10 A', 8, 3, 12, 0, { z: 30, f: 'w', o: { va: 100 }, a: 10, q: 1 }],
+  ['to10d', 'Tomada dupla 10 A', 8, 3, 12, 0, { z: 30, f: 'w', o: { va: 200 }, a: 10, q: 2 }],
+  ['to20', 'Tomada 20 A', 8, 3, 12, 6, { z: 110, f: 'w', o: { va: 600 }, a: 20, q: 1 }],
+  ['tousb', 'Tomada com USB', 8, 3, 12, 0, { z: 60, f: 'w', o: { va: 100 }, a: 10, q: 1 }],
+]);
+add('eletrica', 'Interruptores', [
+  ['int1', 'Interruptor', 8, 3, 12, 0, { z: 110, f: 'w', o: { cmd: [] }, sm: 'S' }],
+  ['int2', 'Interruptor paralelo', 8, 3, 12, 0, { z: 110, f: 'w', o: { cmd: [] }, sm: 'S3' }],
+  ['intt', 'Interruptor com tomada', 8, 3, 12, 0, { z: 110, f: 'w', o: { cmd: [], va: 100 }, a: 10, q: 1, sm: 'S' }],
+  ['dim', 'Dimmer', 8, 3, 12, 0, { z: 110, f: 'w', o: { cmd: [] }, sm: 'D' }],
+]);
+add('eletrica', 'Outros pontos', [
+  ['pchu', 'Ponto do chuveiro', 9, 3, 9, 6, { z: 215, f: 'w', o: { va: 5500 }, a: 25, sm: 'CH' }],
+  ['par', 'Ponto do ar-condicionado', 9, 3, 9, 4, { z: 220, f: 'w', o: { va: 1100 }, a: 20, sm: 'AC' }],
+  ['prede', 'Rede ou TV', 8, 3, 12, 4, { z: 30, f: 'w', o: { va: 0 }, sm: 'TV' }],
+  ['qdc', 'Quadro de distribuição', 34, 8, 45, 0, { z: 130, f: 'w', o: { va: 0 }, sm: 'QD' }],
+]);
+// peças fixas: fazem parte da planta
+add('fixo', 'Peças fixas', [
+  ['fxpia', 'Pia da cozinha', 119, 56, 88, 0],
+  ['fxban', 'Bancada', 120, 55, 88, 0],
+  ['fxtan', 'Tanque', 53, 43, 86, 0],
+  ['fxlav', 'Lavatório', 61, 41, 83, 0],
+  ['fxvas', 'Vaso sanitário', 37, 70, 78, 0],
+  ['fxbox', 'Box com chuveiro', 110, 73, 195, 0, { f: 'x' }],
+  ['fxchu', 'Churrasqueira', 59, 48, 88, 0],
+]);
+
+export const temSinal = (t: string, f: string) => !!T[t]?.f.includes(f);
+export const moduloDe = (t: string) => T[t]?.mod;
+export const ehTomada = (i: { t: string }) => !!T[i.t]?.q;
+export const ehInterruptor = (i: { t: string }) => ['int1', 'int2', 'intt', 'dim'].includes(i.t);
+/** Lúmens de fábrica de uma luminária. */
+export const lmBase = (t: string) => T[t]?.o?.lm ?? 800;
+export const wattsBase = (t: string) => T[t]?.o?.pw ?? 0;

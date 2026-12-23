@@ -1,0 +1,117 @@
+:root {
+  color-scheme: light dark;
+  --campo: light-dark(#2447c6, #14225c);
+  --fundo: light-dark(#2447c6, #0a1138);
+  --bg: light-dark(#fff, #0d1330);
+  --ink: light-dark(#10153a, #eef0ff);
+  --mute: light-dark(#535a80, #a9b1dc);
+  --line: light-dark(#d5d9ec, #2c3668);
+  --btn: light-dark(#eef0fb, #1d2753);
+  --link: light-dark(#2447c6, #9db3ff);
+  --sun: #ffd24a;
+  --bad: light-dark(#c9253a, #ff8b93);
+  --ok: light-dark(#0f7a43, #5fe0a0);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.45 'Instrument Sans',
+    system-ui,
+    sans-serif;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 92px 340px minmax(0, 1fr);
+  grid-template-areas: 't t t' 'm l p';
+  overflow: hidden;
+}
+h1,
+h2,
+h3 {
+  font-family: 'Familjen Grotesk', system-ui, sans-serif;
+  line-height: 1.1;
+  margin: 0;
+}
+h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+h3 {
+  font-size: 16px;
+  margin: 20px 0 6px;
+}
+p {
+  margin: 0 0 12px;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--btn);
+  border: 0;
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  max-width: 100%;
+}
+input,
+textarea {
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+textarea {
+  width: 100%;
+  font:
+    13px/1.45 ui-monospace,
+    Menlo,
+    monospace;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button[aria-pressed='true'] {
+  background: var(--sun);
+  color: #10153a;
+}
+button.forte {
+  background: var(--campo);
+  color: #fff;
+}
+button.risco {
+  color: var(--bad);
+}
+:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 1px;
+}
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  accent-color: #2447c6;
+  flex: none;
+}

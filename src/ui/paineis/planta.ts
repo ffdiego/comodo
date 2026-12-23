@@ -1,0 +1,46 @@
+import { T } from '../../catalogo';
+import { e, planta, versao } from '../../estado/loja';
+import { escreverPlanta } from '../../modelo/arquivo';
+import { dec, esc, num } from '../../modelo/texto';
+import type { Parede } from '../../modelo/tipos';
+import { grade, soVer, titulo } from './partes';
+
+/** Módulo Planta: partes fixas, acabamento e desenho. */
+export function painelPlanta(): string {
+  const p = planta(),
+    li = (o: { id: string; nome?: string; n?: string }, t: string) =>
+      `<div class="li"><button class="n" data-el="${esc(o.id)}">${esc(o.nome || o.n || o.id)}</button><span class="nota">${t}</span></div>`,
+    L = (w: Parede) => Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1));
+  return (
+    titulo('Planta', 'O que não muda: paredes, aberturas, shafts e louças. Clique em uma parte para ver as medidas.') +
+    (e.edita
+      ? `<div class="bt"><button id="trava" aria-pressed="${e.destravada}">${e.destravada ? 'Travar a planta' : 'Destravar para editar'}</button></div>`
+      : soVer) +
+    (e.destravada && e.edita
+      ? `<h3>Desenhar</h3><div class="chips">${[
+          ['parede', 'Parede'],
+          ['porta', 'Porta'],
+          ['janela', 'Janela'],
+          ['vidro', 'Porta de vidro'],
+          ['vao', 'Vão'],
+          ['guarda', 'Guarda-corpo'],
+          ['comodo', 'Cômodo'],
+        ]
+          .map(([k, n]) => `<button data-f="${k}" aria-pressed="${e.ferramenta === k}">${n}</button>`)
+          .join(
+            '',
+          )}<button data-bloco="shaft">Shaft</button><button data-bloco="sanca">Sanca</button></div><div class="f d2"><label>Pé-direito (cm)<input id="pd" type="number" min="200" max="600" value="${p.peDireito}"></label><label>Nome<input id="pn" maxlength="60" value="${esc(p.nome)}"></label></div><h3>Peças fixas</h3>${grade((k) => T[k]!.mod === 'fixo')}`
+      : '') +
+    `<h3>Acabamento</h3><div class="f d2"><label>Piso<select id="piso" ${e.edita ? '' : 'disabled'}>${[
+      ['p', 'Porcelanato claro'],
+      ['c', 'Madeira clara'],
+      ['n', 'Madeira escura'],
+      ['q', 'Cimento queimado'],
+    ]
+      .map(([k, n]) => `<option value="${k}" ${versao().piso === k ? 'selected' : ''}>${n}</option>`)
+      .join('')}</select></label></div><p class="nota">A cor de cada parede fica nas propriedades dela.</p>` +
+    `<h3>Cômodos</h3>${e.G.comodos.map((c) => li(c, dec(c.area) + ' m²')).join('')}<h3>Paredes</h3>${p.paredes.map((w) => li(w, L(w) + ' cm')).join('')}<h3>Aberturas</h3>${p.aberturas.map((a) => li(a, `${num(a.l)} × ${num(a.h || 212)} cm`)).join('')}<h3>Louças, shafts e sancas</h3>${p.fixos.map((f) => li(f, `${num(f.w)} × ${num(f.d)} cm`)).join('')}${p.blocos.map((b) => li(b, `${num(b.l)} × ${num(b.p)} cm`)).join('')}` +
+    (p.notas ? `<h3>Observações</h3><p class="nota">${esc(p.notas)}</p>` : '') +
+    `<details id="dj"><summary>Planta em texto (JSON)</summary><p class="nota">É o mesmo conteúdo do arquivo da planta. Para trocar de planta, use Plantas e versões, no alto.</p><textarea id="pj" rows="9" readonly aria-label="Planta em JSON">${esc(escreverPlanta(p))}</textarea><div class="bt"><button id="pcopia">Copiar</button></div></details>`
+  );
+}

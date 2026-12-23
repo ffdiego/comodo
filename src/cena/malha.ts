@@ -1,0 +1,397 @@
+import { M, T, cor, lmBase, spots } from '../catalogo';
+import type { Pincel } from '../catalogo/modelos';
+import { RAD, base, type Geometria, type Trecho } from '../geometria';
+import type { Item, Modulo, Piso, Ponto3 } from '../modelo/tipos';
+
+/** O que a cena mostra. Sem G, desenha só as peças (miniaturas do catálogo). */
+export interface EstadoCena {
+  G?: Geometria;
+  itens: Item[];
+  noite: boolean;
+  piso: Piso;
+  sel?: string | null;
+  acab?: Record<string, string>;
+  modo?: Modulo;
+  /** cortadas: as paredes entre a câmera e os cômodos ficam baixas */
+  paredes?: 'cortadas' | 'inteiras';
+}
+export interface Limites {
+  /** quantas luzes e quantas caixas de sombra a placa de vídeo aguenta */
+  NL: number;
+  NB: number;
+}
+/** diz se um lado (normal da parede) está de costas para a câmera */
+export type Longe = (x: number, y: number) => boolean;
+export interface Luz {
+  p: Ponto3;
+  /** intensidade, alcance, direção, abertura do facho, cor (0 quente a 1 fria) e fila no mapa de paredes */
+  I: number;
+  al: number;
+  d: Ponto3;
+  ab: number;
+  q: number;
+  f: number;
+}
+export interface Malha {
+  n: number;
+  V: Float32Array;
+  Vd: Float32Array;
+  brilho: Float32Array;
+  luzes: Luz[];
+  OB: number[];
+  OH: number[];
+  sel: number;
+}
+
+const LOW = 42,
+  CUT = '#1b2147',
+  PAR = '#ece8e1',
+  ESQ = '#15171d';
+export const rgb = (h: string) => [1, 3, 5].map((k) => Math.pow(parseInt(h.slice(k, k + 2), 16) / 255, 2.2));
+
+/** Monta os triângulos, as luzes e as caixas de sombra de uma cena. */
+export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha {
+  const { G, itens, sel, acab = {}, modo, paredes } = E,
+    { NL, NB } = limites;
+  const V: number[] = [],
+    Vd: number[] = [],
+    brilho: number[] = [],
+    luzes: Luz[] = [],
+    OB: number[] = [],
+    OH: number[] = [];
+  let ox = 0,
+    oy = 0,
+    oz = 0,
+    co = 1,
+    si = 0,
+    id = 0,
+    selId = 0;
+  const lugar = (x: number, y: number, z: number, r: number, k: number) => {
+      ox = x;
+      oy = y;
+      oz = z;
+      co = Math.cos(r * RAD);
+      si = Math.sin(r * RAD);
+      id = k;
+    },
+    zero = () => lugar(0, 0, 0, 0, 0);
+  const pt = (x: number, y: number, z: number): Ponto3 => [ox + x * co - y * si, oy + x * si + y * co, oz + z],
+    nr = (x: number, y: number, z: number): Ponto3 => [x * co - y * si, x * si + y * co, z];
+  const face = (a: Ponto3, b: Ponto3, c: Ponto3, d: Ponto3, n: Ponto3, k: number[], m: number) => {
+    for (const q of [a, b, c, a, c, d]) V.push(...pt(...q), ...nr(...n), ...k, m, id);
+  };
+  const cx: Pincel['cx'] = (x0, x1, y0, y1, z0, z1, hex, m = 0, topo) => {
+    if (x1 <= x0 || y1 <= y0 || z1 <= z0) return;
+    const k = rgb(hex),
+      t = topo ? rgb(topo) : k;
+    face([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], t, topo ? 0 : m);
+    if (z0 + oz > 1) face([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [0, 0, -1], k, m);
+    face([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], k, m);
+    face([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], k, m);
+    face([x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [-1, 0, 0], k, m);
+    face([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1], [1, 0, 0], k, m);
+  };
+  const ci: Pincel['ci'] = (x, y, z0, z1, r0, r1, hex, m = 0, ry = 1, N = 18) => {
+    const k = rgb(hex);
+    for (let j = 0; j < N; j++) {
+      const a = (j / N) * 2 * Math.PI,
+        b = ((j + 1) / N) * 2 * Math.PI,
+        ca = Math.cos(a),
+        sa = Math.sin(a),
+        cb = Math.cos(b),
+        sb = Math.sin(b),
+        mm = (a + b) / 2;
+      face(
+        [x + ca * r0, y + sa * r0 * ry, z0],
+        [x + cb * r0, y + sb * r0 * ry, z0],
+        [x + cb * r1, y + sb * r1 * ry, z1],
+        [x + ca * r1, y + sa * r1 * ry, z1],
+        [Math.cos(mm), Math.sin(mm), 0],
+        k,
+        m,
+      );
+      face(
+        [x, y, z1],
+        [x + ca * r1, y + sa * r1 * ry, z1],
+        [x + cb * r1, y + sb * r1 * ry, z1],
+        [x, y, z1],
+        [0, 0, 1],
+        k,
+        m,
+      );
+    }
+  };
+  const vd: Pincel['vd'] = (x0, x1, y0, y1, z0, z1) => {
+    const f: Ponto3[] = [
+      [x0, y0, z0],
+      [x1, y1, z0],
+      [x1, y1, z1],
+      [x0, y0, z1],
+    ];
+    for (const j of [0, 1, 2, 0, 2, 3]) Vd.push(...pt(...f[j]), 1);
+  };
+  const qd: Pincel['qd'] = (a, b, c, d, n, k, f = 1) =>
+    face(
+      a,
+      b,
+      c,
+      d,
+      n,
+      rgb(k).map((o) => o * f),
+      0,
+    );
+  const b: Pincel = { cx, ci, vd, qd };
+
+  if (G) {
+    const H = G.H;
+    zero();
+    // pisos
+    for (const r of G.comodos) {
+      const m = ['banheiro', 'cozinha', 'varanda', 'servico'].includes(r.tipo) ? 2 : 1;
+      for (const a of r.areas) {
+        face(
+          [a.x, a.y, 0],
+          [a.x + a.l, a.y, 0],
+          [a.x + a.l, a.y + a.p, 0],
+          [a.x, a.y + a.p, 0],
+          [0, 0, 1],
+          rgb('#e6e9f0'),
+          m,
+        );
+        cx(a.x - 10, a.x + a.l + 10, a.y - 10, a.y + a.p + 10, -14, -0.6, '#8d92a8');
+      }
+    }
+    for (const v of G.vaos)
+      if (!['janela', 'guarda'].includes(v.ab.tipo)) {
+        const [q0, q1, q2, q3] = v.poly.map((q): Ponto3 => [q[0], q[1], 0.05]) as [Ponto3, Ponto3, Ponto3, Ponto3];
+        face(q0, q1, q2, q3, [0, 0, 1], rgb('#cfc8bd'), v.ab.tipo === 'vao' ? 1 : 0);
+      }
+    const cheia = (p: Trecho) => paredes === 'inteiras' || (p.fora && longe(...p.fora));
+    const cimento = (p: Trecho) => acab[p.parede.id] === 'k';
+    const trecho = (p: Trecho, z0: number, z1: number, topo: string | null = CUT) => {
+      lugar(p.c[0], p.c[1], 0, p.r, 0);
+      cx(
+        -p.L / 2,
+        p.L / 2,
+        -p.e / 2,
+        p.e / 2,
+        z0,
+        z1,
+        cimento(p) ? '#8f8f91' : /^#[0-9a-f]{6}$/i.test(acab[p.parede.id] ?? '') ? acab[p.parede.id]! : PAR,
+        cimento(p) ? 3 : 0,
+        topo,
+      );
+    };
+    for (const p of G.pecas) trecho(p, 0, cheia(p) ? H : LOW);
+    zero();
+    for (const o of G.blocos) {
+      const livre = (x: number, y: number) =>
+          longe(x, y) &&
+          ![-20, 0, 20].some((t) =>
+            [14, 40, 90].some((s) =>
+              G.em(o.x + o.l / 2 + x * (o.l / 2 + s) + y * t, o.y + o.p / 2 + y * (o.p / 2 + s) + x * t),
+            ),
+          ),
+        q = paredes === 'inteiras' || livre(1, 0) || livre(-1, 0) || livre(0, -1) || livre(0, 1);
+      cx(o.x, o.x + o.l, o.y, o.y + o.p, 0, q ? H : LOW, PAR, 0, CUT);
+    }
+    for (const v of G.vaos) {
+      const o = v.ab,
+        f = cheia(v),
+        h = o.h || 212,
+        w = v.L / 2;
+      if (o.tipo === 'janela') {
+        const s = o.peitoril ?? 110,
+          t = Math.min(H, s + h);
+        if (!f) {
+          trecho(v, 0, LOW);
+          continue;
+        }
+        trecho(v, 0, s, null);
+        if (t < H) trecho(v, t, H);
+        cx(-w, w, -1.5, 1.5, s, s + 4, ESQ);
+        cx(-w, w, -1.5, 1.5, t - 4, t, ESQ);
+        cx(-2, 2, -1.5, 1.5, s, t, ESQ);
+        for (const q of [-1, 1]) cx(q * (w - 1.5) - 1.5, q * (w - 1.5) + 1.5, -1.5, 1.5, s, t, ESQ);
+        vd(-w, w, 0, 0, s, t);
+      } else if (o.tipo === 'guarda') {
+        lugar(v.c[0], v.c[1], 0, v.r, 0);
+        cx(-w, w, -3, 3, 0, 6, ESQ);
+        cx(-w, w, -3, 3, h - 4, h, ESQ);
+        const n = Math.max(1, Math.round(v.L / 65));
+        for (let q = 0; q <= n; q++) cx(-w + ((v.L - 4) * q) / n, -w + ((v.L - 4) * q) / n + 4, -3, 3, 0, h - 2, ESQ);
+        vd(-w, w, 0, 0, 6, h - 4);
+      } else {
+        if (f && h < H) trecho(v, h, H);
+        const a = f ? h : LOW;
+        lugar(v.c[0], v.c[1], 0, v.r, 0);
+        if (o.tipo === 'vidro') {
+          cx(-w, w, -2, 2, 0, 4, ESQ);
+          for (const q of [-1, 0, 1]) cx(q * (w - 2) - 2, q * (w - 2) + 2, -2, 2, 0, a, ESQ);
+          vd(-w, w, 0, 0, 4, a);
+        } else if (v.porta) {
+          if (o.fechada) {
+            cx(-w, w, -3, 3, 0, a, '#6b4632', 0, f ? null : CUT);
+            if (f) {
+              const x = o.dobradica === 'fim' ? -w + 7 : w - 9;
+              cx(x, x + 3, -7, 7, 98, 104, '#d9c9a0');
+            }
+          } else {
+            const { eixo: q, aberta: m } = v.porta!;
+            lugar((q[0] + m[0]) / 2, (q[1] + m[1]) / 2, 0, Math.atan2(m[1] - q[1], m[0] - q[0]) / RAD, 0);
+            cx(-w, w, -1.8, 1.8, 0, a, '#b98a5e', 0, f ? null : CUT);
+          }
+        }
+      }
+    }
+    for (const f of G.P.fixos) {
+      const t = T[f.t];
+      if (!t) continue;
+      let k = 0;
+      const h = f.h || t.h;
+      if (!t.f.includes('x') && OB.length / 4 < NB - 8) {
+        OB.push(f.x, f.y, Math.cos(f.r * RAD), Math.sin(f.r * RAD));
+        OH.push(f.w / 2 - 1, f.d / 2 - 1, 0, h - 3);
+        k = OB.length / 4;
+      }
+      if (f.id === sel) selId = k = k || 101;
+      lugar(f.x, f.y, 0, f.r, k);
+      M[f.t]?.(b, f.w / 2, f.d / 2, h, cor(f.c ?? t.c), f);
+    }
+  }
+  const comLuz = new Set<string>(),
+    nItens = [...itens].sort((p, q) => (T[q.t]?.f.includes('p') ? 1 : 0) - (T[p.t]?.f.includes('p') ? 1 : 0));
+  for (const i of nItens) {
+    const t = T[i.t];
+    if (!t || !M[i.t]) continue;
+    const w = i.w / 2,
+      d = i.d / 2,
+      h = i.h || t.h,
+      z = base(i, itens, G?.P.fixos ?? []);
+    let k = 0;
+    // caixas de sombra: sobra pouca vaga, então peças finas ou vazadas ficam de fora
+    const solido =
+      t.mod === 'moveis' &&
+      !/[px]/.test(t.f) &&
+      ![
+        'plant',
+        'vaso',
+        'metal',
+        'shelf',
+        'tabua',
+        'esp',
+        'quadro',
+        'toa',
+        'prat',
+        'hort',
+        'stool',
+        'tvp',
+        'espc',
+      ].includes(i.t) &&
+      i.w * i.d > 300;
+    if (solido && OB.length / 4 < NB) {
+      OB.push(i.x, i.y, Math.cos(i.r * RAD), Math.sin(i.r * RAD));
+      const m = ['table', 'table4', 'desk', 'deskv', 'round', 'coffee', 'side'].includes(i.t),
+        a = i.t === 'chair' ? 46 : i.t === 'office' ? 50 : ['bed', 'queen', 'single'].includes(i.t) ? 52 : h;
+      OH.push(w, d, z + (m ? h - 4 : 0), z + a);
+      k = OB.length / 4;
+    }
+    if (!k) k = 100 + (i.id === sel ? 1 : 0);
+    if (i.id === sel) selId = k;
+    lugar(i.x, i.y, z, i.r, k);
+    M[i.t]!(b, w, d, h, cor(i.c ?? t.c), i);
+    if (t.mod === 'eletrica' && modo === 'eletrica') {
+      // destaque do módulo elétrico
+      const s = i.st === 'existe' ? '#37c978' : i.st === 'ok' ? '#ffd24a' : '#ff9d4d';
+      cx(-w - 3, w + 3, -d, -d + 1, -3, h + 3, s, 5);
+      if (paredes !== 'inteiras' && z > LOW) cx(-0.5, 0.5, -d, -d + 1, LOW - z, 0, s, 5);
+    }
+    if (t.mod !== 'luz' || !G) continue;
+    const r = G.comodo(i.x, i.y);
+    if (r) comLuz.add(r.id);
+    if (i.off) continue;
+    const pw = (i.lm || lmBase(i.t)) / lmBase(i.t),
+      kv = i.k || 2700,
+      q = kv < 4000 ? Math.max(0, (kv - 2700) / 2600) : Math.min(1, 0.5 + (kv - 4000) / 5000);
+    const luz = (x: number, y: number, zz: number, I: number, al: number, dir?: Ponto3 | null, ab?: number | null) => {
+      const p = pt(x, y, zz);
+      luzes.push({ p, I: I * pw, al, d: dir ? nr(...dir) : [0, 0, -1], ab: ab ?? -1, q, f: 0 });
+      brilho.push(...p, ab == null ? 70 : 34);
+    };
+    if (i.t === 'track') {
+      const S = spots(i),
+        n = Math.min(5, S.length),
+        l = Math.hypot(0.5, 0.87),
+        ref = Math.max(1, S.length / n);
+      for (let u = 0; u < n; u++) {
+        const x = -w + (i.w * (u + 0.5)) / n,
+          v = (4 / S.length) * ref;
+        if (i.m) luz(x, 0, h - 25, 3.6 * v, 17000, [0, 0, -1], 0.74);
+        else luz(x, 6, h - 21, 4.6 * v, 17000, [0, 0.5 / l, -0.87 / l], 0.78);
+      }
+    } else if (i.t === 'pend') {
+      luz(0, 0, -4, 2.6, 9500, [0, 0, -1], 0.12);
+      luz(0, 0, 2, 0.35, 16000);
+    } else if (i.t === 'plaf') luz(0, 0, -4, 1.7, 14000);
+    else if (i.t === 'spot') luz(0, 0, -2, 4, 17000, [0, 0, -1], 0.74);
+    else if (i.t === 'stand') luz(0, 0, h - 8, 1.7, 11000);
+    else if (i.t === 'lamp') luz(0, 0, h + 6, 1.05, 6500);
+    else if (i.t === 'arand') {
+      luz(0, d + 3, h + 3, 1.3, 5000, [0, 0, 1], 0.1);
+      luz(0, d + 3, -3, 1.5, 6500, [0, 0, -1], 0.1);
+    } else if (i.t === 'cord') {
+      let e = -w;
+      while (e < w) {
+        const f = Math.min(w, e + 22);
+        brilho.push(...pt((e + f) / 2, 0, h - 5), 20);
+        e = f;
+      }
+      const n = Math.max(1, Math.min(4, Math.round(i.w / 65)));
+      for (let u = 0; u < n; u++) {
+        luz(-w + (i.w * (u + 0.5)) / n, 0, h - 6, 1, 9000);
+        brilho.length -= 4;
+      }
+    } else {
+      const n = Math.max(1, Math.min(4, Math.round(i.w / 65)));
+      for (let u = 0; u < n; u++)
+        luz(
+          -w + (i.w * (u + 0.5)) / n,
+          0,
+          i.t === 'ledb' ? -3 : 10,
+          i.t === 'ledb' ? 1 : 0.5,
+          5000,
+          i.t === 'ledb' ? [0, 0, -1] : null,
+          i.t === 'ledb' ? 0.05 : null,
+        );
+    }
+  }
+  // cômodo sem nenhuma luminária: luz provisória de teto, só para a cena não ficar preta
+  if (G)
+    for (const r of G.comodos)
+      if (!comLuz.has(r.id) && r.tipo !== 'varanda' && r.area > 1.5 && luzes.length < NL) {
+        zero();
+        luzes.push({
+          p: [...r.centro, G.H - 10],
+          I: Math.min(2.2, 1.1 + r.area * 0.12),
+          al: 14000,
+          d: [0, 0, -1],
+          ab: -1,
+          q: 0.1,
+          f: 0,
+        });
+        brilho.push(...r.centro, G.H - 8, 34);
+        ci(...r.centro, G.H - 6, G.H - 1, 10, 10, '#ffd9a3', 4);
+      }
+  const sobra = luzes.length - NL;
+  if (sobra > 0) luzes.sort((p, q) => q.I - p.I).length = NL;
+  return {
+    n: V.length / 11,
+    V: new Float32Array(V),
+    Vd: new Float32Array(Vd),
+    brilho: new Float32Array(brilho),
+    luzes,
+    OB,
+    OH,
+    sel: selId,
+  };
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cômodo</title>
+    <meta
+      name="claude:search"
+      content="Cômodo, editor simples de planta em módulos, um BIM residencial simplificado. A pessoa importa a planta de um arquivo ou desenha a sua, parte de uma decoração padrão, coloca móveis de um catálogo por classe com modelos 3D, planeja luminárias e marca tomadas, interruptores e circuitos, com a planta em 2D e a vista 3D iluminada lado a lado. Fundo azul-cobalto com painéis claros. Também: planejador de móveis, room planner, floor plan, projeto elétrico e luminotécnico."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Instrument+Sans:wght@400;600&display=swap"
+    />
+  </head>
+  <body>
+    <header id="topo">
+      <h1 id="titulo">Cômodo</h1>
+      <select id="versao" aria-label="Versão"></select>
+      <button id="menu" aria-haspopup="true" aria-expanded="false">Plantas e versões</button>
+      <span class="vaz"></span>
+      <span id="save" role="status">Abrindo…</span>
+      <button id="editar" hidden aria-pressed="false">Editar</button>
+      <button id="undo" class="ed ic" aria-label="Desfazer" title="Desfazer (Ctrl+Z)">
+        <svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-3" /></svg>
+      </button>
+      <button id="redo" class="ed ic" aria-label="Refazer" title="Refazer (Ctrl+Shift+Z)">
+        <svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 000 10h3" /></svg>
+      </button>
+      <claude-share hidden></claude-share>
+    </header>
+    <div id="menucx" hidden></div>
+    <nav id="mods" aria-label="Módulos"></nav>
+    <aside id="lado"><div id="painel"></div></aside>
+    <main id="palco">
+      <div id="barra">
+        <div class="seg" role="group" aria-label="Vista">
+          <button data-v="2d">Planta</button><button data-v="duplo">Lado a lado</button><button data-v="3d">3D</button>
+        </div>
+        <button id="noite" aria-pressed="true">Noite</button>
+        <select id="foco" aria-label="Aproximar cômodo"></select>
+        <button id="girar">Girar 3D</button>
+        <button id="muros" aria-pressed="false">Paredes inteiras</button>
+        <button id="medir" aria-pressed="false">Medir</button>
+      </div>
+      <div id="vistas">
+        <div id="v2">
+          <svg id="svg" role="application" aria-label="Planta em escala" tabindex="0"></svg>
+          <p id="dica"></p>
+        </div>
+        <div id="v3">
+          <canvas id="iso" role="img" aria-label="Vista 3D iluminada" tabindex="0"></canvas>
+          <p id="sem3d" hidden>Este navegador não abre a vista 3D. A planta continua funcionando.</p>
+        </div>
+      </div>
+      <div id="avisos"></div>
+    </main>
+    <section id="insp" aria-label="Propriedades" hidden></section>
+    <input type="file" id="arquivo" accept=".json,application/json" hidden />
+    <div id="solte" hidden>Solte aqui o arquivo da planta</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

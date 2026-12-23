@@ -1,0 +1,193 @@
+import { moduloDe } from '../catalogo';
+import { conferirEletrica, doComodo } from '../eletrica';
+import { conferir } from '../geometria';
+import { editavel } from '../acoes/pecas';
+import { abrirVersao } from '../acoes/versoes';
+import { desfazer, podeDesfazer, podeRefazer, refazer } from '../estado/historico';
+import {
+  acharItem,
+  atualizar,
+  e,
+  faixa,
+  itens,
+  limparFerramentas,
+  planta,
+  versao,
+  versoesEmOrdem,
+  type Vista,
+} from '../estado/loja';
+import { lembrar } from '../estado/preferencias';
+import { esc } from '../modelo/texto';
+import type { Aviso, Modulo } from '../modelo/tipos';
+import { atualizarMenu } from './biblioteca';
+import { $, alvo, html } from './dom';
+import { mostrarInspetor } from './inspetor';
+import { mostrarPainel } from './paineis';
+import { DICAS, MODULOS } from './rotulos';
+import { cena, desenharVistas, enquadrar, girar, svg } from './vistas';
+
+export const pequeno = matchMedia('(max-width:820px)');
+
+export function conferirTudo(): void {
+  const { G, modo } = e;
+  const semLuz = (): Aviso[] =>
+    G.comodos
+      .filter(
+        (c) => c.tipo !== 'varanda' && c.area > 1.5 && !doComodo(G, itens(), c).some((i) => moduloDe(i.t) === 'luz'),
+      )
+      .map((c) => ['', c.nome + ' está sem luminária (mostro uma luz provisória)']);
+  e.avisos =
+    modo === 'eletrica'
+      ? conferirEletrica(G, itens(), versao().circuitos)
+      : modo === 'luz'
+        ? semLuz()
+        : modo === 'moveis'
+          ? conferir(G, itens(), faixa)
+          : [];
+}
+
+const TUDO_CERTO: Partial<Record<Modulo, string>> = {
+  moveis: 'Tudo cabe, sem bloquear portas',
+  luz: 'Todos os cômodos têm luz',
+  eletrica: 'Nenhuma pendência elétrica',
+};
+function avisos(): string {
+  const { avisos: L, avisosAbertos } = e;
+  const bom = TUDO_CERTO[e.modo];
+  if (!bom) return '';
+  const lista =
+    avisosAbertos && L.length
+      ? `<ul>${L.map((a) => `<li><button data-id="${esc(a[0])}">${esc(a[1])}</button></li>`).join('')}</ul>`
+      : '';
+  const texto = !L.length ? bom : L.length === 1 ? '1 aviso' : `${L.length} avisos`;
+  return `${lista}<button class="${L.length ? 'tem' : ''}" id="abre" aria-expanded="${avisosAbertos}">${texto}</button>`;
+}
+const apertado = (id: string, v: boolean) => $(id).setAttribute('aria-pressed', String(v));
+const escolha = (id: string, opcoes: [string, string][], atual: string) => {
+  html($(id), opcoes.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join(''));
+  $<HTMLSelectElement>(id).value = atual;
+};
+
+/** Redesenha tudo a partir do estado. */
+export function tela(): void {
+  conferirTudo();
+  desenharVistas();
+  const { vista, modo } = e;
+  document.body.classList.toggle('ver', !e.edita);
+  // barra do alto
+  $('titulo').textContent = planta().nome || 'Planta';
+  const repetidas = Object.keys(e.dados.plantas).length > 1;
+  escolha(
+    'versao',
+    versoesEmOrdem().map(([k, v]) => [
+      k,
+      repetidas ? `${v.nome} (${e.dados.plantas[v.planta]?.nome ?? 'planta'})` : v.nome,
+    ]),
+    e.atual,
+  );
+  $<HTMLButtonElement>('undo').disabled = !podeDesfazer();
+  $<HTMLButtonElement>('redo').disabled = !podeRefazer();
+  $('editar').hidden = !pequeno.matches;
+  apertado('editar', e.edita);
+  html(
+    $('mods'),
+    MODULOS.map(
+      ([k, n, s]) =>
+        `<button data-m="${k}" aria-pressed="${k === modo}"><svg viewBox="0 0 24 24">${s}</svg>${n}</button>`,
+    ).join(''),
+  );
+  // barra das vistas
+  $('vistas').className = { '2d': 'so2', '3d': 'so3', duplo: '' }[vista];
+  for (const b of document.querySelectorAll<HTMLElement>('.seg button'))
+    b.setAttribute('aria-pressed', String(b.dataset.v === vista));
+  apertado('noite', e.noite);
+  apertado('muros', e.inteiras);
+  apertado('medir', !!e.medida);
+  $('girar').hidden = $('muros').hidden = vista === '2d';
+  $('medir').hidden = vista === '3d';
+  escolha('foco', [['', 'Planta toda'], ...e.G.comodos.map((c): [string, string] => [c.id, c.nome])], e.foco);
+  // vistas
+  svg.classList.toggle('mira', !!(e.ferramenta || e.medida));
+  $('dica').textContent = e.medida ? 'Clique em dois pontos para medir.' : e.ferramenta ? DICAS[e.ferramenta] : '';
+  $('sem3d').hidden = !!cena;
+  html($('avisos'), avisos());
+  mostrarPainel();
+  mostrarInspetor();
+  atualizarMenu();
+}
+
+export function ligarTela(): void {
+  const clique = (id: string, f: (ev: MouseEvent) => void) => $(id).addEventListener('click', f);
+  clique('mods', (ev) => {
+    const b = alvo(ev, 'button');
+    if (!b) return;
+    e.modo = b.dataset.m as Modulo;
+    e.sel = null;
+    limparFerramentas();
+    if (e.modo === 'planta' && pequeno.matches && e.vista === '3d') e.vista = '2d';
+    atualizar();
+  });
+  clique('avisos', (ev) => {
+    const b = alvo(ev, 'button');
+    if (!b) return;
+    if (b.id === 'abre') e.avisosAbertos = !e.avisosAbertos && e.avisos.length > 0;
+    else if (b.dataset.id) {
+      e.sel = b.dataset.id;
+      const i = acharItem(e.sel);
+      if (i && !editavel(i)) e.modo = moduloDe(i.t) as Modulo;
+      if (pequeno.matches) e.avisosAbertos = false;
+    }
+    atualizar();
+  });
+  document.querySelector('.seg')!.addEventListener('click', (ev) => {
+    const v = alvo(ev, 'button')?.dataset.v;
+    if (!v) return;
+    e.vista = v as Vista;
+    lembrar('vista', v);
+    atualizar();
+  });
+  clique('noite', () => {
+    e.noite = !e.noite;
+    atualizar();
+  });
+  clique('muros', () => {
+    e.inteiras = !e.inteiras;
+    atualizar();
+  });
+  clique('medir', () => {
+    const medindo = !!e.medida;
+    limparFerramentas();
+    e.medida = medindo ? null : [];
+    e.sel = null;
+    atualizar();
+  });
+  clique('girar', girar);
+  clique('undo', desfazer);
+  clique('redo', refazer);
+  clique('editar', () => {
+    e.edita = !e.edita;
+    if (!e.edita) {
+      e.destravada = false;
+      limparFerramentas();
+    }
+    atualizar();
+  });
+  $('foco').addEventListener('change', (ev) => {
+    e.foco = (ev.target as HTMLSelectElement).value;
+    enquadrar(false);
+    atualizar();
+  });
+  $('versao').addEventListener('change', (ev) => abrirVersao((ev.target as HTMLSelectElement).value));
+  pequeno.addEventListener('change', () => {
+    e.edita = !pequeno.matches;
+    if (pequeno.matches) {
+      e.destravada = false;
+      limparFerramentas();
+      if (e.vista === 'duplo') e.vista = '3d';
+    }
+    atualizar();
+  });
+  const tamanho = new ResizeObserver(() => desenharVistas(false));
+  tamanho.observe($('vistas'));
+  tamanho.observe(svg);
+}

@@ -1,0 +1,152 @@
+/** Medidas em cm, x para a direita, y para baixo, z = altura. */
+export type Ponto = [number, number];
+export type Ponto3 = [number, number, number];
+/** x mínimo, y mínimo, x máximo, y máximo */
+export type Caixa = [number, number, number, number];
+export type Poligono = Ponto[];
+
+// ---------- planta base: o que não muda ----------
+/** Linha de centro de (x1,y1) até (x2,y2), com espessura `e`. */
+export interface Parede {
+  id: string;
+  nome?: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  e: number;
+}
+export type TipoAbertura = 'porta' | 'janela' | 'vidro' | 'guarda' | 'vao';
+/** `pos` é a distância do começo da parede até o começo da abertura. */
+export interface Abertura {
+  id: string;
+  tipo: TipoAbertura;
+  nome?: string;
+  parede: string;
+  pos: number;
+  l: number;
+  h?: number;
+  peitoril?: number;
+  dobradica?: 'inicio' | 'fim';
+  lado?: number;
+  fechada?: boolean;
+}
+export type TipoComodo =
+  'sala' | 'quarto' | 'escritorio' | 'cozinha' | 'servico' | 'banheiro' | 'varanda' | 'circulacao';
+/** Retângulo: canto superior esquerdo, largura e profundidade. */
+export interface Area {
+  x: number;
+  y: number;
+  l: number;
+  p: number;
+}
+export interface Comodo {
+  id: string;
+  nome: string;
+  tipo: TipoComodo;
+  areas: Area[];
+}
+export interface Bloco extends Area {
+  id: string;
+  tipo: 'shaft' | 'sanca';
+  nome?: string;
+}
+/** O que móveis, luminárias, pontos elétricos e peças fixas têm em comum. x,y = centro. */
+export interface Peca {
+  id: string;
+  /** tipo no catálogo */
+  t: string;
+  n: string;
+  x: number;
+  y: number;
+  /** ângulo em graus */
+  r: number;
+  w: number;
+  d: number;
+  h?: number;
+  /** altura do piso; sem ela vale a do catálogo */
+  z?: number;
+  /** índice da paleta ou #rrggbb */
+  c?: number | string;
+  /** espelhada (box) ou apontada para baixo (trilho) */
+  m?: number;
+}
+export type PecaFixa = Peca;
+
+export interface Planta {
+  formato: typeof FORMATO_PLANTA;
+  nome: string;
+  peDireito: number;
+  notas?: string;
+  paredes: Parede[];
+  aberturas: Abertura[];
+  comodos: Comodo[];
+  blocos: Bloco[];
+  fixos: PecaFixa[];
+  /** usada em toda versão nova desta planta */
+  decoracaoPadrao?: DecoracaoPadrao;
+}
+export const FORMATO_PLANTA = 'planta-simples/1';
+
+// ---------- decoração: o que vai por cima da planta ----------
+export type EstadoPonto = 'sugestao' | 'ok' | 'existe';
+export interface Item extends Peca {
+  // iluminação
+  /** número de spots */
+  s?: number;
+  lm?: number;
+  /** temperatura de cor, em kelvin */
+  k?: number;
+  pw?: number;
+  off?: boolean;
+  // elétrica
+  va?: number;
+  /** id do circuito */
+  ci?: string;
+  st?: EstadoPonto;
+  /** ids das luminárias que o interruptor comanda */
+  cmd?: string[];
+}
+export interface Circuito {
+  id: string;
+  n: string;
+  /** tensão */
+  v: number;
+}
+export type Piso = 'p' | 'c' | 'n' | 'q';
+export interface Decoracao {
+  piso: Piso;
+  /** id da parede -> 'k' (cimento queimado) ou #rrggbb */
+  acab: Record<string, string>;
+  itens: Item[];
+  circuitos: Circuito[];
+}
+export interface DecoracaoPadrao extends Decoracao {
+  nome?: string;
+}
+/** Uma decoração salva, ligada a uma planta base. */
+export interface Versao extends Decoracao {
+  nome: string;
+  ord: number;
+  planta: string;
+}
+export interface MovelProprio {
+  n: string;
+  cl: string;
+  /** tipo do catálogo que empresta o modelo 3D */
+  base: string;
+  w: number;
+  d: number;
+  h: number;
+  c?: number | string;
+}
+export interface Dados {
+  plantas: Record<string, Planta>;
+  versoes: Record<string, Versao>;
+  catalogo: Record<string, MovelProprio>;
+}
+export type Colecao = keyof Dados;
+
+export type Modulo = 'planta' | 'moveis' | 'luz' | 'eletrica' | 'resumo';
+/** [id da peça, texto, id da abertura] */
+export type Aviso = [string, string, string?];

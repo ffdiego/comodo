@@ -1,0 +1,178 @@
+import { T, moduloDe } from '../../catalogo';
+import { sugerir } from '../../eletrica';
+import { colocar, criar } from '../../acoes/pecas';
+import { baixar } from '../../armazenamento/baixar';
+import { marcar, salvar } from '../../estado/gravacao';
+import { editar } from '../../estado/historico';
+import { atualizar, e, itens, limparFerramentas, planta, versao, type Ferramenta } from '../../estado/loja';
+import { novoId } from '../../modelo/texto';
+import type { Bloco, Modulo, Piso } from '../../modelo/tipos';
+import { $, alvo, copiar, esquecerHtml, html, recado } from '../dom';
+import { centro2d } from '../vistas';
+import { painelEletrica } from './eletrica';
+import { painelLuz } from './luz';
+import { painelMoveis } from './moveis';
+import { painelPlanta } from './planta';
+import { csv, linhas, painelResumo } from './resumo';
+
+const PAINEIS: Record<Modulo, () => string> = {
+  planta: painelPlanta,
+  moveis: painelMoveis,
+  luz: painelLuz,
+  eletrica: painelEletrica,
+  resumo: painelResumo,
+};
+const painel = $('painel');
+
+export function mostrarPainel(): void {
+  const chave = e.modo + e.edita;
+  if (painel.dataset.m !== chave) {
+    $('lado').scrollTop = 0;
+    painel.dataset.m = chave;
+    esquecerHtml(painel);
+  }
+  html(painel, PAINEIS[e.modo]());
+}
+
+const INDIRETAS = ['lamp', 'stand', 'led', 'ledb', 'cord', 'arand'];
+/** Acende ou apaga uma luminária, ou aplica uma cena: '1' tudo, '0' nada, 'a' só luz indireta. */
+function acender(qual?: string, cena?: string): void {
+  const f = () => {
+    for (const i of itens()) {
+      if (moduloDe(i.t) !== 'luz') continue;
+      if (!qual) i.off = cena === '0' || (cena === 'a' && !INDIRETAS.includes(i.t));
+      else if (i.id === qual) i.off = !i.off;
+    }
+  };
+  if (e.edita) return editar(f);
+  f(); // só vendo: testa a cena sem salvar
+  atualizar();
+}
+function novoBloco(tipo: Bloco['tipo']): void {
+  const [x, y] = centro2d();
+  const id = novoId('b');
+  editar(
+    () => {
+      const nome = tipo === 'sanca' ? 'Sanca' : 'Shaft';
+      planta().blocos.push({ id, tipo, nome, x: Math.round(x), y: Math.round(y), l: 40, p: 40 });
+      e.sel = id;
+    },
+    '',
+    'p',
+  );
+}
+function novoMovel(): void {
+  const n = $<HTMLInputElement>('mn').value.trim();
+  const [w, d, h] = ['mw', 'md', 'mh'].map((id) => +$<HTMLInputElement>(id).value) as [number, number, number];
+  const base = $<HTMLSelectElement>('mb').value;
+  if (!n) return $('mn').focus();
+  if (!(w >= 2 && w <= 600 && d >= 2 && d <= 600 && h >= 1 && h <= 300)) return;
+  const id = novoId('m');
+  e.classe = $<HTMLSelectElement>('mc').value;
+  e.busca = '';
+  e.dados.catalogo[id] = { n, cl: e.classe, base, w, d, h, c: T[base]!.c };
+  marcar('catalogo', id);
+  salvar();
+  atualizar();
+}
+
+/** Botões com id, por módulo. */
+const BOTOES: Record<string, (b: HTMLButtonElement) => void> = {
+  // planta
+  trava: () => {
+    e.destravada = !e.destravada;
+    limparFerramentas();
+    atualizar();
+  },
+  pcopia: (b) => void copiar(b, $<HTMLTextAreaElement>('pj').value),
+  // móveis
+  mok: novoMovel,
+  // elétrica
+  esug: (b) => {
+    const s = sugerir(e.G, itens(), versao().circuitos, criar);
+    if (!s.itens.length) return recado(b, 'Nada faltando');
+    editar(() => {
+      itens().push(...s.itens);
+      versao().circuitos = s.circuitos;
+      e.sel = null;
+    });
+  },
+  elimpa: () =>
+    editar(() => {
+      const v = versao();
+      v.itens = v.itens.filter((i) => i.st !== 'sugestao');
+      const usados = new Set(v.itens.map((i) => i.ci));
+      v.circuitos = v.circuitos.filter((c) => usados.has(c.id) || /^c\d$/.test(c.id));
+      e.sel = null;
+    }),
+  cnovo: () => editar(() => versao().circuitos.push({ id: novoId('c'), n: 'Novo circuito', v: 127 })),
+  // resumo
+  rcopia: (b) =>
+    void copiar(
+      b,
+      linhas()
+        .map((l) => l.join('\t'))
+        .join('\n'),
+    ),
+  rcsv: async (b) => {
+    if (!(await baixar('resumo-do-projeto.csv', csv(), 'text/csv'))) recado(b, 'Não baixou. Use Copiar tudo.');
+  },
+};
+
+export function ligarPaineis(): void {
+  painel.addEventListener('click', (ev) => {
+    const b = alvo(ev, 'button');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.add) {
+      // com um cômodo aproximado a peça vai para o meio dele; senão, para o meio do que está na tela
+      const [x, y] = e.foco || e.vista === '3d' ? [] : centro2d();
+      colocar(d.add, d.meu, x, y);
+    } else if (d.id || d.el) {
+      e.sel = (d.id || d.el)!;
+      atualizar();
+    } else if (d.cl) {
+      e.classe = d.cl;
+      e.busca = '';
+      atualizar();
+    } else if (d.f) {
+      const f = e.ferramenta === d.f ? null : (d.f as Ferramenta);
+      limparFerramentas();
+      e.ferramenta = f;
+      e.sel = null;
+      if (e.vista === '3d') e.vista = '2d';
+      atualizar();
+    } else if (d.bloco) novoBloco(d.bloco as Bloco['tipo']);
+    else if (d.liga || d.cena) acender(d.liga, d.cena);
+    else if (d.cx)
+      editar(() => {
+        versao().circuitos = versao().circuitos.filter((c) => c.id !== d.cx);
+      });
+    else BOTOES[b.id]?.(b);
+  });
+  painel.addEventListener('input', (ev) => {
+    const t = ev.target as HTMLInputElement;
+    if (t.id !== 'busca') return;
+    e.busca = t.value;
+    atualizar();
+  });
+  painel.addEventListener('change', (ev) => {
+    const t = ev.target as HTMLInputElement;
+    const v = t.value;
+    const circuito = versao().circuitos.find((c) => c.id === (t.dataset.cn ?? t.dataset.cv));
+    if (t.id === 'piso') editar(() => (versao().piso = v as Piso));
+    else if (t.id === 'pd' && +v >= 200 && +v <= 600) editar(() => (planta().peDireito = +v), '', 'p');
+    else if (t.id === 'pn' && v.trim()) editar(() => (planta().nome = v.trim()), '', 'p');
+    else if (t.id === 'mb') {
+      const q = T[v]!;
+      $<HTMLInputElement>('mw').value = String(q.w);
+      $<HTMLInputElement>('md').value = String(q.d);
+      $<HTMLInputElement>('mh').value = String(q.h);
+    } else if (circuito && t.dataset.cn && v.trim()) editar(() => (circuito.n = v.trim()));
+    else if (circuito && t.dataset.cv) editar(() => (circuito.v = +v));
+  });
+  painel.addEventListener('dragstart', (ev) => {
+    const b = alvo<HTMLElement>(ev, '[data-add]');
+    if (b) ev.dataTransfer?.setData('text/plain', `${b.dataset.add}|${b.dataset.meu ?? ''}`);
+  });
+}

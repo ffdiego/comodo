@@ -1,0 +1,74 @@
+import { RAD } from '../geometria';
+import type { Caixa, Ponto, Ponto3 } from '../modelo/tipos';
+
+/** Raio que sai da câmera e passa por um pixel. */
+export interface Raio {
+  o: Ponto3;
+  /** aponta para a câmera */
+  c: Ponto3;
+}
+/**
+ * O que a cena precisa saber de uma câmera. A isométrica é a única hoje.
+ * Uma câmera em primeira pessoa entra aqui: matriz em perspectiva e raio saindo do olho.
+ */
+export interface Camera {
+  /** matriz 4x4 em colunas, do mundo (cm) para a tela */
+  matriz(largura: number, altura: number): Float32Array;
+  /** pixels por cm, para o tamanho dos brilhos */
+  escala(largura: number, altura: number): number;
+  /** o lado com esta normal está de costas para a câmera? As paredes desse lado ficam inteiras */
+  longe(x: number, y: number): boolean;
+  raio(px: number, py: number, largura: number, altura: number): Raio;
+}
+
+export class CameraIsometrica implements Camera {
+  /** giro e inclinação em graus, ponto central e cm visíveis na largura */
+  az = -45;
+  el = 35.26;
+  ct: Ponto3 = [80, 290, 115];
+  span = 1115;
+  /** proporção usada para caber na altura */
+  constructor(private proporcao = 0.76) {}
+
+  eixos(): { R: Ponto3; U: Ponto3; C: Ponto3 } {
+    const ca = Math.cos(this.az * RAD);
+    const sa = Math.sin(this.az * RAD);
+    const ce = Math.cos(this.el * RAD);
+    const se = Math.sin(this.el * RAD);
+    return { R: [ca, -sa, 0], U: [-se * sa, -se * ca, ce], C: [ce * sa, ce * ca, se] };
+  }
+  escala(l: number, a: number): number {
+    return Math.min(l / this.span, a / (this.span * this.proporcao));
+  }
+  matriz(l: number, a: number): Float32Array {
+    const { R, U, C } = this.eixos();
+    const s = this.escala(l, a);
+    const linhas = [R.map((v) => (v * 2 * s) / l), U.map((v) => (v * 2 * s) / a), C.map((v) => -v / 3200)];
+    const m = new Float32Array(16);
+    linhas.forEach((k, j) => {
+      for (let i = 0; i < 3; i++) m[i * 4 + j] = k[i]!;
+      m[12 + j] = -(k[0]! * this.ct[0] + k[1]! * this.ct[1] + k[2]! * this.ct[2]);
+    });
+    m[15] = 1;
+    return m;
+  }
+  longe(x: number, y: number): boolean {
+    return x * Math.sin(this.az * RAD) + y * Math.cos(this.az * RAD) < -0.02;
+  }
+  raio(px: number, py: number, l: number, a: number): Raio {
+    const s = this.escala(l, a);
+    const { R, U, C } = this.eixos();
+    const u = (px - l / 2) / s;
+    const v = -(py - a / 2) / s;
+    return { o: [0, 1, 2].map((k) => this.ct[k]! + R[k]! * u + U[k]! * v) as Ponto3, c: C };
+  }
+  /** Desloca a vista a partir de c0 e mantém o centro dentro da planta. */
+  arrastar(c0: Ponto3, dx: number, dy: number, l: number, a: number, x: Caixa): void {
+    const s = this.escala(l, a);
+    const { R, U, C } = this.eixos();
+    const q = [0, 1, 2].map((k) => c0[k]! - (R[k]! * dx) / s + (U[k]! * dy) / s);
+    const t = (115 - q[2]!) / Math.max(0.2, C[2]);
+    const p: Ponto = [q[0]! + C[0] * t, q[1]! + C[1] * t];
+    this.ct = [Math.max(x[0] - 40, Math.min(x[2] + 40, p[0])), Math.max(x[1] - 40, Math.min(x[3] + 40, p[1])), 115];
+  }
+}

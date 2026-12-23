@@ -1,0 +1,118 @@
+import { T } from '../catalogo';
+import {
+  FORMATO_PLANTA,
+  type Circuito,
+  type Decoracao,
+  type DecoracaoPadrao,
+  type Item,
+  type Piso,
+  type Planta,
+  type Versao,
+} from './tipos';
+
+type Solto = Record<string, unknown>;
+const objeto = (v: unknown): v is Solto => !!v && typeof v === 'object' && !Array.isArray(v);
+const numero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const LISTAS = ['paredes', 'aberturas', 'comodos', 'blocos', 'fixos'] as const;
+const TIPOS_COMODO = ['sala', 'quarto', 'escritorio', 'cozinha', 'servico', 'banheiro', 'varanda', 'circulacao'];
+const NUMEROS = ['x', 'y', 'r', 'w', 'd', 'h', 'z', 's', 'lm', 'k', 'pw', 'va', 'm'];
+
+/** Erros de uma planta que veio de fora, em português. Lista vazia quer dizer que ela pode ser usada. */
+export function validar(v: unknown): string[] {
+  if (!objeto(v)) return ['Isso não é uma planta em JSON.'];
+  const e: string[] = [];
+  if (v.formato !== FORMATO_PLANTA) e.push(`O campo "formato" precisa ser "${FORMATO_PLANTA}".`);
+  for (const k of LISTAS) if (!Array.isArray(v[k])) e.push(`Falta a lista "${k}".`);
+  if (v.peDireito != null && !(numero(v.peDireito) && v.peDireito >= 180 && v.peDireito <= 1000))
+    e.push('O "peDireito" precisa ser um número entre 180 e 1000.');
+  if (e.length) return e;
+
+  const L = v as Record<(typeof LISTAS)[number], Solto[]>;
+  const ids = new Set<string>();
+  for (const k of LISTAS)
+    L[k].forEach((o, i) => {
+      if (!objeto(o)) return void e.push(`${k}[${i}] inválido`);
+      if (typeof o.id !== 'string' || !o.id || ids.has(o.id)) e.push(`${k}[${i}]: "id" ausente ou repetido`);
+      else ids.add(o.id);
+    });
+  if (e.length) return e;
+
+  const nums = (o: Solto, campos: string[], quem: string) => {
+    for (const k of campos) if (!numero(o[k])) e.push(`${quem}: falta o número "${k}"`);
+  };
+  /** campos que podem faltar, mas não podem ser texto */
+  const talvez = (o: Solto, campos: string[], quem: string) => {
+    for (const k of campos) if (o[k] != null && !numero(o[k])) e.push(`${quem}: "${k}" precisa ser número`);
+  };
+  L.paredes.forEach((w) => nums(w, ['x1', 'y1', 'x2', 'y2', 'e'], `Parede ${w.id}`));
+  L.aberturas.forEach((a) => {
+    nums(a, ['pos', 'l'], `Abertura ${a.id}`);
+    talvez(a, ['h', 'peitoril', 'lado'], `Abertura ${a.id}`);
+    if (!L.paredes.some((w) => w.id === a.parede)) e.push(`Abertura ${a.id}: a parede "${a.parede}" não existe`);
+    if (!['porta', 'janela', 'vidro', 'guarda', 'vao'].includes(a.tipo as string))
+      e.push(`Abertura ${a.id}: tipo desconhecido`);
+    if (a.tipo === 'janela') nums(a, ['peitoril', 'h'], `Janela ${a.id}`);
+  });
+  L.comodos.forEach((c) => {
+    if (typeof c.nome !== 'string') e.push(`Cômodo ${c.id}: falta "nome"`);
+    if (!TIPOS_COMODO.includes(c.tipo as string))
+      e.push(`Cômodo ${c.id}: "tipo" precisa ser ${TIPOS_COMODO.join(', ')}`);
+    if (!Array.isArray(c.areas) || !c.areas.length) e.push(`Cômodo ${c.id}: falta "areas"`);
+    else for (const a of c.areas) nums(objeto(a) ? a : {}, ['x', 'y', 'l', 'p'], `Cômodo ${c.id}`);
+  });
+  L.blocos.forEach((b) => nums(b, ['x', 'y', 'l', 'p'], `Bloco ${b.id}`));
+  L.fixos.forEach((f) => {
+    nums(f, ['x', 'y', 'w', 'd', 'r'], `Peça fixa ${f.id}`);
+    talvez(f, ['h', 'z', 'm'], `Peça fixa ${f.id}`);
+    if (T[f.t as string]?.mod !== 'fixo') e.push(`Peça fixa ${f.id}: tipo "${f.t}" não existe`);
+  });
+  if (v.decoracaoPadrao != null && !(objeto(v.decoracaoPadrao) && Array.isArray(v.decoracaoPadrao.itens)))
+    e.push('A "decoracaoPadrao" precisa ter a lista "itens".');
+  return e;
+}
+
+function limparItem(v: unknown): Item | null {
+  if (!objeto(v) || typeof v.id !== 'string' || typeof v.t !== 'string') return null;
+  const t = T[v.t];
+  if (!t || t.mod === 'fixo' || !['x', 'y', 'r', 'w', 'd'].every((k) => numero(v[k]))) return null;
+  const i: Solto = { ...v, n: typeof v.n === 'string' ? v.n : t.n };
+  for (const k of NUMEROS) if (i[k] != null && !numero(i[k])) delete i[k];
+  if (i.c != null && !numero(i.c) && typeof i.c !== 'string') delete i.c;
+  if (i.cmd != null) i.cmd = Array.isArray(i.cmd) ? i.cmd.filter((q) => typeof q === 'string') : [];
+  return i as unknown as Item;
+}
+
+/** Aproveita o que dá para usar de uma decoração e descarta peças que o catálogo não conhece. */
+export function limparDecoracao(v: unknown): Decoracao {
+  const o: Solto = objeto(v) ? v : {};
+  const itens = (Array.isArray(o.itens) ? o.itens : []).map(limparItem).filter((i) => i !== null);
+  const vistos = new Set<string>();
+  return {
+    piso: (['p', 'c', 'n', 'q'].includes(o.piso as string) ? o.piso : 'c') as Piso,
+    acab: Object.fromEntries(
+      Object.entries(objeto(o.acab) ? o.acab : {}).filter((q): q is [string, string] =>
+        /^(k|#[0-9a-f]{6})$/i.test(String(q[1])),
+      ),
+    ),
+    itens: itens.filter((i) => !vistos.has(i.id) && vistos.add(i.id)),
+    circuitos: (Array.isArray(o.circuitos) ? o.circuitos : []).filter(
+      (c): c is Circuito => objeto(c) && typeof c.id === 'string' && typeof c.n === 'string' && numero(c.v) && c.v > 0,
+    ),
+  };
+}
+export function limparVersao(v: Versao): Versao {
+  return { nome: String(v.nome ?? 'Versão'), ord: numero(v.ord) ? v.ord : 0, planta: v.planta, ...limparDecoracao(v) };
+}
+/** Completa uma planta já validada. */
+export function limparPlanta(v: unknown): Planta {
+  const p = v as Planta;
+  const limpa: Planta = { ...p, nome: String(p.nome || 'Planta importada'), peDireito: p.peDireito ?? 250 };
+  if (p.decoracaoPadrao) {
+    const nome = p.decoracaoPadrao.nome;
+    const d: DecoracaoPadrao = { ...limparDecoracao(p.decoracaoPadrao) };
+    if (typeof nome === 'string') d.nome = nome;
+    limpa.decoracaoPadrao = d;
+  }
+  return limpa;
+}
+export const decoracaoVazia = (): Decoracao => ({ piso: 'c', acab: {}, itens: [], circuitos: [] });

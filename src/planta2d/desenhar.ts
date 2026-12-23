@@ -1,0 +1,229 @@
+import { PISO, T, cor } from '../catalogo';
+import { bb, folgas, poly, type Geometria } from '../geometria';
+import { esc } from '../modelo/texto';
+import type { Item, Modulo, Piso, Poligono, Ponto } from '../modelo/tipos';
+import { escuro } from './luz';
+import { TIN, escura, peca } from './pecas';
+
+export interface Estado2D {
+  G: Geometria;
+  itens: Item[];
+  sel: string | null;
+  modo: Modulo;
+  noite: boolean;
+  piso: Piso;
+  acab?: Record<string, string>;
+  /** peças com aviso */
+  alerta?: Set<string>;
+  /** régua: um ou dois pontos */
+  medida?: Ponto[] | null;
+  /** desenho em andamento de parede ou cômodo */
+  rascunho?: { t: string | null; p: Ponto[] } | null;
+}
+
+/** Conteúdo do SVG da planta. k = cm por pixel, para textos e linhas manterem o tamanho na tela. */
+export function desenhar(E: Estado2D, k: number): string {
+  const { G, itens, sel, modo, noite, piso, acab = {}, alerta, medida, rascunho } = E,
+    P = G.P,
+    f = PISO[piso] || PISO.p!,
+    [fw, fh] = piso === 'p' || !piso ? [60, 60] : piso === 'q' ? [400, 400] : [120, 18];
+  const pol = (p: Poligono, a: string) =>
+      `<polygon points="${p.map((q) => q.map((v) => +v.toFixed(1)).join()).join(' ')}" ${a}/>`,
+    tx = (x: number, y: number, s: string, z: number, a = '') =>
+      `<text x="${x}" y="${y}" font-size="${z * k}" text-anchor="middle" dominant-baseline="middle" ${a}>${esc(s)}</text>`;
+  const marca = (id: string) => (id === sel ? ` data-sel="1"` : '');
+  let s = `<defs><pattern id="fl" width="${fw}" height="${fh * 2}" patternUnits="userSpaceOnUse"><rect width="${fw}" height="${fh * 2}" fill="${f[0]}"/><path d="M0 0H${fw}M0 ${fh}H${fw}M0 0V${fh}M${fw / 2} ${fh}V${fh * 2}" stroke="${f[1]}" fill="none"/></pattern><pattern id="ti" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#eef1f8"/><path d="M0 0H30M0 0V30" stroke="#d3d9e8" fill="none"/></pattern><pattern id="ha" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#2447c6" stroke-opacity=".5" stroke-width="1.6"/></pattern><pattern id="gr" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 0H50M0 0V50" stroke="#fff" stroke-opacity=".13" fill="none" vector-effect="non-scaling-stroke"/></pattern></defs><rect x="-3000" y="-3000" width="7000" height="7000" fill="url(#gr)"/>`;
+  for (const r of G.comodos) {
+    const u = ['banheiro', 'cozinha', 'varanda', 'servico'].includes(r.tipo) ? 'ti' : 'fl';
+    s +=
+      `<g data-el="${esc(r.id)}"${marca(r.id)}>` +
+      r.areas
+        .map((a) => `<rect x="${a.x - 5}" y="${a.y - 5}" width="${a.l + 10}" height="${a.p + 10}" fill="url(#${u})"/>`)
+        .join('') +
+      '</g>';
+  }
+  if (modo === 'planta' && sel) {
+    const r = G.comodos.find((r) => r.id === sel);
+    if (r)
+      s += r.areas
+        .map((a) => `<rect x="${a.x}" y="${a.y}" width="${a.l}" height="${a.p}" fill="#ffd24a" fill-opacity=".35"/>`)
+        .join('');
+  }
+  for (const v of G.vaos) if (['porta', 'vao', 'vidro'].includes(v.ab.tipo)) s += pol(v.poly, 'fill="#e4dfd5"');
+  for (const v of G.vaos)
+    if (v.porta)
+      s += `<path d="M${v.porta.arco[1]}A${v.L} ${v.L} 0 0 ${v.porta.giro > 0 ? 1 : 0} ${v.porta.arco[7]}" fill="none" stroke="#2447c6" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><path d="M${v.porta.eixo}L${v.porta.arco[7]}" stroke="#2447c6" stroke-width="4"/>`;
+  for (const q of P.fixos)
+    if (T[q.t])
+      s += `<g class="it" data-id="${esc(q.id)}" data-el="${esc(q.id)}" transform="translate(${q.x} ${q.y}) rotate(${q.r})">${peca(q)}${q.id === sel ? `<rect x="${-q.w / 2 - 2}" y="${-q.d / 2 - 2}" width="${q.w + 4}" height="${q.d + 4}" fill="none" stroke="#2447c6" stroke-width="3" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
+  for (const p of G.pecas) {
+    const q = acab[p.parede.id];
+    s += pol(
+      p.poly,
+      `data-el="${esc(p.parede.id)}" fill="${p.parede.id === sel ? '#ffb800' : q === 'k' ? '#6f747c' : TIN}"`,
+    );
+  }
+  for (const b of G.blocos)
+    s +=
+      `<g data-el="${esc(b.id)}">` +
+      pol(b.poly, `fill="${b.id === sel ? '#ffb800' : '#5b6490'}"`) +
+      `<path d="M${b.x} ${b.y}l${b.l} ${b.p}M${b.x + b.l} ${b.y}l${-b.l} ${b.p}" stroke="#fff"/></g>`;
+  for (const v of G.vaos) {
+    const o = v.ab,
+      on = o.id === sel;
+    s += pol(
+      v.poly,
+      `data-el="${esc(o.id)}" fill="${on ? '#ffb800' : ['janela', 'vidro', 'guarda'].includes(o.tipo) ? '#cfe4ff' : 'transparent'}" ${['janela', 'vidro', 'guarda'].includes(o.tipo) ? `stroke="${TIN}"` : ''}`,
+    );
+  }
+  const ordem = (i: Item) => {
+    const t = T[i.t]!;
+    return t.f.includes('p')
+      ? 0
+      : t.f.includes('c')
+        ? 1
+        : t.mod === 'luz'
+          ? 5
+          : t.mod === 'eletrica'
+            ? i.t === 'qdc'
+              ? 5.5
+              : 6
+            : t.f.includes('s')
+              ? 3
+              : t.z > 80
+                ? 4
+                : 2;
+  };
+  const L = itens.filter((i) => T[i.t]).sort((a, b) => ordem(a) - ordem(b));
+  let ja = false;
+  const noturno = noite && modo !== 'eletrica' && modo !== 'planta';
+  for (const i of L) {
+    const m = T[i.t]!.mod;
+    if (m === 'eletrica' && modo !== 'eletrica') continue;
+    if (noturno && !ja && ordem(i) >= 5) {
+      ja = true;
+      s += escuro(G, itens);
+    }
+    const e = alerta?.has(i.id),
+      on = i.id === sel,
+      ap =
+        modo === 'planta'
+          ? 0.22
+          : modo === 'eletrica' && m !== 'eletrica'
+            ? 0.38
+            : modo === 'luz' && m !== 'luz'
+              ? 0.62
+              : 1;
+    s += `<g class="it" data-id="${esc(i.id)}" transform="translate(${i.x} ${i.y}) rotate(${i.r})" ${ap < 1 ? `opacity="${ap}"` : ''}>${m === 'eletrica' ? `<g transform="translate(0 ${-i.d / 2}) scale(${Math.min(2, Math.max(1, k * 0.95))}) translate(0 ${i.d / 2})">${peca(i)}</g>` : peca(i)}${e || on ? `<rect x="${-i.w / 2 - 3}" y="${-i.d / 2 - 3}" width="${i.w + 6}" height="${i.d + (m === 'eletrica' ? (i.t === 'qdc' ? 8 : 26) * Math.min(2, Math.max(1, k * 0.95)) : 6)}" fill="${e && !on ? '#e5344a33' : 'none'}" stroke="${e && !on ? '#e5344a' : '#2447c6'}" stroke-width="3" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
+  }
+  if (noturno && !ja) s += escuro(G, itens);
+  for (const b of G.sancas)
+    s += pol(
+      b.poly,
+      `data-el="${esc(b.id)}" fill="url(#ha)" ${b.id === sel ? 'stroke="#ffb800" stroke-width="3"' : ''} ${modo === 'planta' ? '' : 'pointer-events="none"'}`,
+    );
+  s += '<g pointer-events="none" font-family="Instrument Sans,system-ui,sans-serif" font-weight="600">';
+  if (modo === 'eletrica')
+    for (const i of L)
+      if (i.cmd)
+        for (const id of i.cmd) {
+          const l = itens.find((q) => q.id === id);
+          if (l) {
+            const mx = (i.x + l.x) / 2 + (l.y - i.y) * 0.14,
+              my = (i.y + l.y) / 2 - (l.x - i.x) * 0.14;
+            s += `<path d="M${i.x} ${i.y}Q${mx} ${my} ${l.x} ${l.y}" fill="none" stroke="#c2410c" stroke-width="${i.id === sel ? 2.5 : 1.3}" stroke-dasharray="6 4" stroke-opacity="${!sel || i.id === sel ? 0.9 : 0.35}" vector-effect="non-scaling-stroke"/>`;
+          }
+        }
+  const halo = `paint-order="stroke" stroke="#fff" stroke-width="${4 * k}" stroke-linejoin="round" fill="${TIN}"`;
+  const eu = itens.find((i) => i.id === sel),
+    meu = eu && G.comodo(eu.x, eu.y)?.id;
+  if (modo !== 'eletrica')
+    for (const r of G.comodos) {
+      if (r.id === meu) continue;
+      const m = r.maior,
+        t = `${Math.round(m.l)} × ${Math.round(m.p)}`,
+        wd = Math.max(r.nome.length * 7.6, t.length * 7) * k;
+      if (wd > m.l * 1.05) {
+        if (r.nome.length > 9 && 9 * 7.6 * k < m.l && m.p > 60 * k)
+          s += ((q) => (q.length > 2 ? [q[0], q.slice(1).join(' ')] : q))(r.nome.split(' '))
+            .map((q, j, A) => tx(r.centro[0], r.centro[1] + (j - (A.length - 1) / 2) * 14 * k, q, 12, halo))
+            .join('');
+        continue;
+      }
+      s += tx(r.centro[0], r.centro[1] - 7 * k, r.nome, 14, halo) + tx(r.centro[0], r.centro[1] + 8 * k, t, 12, halo);
+    }
+  if (modo === 'moveis')
+    for (const i of L) {
+      if ((k > 1.4 && i.id !== sel) || T[i.t]!.mod !== 'moveis' || /[pcx]/.test(T[i.t]!.f)) continue;
+      const b = bb(poly(i)),
+        W = b[2] - b[0],
+        H = b[3] - b[1],
+        v = H > W && i.n.length * 6.6 * k > W,
+        av = v ? H : W,
+        th = v ? W : H;
+      if (i.n.length * 6.6 * k < av - 4 && th > 14 * k)
+        s += tx(
+          i.x,
+          i.y,
+          i.n,
+          12,
+          `fill="${escura(cor(i.c ?? T[i.t]!.c)) ? '#fff' : TIN}"` +
+            (v ? ` transform="rotate(-90 ${i.x} ${i.y})"` : ''),
+        );
+    }
+  const cota = (a: number, b: number, c: number, d: number, v: number) => {
+    const x = (a + c) / 2,
+      y = (b + d) / 2,
+      t = v + ' cm',
+      w = (t.length * 7 + 10) * k;
+    return (
+      `<path d="M${a} ${b}L${c} ${d}" stroke="#e5344a" stroke-width="2" vector-effect="non-scaling-stroke"/><rect x="${x - w / 2}" y="${y - 10 * k}" width="${w}" height="${20 * k}" rx="${4 * k}" fill="${TIN}"/>` +
+      tx(x, y + k, t, 12, 'fill="#fff"')
+    );
+  };
+  const me = itens.find((i) => i.id === sel);
+  if (me && T[me.t] && T[me.t]!.mod !== 'eletrica') {
+    const [b, m] = folgas(G, itens, me),
+      x = (b[0] + b[2]) / 2,
+      y = (b[1] + b[3]) / 2;
+    for (const [x1, y1, x2, y2, v] of [
+      [b[0] - m.l, y, b[0], y, m.l],
+      [b[2], y, b[2] + m.r, y, m.r],
+      [x, b[1] - m.t, x, b[1], m.t],
+      [x, b[3], x, b[3] + m.b, m.b],
+    ] as const)
+      if (v > 3 && v < 2e3) s += cota(x1, y1, x2, y2, Math.round(v));
+  }
+  if (modo === 'planta') {
+    const w = P.paredes.find((w) => w.id === sel);
+    if (w)
+      s +=
+        cota(w.x1, w.y1, w.x2, w.y2, Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1))) +
+        [
+          [w.x1, w.y1],
+          [w.x2, w.y2],
+        ]
+          .map(
+            (q) =>
+              `<circle cx="${q[0]}" cy="${q[1]}" r="${7 * k}" fill="#fff" stroke="#2447c6" stroke-width="${3 * k}"/>`,
+          )
+          .join('');
+  }
+  if (medida?.length) {
+    const [a, b] = medida as [Ponto, Ponto?];
+    s += b
+      ? cota(...a, ...b, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])))
+      : `<circle cx="${a[0]}" cy="${a[1]}" r="${5 * k}" fill="#e5344a"/>`;
+  }
+  if (rascunho) {
+    const [a, b] = rascunho.p as [Ponto, Ponto?];
+    if (b)
+      s +=
+        rascunho.t === 'comodo'
+          ? `<rect x="${Math.min(a[0], b[0])}" y="${Math.min(a[1], b[1])}" width="${Math.abs(a[0] - b[0])}" height="${Math.abs(a[1] - b[1])}" fill="#ffd24a66" stroke="#ffd24a" stroke-width="${2 * k}"/>` +
+            tx((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, `${Math.abs(a[0] - b[0])} × ${Math.abs(a[1] - b[1])}`, 13, halo)
+          : cota(...a, ...b, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])));
+    else s += `<circle cx="${a[0]}" cy="${a[1]}" r="${6 * k}" fill="#ffd24a"/>`;
+  }
+  return s + '</g>';
+}

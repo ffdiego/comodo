@@ -1,0 +1,260 @@
+#insp {
+  grid-area: l;
+  z-index: 4;
+  overflow: auto;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  padding: 14px 16px 24px;
+}
+#insp header {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+#insp h2 {
+  font-size: 22px;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.f {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.f.d2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+label {
+  font-size: 13px;
+  color: var(--mute);
+  display: block;
+}
+label input:not([type='checkbox']),
+label select {
+  width: 100%;
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+  padding: 6px 9px;
+}
+label.lin {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 15px;
+  color: var(--ink);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.bt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.bt button {
+  font-size: 14px;
+}
+.sw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0;
+}
+.sw button,
+.sw input {
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+.sw button[aria-pressed='true'] {
+  border: 4px solid var(--ink);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0;
+}
+.chips button {
+  min-height: 34px;
+  padding: 4px 11px;
+  font-size: 14px;
+  border-radius: 17px;
+}
+#busca {
+  width: 100%;
+}
+.cat {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cat button {
+  padding: 0 0 9px;
+  overflow: hidden;
+  text-align: left;
+  line-height: 1.2;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.cat button > span {
+  padding: 0 10px;
+}
+.cat small {
+  display: block;
+  color: var(--mute);
+  font-weight: 400;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.cat img,
+.cat i {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: contain;
+  background: light-dark(#dfe5fb, #263266);
+  margin-bottom: 8px;
+}
+.li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 0;
+}
+.li > span:last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.li small,
+.nota {
+  color: var(--mute);
+  font-size: 13.5px;
+}
+.li small {
+  display: block;
+}
+.li button.n {
+  background: none;
+  padding: 0;
+  min-height: 30px;
+  text-align: left;
+}
+.bom {
+  color: var(--ok);
+  font-weight: 600;
+}
+.mau {
+  color: var(--bad);
+  font-weight: 600;
+}
+.num {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.num b {
+  font:
+    700 25px/1 'Familjen Grotesk',
+    sans-serif;
+  display: block;
+}
+.num span {
+  font-size: 13px;
+  color: var(--mute);
+}
+.ci {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px 74px;
+  gap: 6px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 0;
+}
+.ci input,
+.ci select {
+  padding: 4px 7px;
+  min-height: 36px;
+}
+.ci span {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ci small {
+  grid-column: 1/-1;
+  color: var(--mute);
+  font-size: 13px;
+}
+details {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 10px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 32px;
+}
+.leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13.5px;
+}
+.leg i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+/* biblioteca de plantas */
+.lib {
+  margin: 8px 0;
+}
+.lib .li button.n[aria-current='true'] {
+  color: var(--link);
+}
+.erro {
+  color: var(--bad);
+  font-weight: 600;
+}
+.erro:empty {
+  display: none;
+}
+#menucx h3:first-of-type {
+  margin-top: 14px;
+}
+#solte {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: #0a1138d9;
+  color: #fff;
+  font:
+    700 28px/1.2 'Familjen Grotesk',
+    sans-serif;
+  pointer-events: none;
+  text-align: center;
+  padding: 24px;
+}

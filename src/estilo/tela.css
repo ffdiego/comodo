@@ -1,0 +1,247 @@
+#topo {
+  grid-area: t;
+  background: var(--campo);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+}
+#topo h1 {
+  font-size: 22px;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+#topo button,
+#topo select {
+  background: #ffffff24;
+  color: #fff;
+}
+#topo option {
+  color: #10153a;
+  background: #fff;
+}
+#topo button[aria-pressed='true'] {
+  background: var(--sun);
+  color: #10153a;
+}
+.vaz {
+  flex: 1;
+}
+#save {
+  font-size: 13px;
+  color: #dfe5ff;
+  text-align: right;
+}
+#versao {
+  width: 250px;
+  flex: 0 1 auto;
+}
+.ic {
+  padding: 6px 9px;
+}
+.ic svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#menucx {
+  position: fixed;
+  z-index: 9;
+  top: 58px;
+  left: 14px;
+  width: min(420px, calc(100vw - 28px));
+  max-height: calc(100dvh - 76px);
+  overflow: auto;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 14px 50px #0007;
+}
+#mods {
+  grid-area: m;
+  background: light-dark(#10153a, #080d26);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 6px;
+}
+#mods button {
+  background: none;
+  color: #cfd6ff;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 2px;
+  font-size: 13px;
+  line-height: 1.1;
+}
+#mods button[aria-pressed='true'] {
+  background: var(--sun);
+  color: #10153a;
+}
+#mods svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#lado {
+  grid-area: l;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  padding: 16px;
+  scrollbar-gutter: stable;
+}
+#palco {
+  grid-area: p;
+  position: relative;
+  background: var(--fundo);
+  display: flex;
+  flex-direction: column;
+}
+#barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  position: relative;
+  z-index: 2;
+}
+#barra button,
+#barra select {
+  background: #ffffff24;
+  color: #fff;
+  min-height: 38px;
+  font-size: 14px;
+}
+#barra option {
+  color: #10153a;
+  background: #fff;
+}
+#barra button[aria-pressed='true'] {
+  background: var(--sun);
+  color: #10153a;
+}
+.seg {
+  display: flex;
+}
+#barra .seg button {
+  border-radius: 0;
+}
+#barra .seg button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+#barra .seg button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+#vistas {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2px;
+}
+#vistas > div {
+  position: relative;
+  overflow: hidden;
+}
+#vistas.so2 #v3,
+#vistas.so3 #v2 {
+  display: none;
+}
+#vistas.so2,
+#vistas.so3 {
+  grid-template-columns: minmax(0, 1fr);
+}
+#svg,
+#iso {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  outline-offset: -3px;
+}
+#svg:focus-visible,
+#iso:focus-visible {
+  outline: 2px solid #ffd24a80;
+}
+#svg.mira {
+  cursor: crosshair;
+}
+#svg .it {
+  cursor: move;
+}
+.ver #svg .it {
+  cursor: pointer;
+}
+#dica,
+#sem3d {
+  position: absolute;
+  left: 10px;
+  top: 4px;
+  margin: 0;
+  max-width: min(430px, calc(100% - 20px));
+  background: #10153ae0;
+  color: #fff;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 14px;
+  pointer-events: none;
+}
+#dica:empty {
+  display: none;
+}
+#sem3d {
+  top: 40%;
+}
+#avisos {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 3;
+  max-width: min(400px, calc(100% - 20px));
+}
+#avisos > button {
+  background: #fff;
+  color: #0f7a43;
+  box-shadow: 0 3px 14px #0004;
+}
+#avisos > button.tem {
+  color: #b91c30;
+}
+#avisos ul {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 6px 14px;
+  background: var(--bg);
+  border-radius: 10px;
+  max-height: 40vh;
+  overflow: auto;
+  box-shadow: 0 6px 24px #0005;
+}
+#avisos li {
+  border-bottom: 1px solid var(--line);
+}
+#avisos li:last-child {
+  border: 0;
+}
+#avisos li button {
+  background: none;
+  padding: 9px 0;
+  text-align: left;
+  color: var(--bad);
+  width: 100%;
+}

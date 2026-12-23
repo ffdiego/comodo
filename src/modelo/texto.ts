@@ -1,0 +1,14 @@
+/** Texto seguro para entrar em HTML ou SVG. Tudo o que vem de arquivo ou do banco passa por aqui. */
+export const esc = (s: unknown): string => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+export const num = (v: number): string => String(Math.round(v * 10) / 10).replace('.', ',');
+export const dec = (v: number, casas = 2): string =>
+  v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+export const semAcento = (s: string): string =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+export const copia = <X>(o: X): X => JSON.parse(JSON.stringify(o));
+
+let seq = 0;
+export const novoId = (p = 'i'): string => p + Date.now().toString(36) + (seq++).toString(36);
