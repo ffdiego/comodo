@@ -105,6 +105,8 @@ export const FORMATO_PLANTA = 'planta-simples/1';
 // ---------- decoração: o que vai por cima da planta ----------
 export type EstadoPonto = 'sugestao' | 'ok' | 'existe';
 export interface Item extends Peca {
+  /** imagem do quadro */
+  arte?: string;
   // iluminação
   /** número de spots */
   s?: number;

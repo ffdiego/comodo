@@ -1,4 +1,4 @@
-import { M, T, cor, lmBase, spots } from '../catalogo';
+import { M, T, cor, lmBase, recorteDaObra, spots } from '../catalogo';
 import type { Pincel } from '../catalogo/modelos';
 import { RAD, base, type Geometria, type Trecho } from '../geometria';
 import type { Item, Modulo, Piso, Ponto3 } from '../modelo/tipos';
@@ -142,7 +142,22 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
       rgb(k).map((o) => o * f),
       0,
     );
-  const b: Pincel = { cx, ci, vd, qd };
+  // no material 6 a cor leva a posição da imagem no atlas
+  const im: Pincel['im'] = (x0, x1, y, z0, z1, obra) => {
+    if (x1 <= x0 || z1 <= z0) return;
+    const [u0, v0, u1, v1] = recorteDaObra(obra, (x1 - x0) / (z1 - z0));
+    const cantos: [Ponto3, number, number][] = [
+      [[x0, y, z0], u0, v1],
+      [[x1, y, z0], u1, v1],
+      [[x1, y, z1], u1, v0],
+      [[x0, y, z1], u0, v0],
+    ];
+    for (const j of [0, 1, 2, 0, 2, 3]) {
+      const [q, u, v] = cantos[j]!;
+      V.push(...pt(...q), ...nr(0, 1, 0), u, v, 0, 6, id);
+    }
+  };
+  const b: Pincel = { cx, ci, vd, qd, im };
 
   if (G) {
     const H = G.H;
@@ -278,7 +293,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     // caixas de sombra: sobra pouca vaga, então peças finas ou vazadas ficam de fora
     const solido =
       t.mod === 'moveis' &&
-      !/[px]/.test(t.f) &&
+      !/[pxr]/.test(t.f) &&
       ![
         'plant',
         'vaso',
@@ -298,7 +313,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     if (solido && OB.length / 4 < NB) {
       OB.push(i.x, i.y, Math.cos(i.r * RAD), Math.sin(i.r * RAD));
       const m = ['table', 'table4', 'desk', 'deskv', 'round', 'coffee', 'side'].includes(i.t),
-        a = i.t === 'chair' ? 46 : i.t === 'office' ? 50 : ['bed', 'queen', 'single'].includes(i.t) ? 52 : h;
+        a = i.t === 'chair' ? 46 : i.t.startsWith('office') ? 50 : ['bed', 'queen', 'single'].includes(i.t) ? 52 : h;
       OH.push(w, d, z + (m ? h - 4 : 0), z + a);
       k = OB.length / 4;
     }

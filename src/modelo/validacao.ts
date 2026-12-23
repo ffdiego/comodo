@@ -90,6 +90,7 @@ function limparItem(v: unknown): Item | null {
   const i: Solto = { ...v, n: typeof v.n === 'string' ? v.n : t.n };
   for (const k of NUMEROS) if (i[k] != null && !numero(i[k])) delete i[k];
   if (i.c != null && !numero(i.c) && typeof i.c !== 'string') delete i.c;
+  if (i.arte != null && typeof i.arte !== 'string') delete i.arte;
   if (i.cmd != null) i.cmd = Array.isArray(i.cmd) ? i.cmd.filter((q) => typeof q === 'string') : [];
   return i as unknown as Item;
 }

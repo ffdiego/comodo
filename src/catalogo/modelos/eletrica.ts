@@ -39,8 +39,27 @@ export const eletrica: Record<string, Modelo> = {
   pchu: (b, w, d, h) => placa(b, w, d, h),
   par: (b, w, d, h) => placa(b, w, d, h),
   qdc: (b, w, d, h) => {
-    b.cx(-w, w, -d, d, 0, h, '#f4f5f7');
-    b.cx(-w + 3, w - 3, d, d + 0.5, 6, h - 6, '#c4cad6');
+    // aro, fundo e disjuntores, atrás de uma porta transparente
+    b.cx(-w, w, -d, d - 2.5, 0, h, '#dfe3ee');
+    b.cx(-w, w, d - 2.5, d, 0, 3, '#f4f5f7');
+    b.cx(-w, w, d - 2.5, d, h - 3, h, '#f4f5f7');
+    b.cx(-w, -w + 3, d - 2.5, d, 3, h - 3, '#f4f5f7');
+    b.cx(w - 3, w, d - 2.5, d, 3, h - 3, '#f4f5f7');
+    const filas = Math.max(1, Math.floor((h - 8) / 15));
+    const n = Math.max(2, Math.floor((2 * w - 10) / 2.6));
+    const y = d - 2.5;
+    for (let l = 0; l < filas; l++) {
+      const z = h - 6 - ((h - 10) * (l + 1)) / filas + ((h - 10) / filas - 9) / 2 + 2;
+      b.cx(-w + 4, w - 4, y, y + 0.2, z - 1.5, z + 10.5, '#b9bec8');
+      for (let k = 0; k < n; k++) {
+        const x = -n * 1.3 + k * 2.6;
+        const geral = !l && k < 2; // o disjuntor geral é o primeiro da fila de cima
+        b.cx(x + 0.1, x + 2.5, y + 0.2, y + 1.2, z, z + 9, '#fbfbfb');
+        b.cx(x + 0.7, x + 1.9, y + 1.2, y + 1.8, z + 4.2, z + 6.4, geral ? '#c9253a' : '#23262f');
+      }
+    }
+    b.vd(-w + 3, w - 3, d - 0.3, d - 0.3, 3, h - 3);
+    b.cx(w - 5.5, w - 4, d - 0.3, d + 0.4, h / 2 - 2.5, h / 2 + 2.5, '#8a93a8');
   },
 };
 eletrica.int2 = eletrica.int1!;

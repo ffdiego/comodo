@@ -1,15 +1,12 @@
 import { T, ehInterruptor, moduloDe, temSinal } from '../catalogo';
 import { RAD, bb, naParede, poly } from '../geometria';
+import { criar } from './criar';
 import { copia, novoId } from '../modelo/texto';
 import type { Caixa, Item, Peca } from '../modelo/tipos';
 import { LISTAS, acharCorte, acharItem, acharParte, e, itens, planta, versao } from '../estado/loja';
 import { editar } from '../estado/historico';
 import { excluirCorte } from './cortes';
 
-export const criar = (t: string, o: Partial<Item> = {}): Item => {
-  const q = T[t]!;
-  return { id: novoId(), t, n: q.n, x: 0, y: 0, r: 0, w: q.w, d: q.d, h: q.h, c: q.c, ...copia(q.o ?? {}), ...o };
-};
 /** Cada módulo só mexe nas peças dele. */
 export const editavel = (i: Peca | undefined): boolean => !!i && moduloDe(i.t) === e.modo;
 /** Peça que pode ficar em qualquer altura: de parede, de teto ou apoiada. */

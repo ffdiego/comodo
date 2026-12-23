@@ -1,6 +1,7 @@
 import { PISO, temSinal, T } from '../catalogo';
 import { RAD, base, type Geometria } from '../geometria';
 import type { Peca, Ponto } from '../modelo/tipos';
+import { atlas, atlasPronto } from './atlas';
 import type { Camera, Raio } from './camera';
 import { construir, rgb, type EstadoCena, type Limites, type Malha } from './malha';
 import { FG, FS, VG, VS } from './shaders';
@@ -16,6 +17,8 @@ interface Recursos extends Limites {
   vertices: WebGLBuffer;
   extras: WebGLBuffer;
   mapa: WebGLTexture;
+  /** imagens dos quadros */
+  obras: WebGLTexture;
 }
 type Clique = { clientX: number; clientY: number };
 
@@ -49,6 +52,11 @@ export class Cena {
     private mini: boolean,
   ) {
     this.iniciar();
+    if (!atlas)
+      void atlasPronto.then(() => {
+        this.enviarAtlas();
+        if (this.E) this.pedir(false);
+      });
     cv.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.X = null;
@@ -123,8 +131,26 @@ export class Cena {
       vertices: gl.createBuffer()!,
       extras: gl.createBuffer()!,
       mapa: gl.createTexture()!,
+      obras: gl.createTexture()!,
     };
+    this.enviarAtlas();
     this.malha = null;
+  }
+
+  private enviarAtlas(): void {
+    const { gl, X } = this;
+    if (!X || gl.isContextLost()) return;
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, X.obras);
+    if (atlas) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    } else {
+      const papel = new Uint8Array([236, 228, 214, 255]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, papel);
+    }
+    gl.activeTexture(gl.TEXTURE0);
   }
 
   /** Uma fila por luz, com a distância até a primeira parede em cada direção. */
@@ -210,6 +236,10 @@ export class Cena {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, X.mapa);
     gl.uniform1i(u('W'), 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, X.obras);
+    gl.uniform1i(u('A'), 1);
+    gl.activeTexture(gl.TEXTURE0);
     gl.uniform1f(u('night'), E.noite ? 1 : 0);
     gl.uniform1f(u('sel'), malha.sel);
     gl.uniform1f(u('FT'), E.piso === 'p' ? 0 : E.piso === 'q' ? 2 : 1);

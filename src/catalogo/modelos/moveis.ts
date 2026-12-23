@@ -77,6 +77,21 @@ export const moveis: Record<string, Modelo> = {
     b.cx(-w + 7, w - 7, -d + 4, -d + 10, 56, h, c);
     for (const s of [-1, 1]) b.cx(s * (w - 4) - 2, s * (w - 4) + 2, -d + 14, d - 16, 64, 67, K);
   },
+  officeh: (b, w, d, h, c) => {
+    b.ci(0, 0, 2, 6, w * 0.85, w * 0.3, K, 0, 1, 5);
+    b.ci(0, 0, 6, 43, 3, 3, K);
+    b.cx(-w + 6, w - 6, -d + 12, d - 4, 43, 51, c);
+    // encosto em três partes, com apoio para a lombar, e o apoio da cabeça numa haste
+    const topo = h - 26;
+    b.cx(-3, 3, -d + 3, -d + 6, 44, h - 12, K);
+    b.cx(-w + 9, w - 9, -d + 6, -d + 13, 54, 68, c);
+    b.cx(-w + 7, w - 7, -d + 5, -d + 11, 69, topo, c);
+    b.cx(-w * 0.46, w * 0.46, -d + 5, -d + 12, h - 19, h, c);
+    for (const s of [-1, 1]) {
+      b.cx(s * (w - 5) - 1.5, s * (w - 5) + 1.5, -d + 24, -d + 28, 47, 66, K);
+      b.cx(s * (w - 5) - 3, s * (w - 5) + 3, -d + 15, d - 18, 66, 69, K);
+    }
+  },
   lounge: (b, w, d, h, c) => {
     pes(b, w, d, 34, 3);
     b.cx(-w, w, -d + 6, d, 34, 38, c);
@@ -306,6 +321,16 @@ export const moveis: Record<string, Modelo> = {
     b.cx(-w * 0.5, w * 0.1, d, d + 0.2, h * 0.2, h * 0.62, '#c4603c');
     b.cx(-w * 0.1, w * 0.55, d, d + 0.3, h * 0.38, h * 0.8, '#2f4a66');
   },
+  cartaz: (b, w, d, h, c, i) => {
+    const m = Math.min(2, w * 0.1);
+    b.cx(-w, w, -d, d - 0.6, 0, h, c);
+    b.im(-w + m, w - m, d - 0.5, m, h - m, 'arte' in i ? i.arte : undefined);
+    // moldura um pouco à frente da imagem
+    b.cx(-w, w, d - 0.6, d, 0, m, c);
+    b.cx(-w, w, d - 0.6, d, h - m, h, c);
+    b.cx(-w, -w + m, d - 0.6, d, m, h - m, c);
+    b.cx(w - m, w, d - 0.6, d, m, h - m, c);
+  },
   cort: (b, w, d, h, c) => {
     b.cx(-w, w, -1, 1, h - 2, h, K);
     const n = Math.max(4, Math.round(w / 3.2));
@@ -321,3 +346,4 @@ export const moveis: Record<string, Modelo> = {
     b.cx(-w + 4, w - 4, d, d + 0.4, 7, 8, '#8b95aa');
   },
 };
+for (const t of ['qcunha', 'qenergia', 'qtrabalho', 'qcosmos', 'qtrem', 'qformas']) moveis[t] = moveis.cartaz!;

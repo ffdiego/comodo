@@ -70,7 +70,7 @@ export function conferir(G: Geometria, itens: Item[], faixa: (i: Peca) => Faixa)
         if (Math.min(z[1], q[1]) - Math.max(z[0], q[0]) > 1) o.push([i.id, i.n + ' está sobre: ' + f.n]);
       }
     for (const j of L.slice(k + 1)) {
-      if (fl(j, 'p') || (fl(i, 'c') && fl(j, 'm')) || (fl(i, 'm') && fl(j, 'c'))) continue;
+      if (fl(j, 'p') || fl(i, 'r') || fl(j, 'r') || (fl(i, 'c') && fl(j, 'm')) || (fl(i, 'm') && fl(j, 'c'))) continue;
       const q = faixa(j);
       if (Math.min(z[1], q[1]) - Math.max(z[0], q[0]) > 1 && hit(p, poly(j)))
         o.push([i.id, i.n + ' e ' + j.n + ' se sobrepõem']);

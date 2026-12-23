@@ -29,6 +29,8 @@ export interface Pincel {
   ): void;
   /** vidro vertical */
   vd(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): void;
+  /** imagem de um quadro, virada para a frente */
+  im(x0: number, x1: number, y: number, z0: number, z1: number, obra: string | undefined): void;
   /** face de quatro pontos com normal n */
   qd(a: Ponto3, b: Ponto3, c: Ponto3, d: Ponto3, n: Ponto3, cor: string, brilho?: number): void;
 }

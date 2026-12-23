@@ -1,6 +1,7 @@
 import { T } from '../catalogo';
-import { criar } from '../acoes/pecas';
+import { criar } from '../acoes/criar';
 import { CameraIsometrica } from '../cena/camera';
+import { atlasPronto } from '../cena/atlas';
 import { Cena } from '../cena/cena';
 import { esc } from '../modelo/texto';
 import type { Item } from '../modelo/tipos';
@@ -58,7 +59,7 @@ export function miniatura(t: string, o: Medidas = {}): string {
   if (src == null) {
     prontas.set(chave, '');
     fila.push({ chave, t, o: { ...o } });
-    if (fila.length === 1) setTimeout(proxima, 30);
+    if (fila.length === 1) void atlasPronto.then(() => setTimeout(proxima, 30));
   }
   return `<i data-m="${esc(chave)}"></i>`;
 }

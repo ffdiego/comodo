@@ -5,7 +5,7 @@ void main(){P=p;N=n;K=c;M=m;gl_Position=VP*vec4(p,1.);}`;
 export const FS = (
   NL: number,
   NB: number,
-) => `precision highp float;varying vec3 P,N,K;varying vec2 M;uniform vec3 F1,F2;uniform float night,sel,FT;uniform sampler2D W;
+) => `precision highp float;varying vec3 P,N,K;varying vec2 M;uniform vec3 F1,F2;uniform float night,sel,FT;uniform sampler2D W,A;
 uniform vec4 L[${NL}],D[${NL}],Q[${NL}],B[${NB}],H[${NB}];
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -14,10 +14,10 @@ float parede(vec2 e,float r,float v){float u=(atan(e.y,e.x)/6.2831853+.5);float 
 float occ(vec3 a,vec3 b){float s=1.;for(int k=0;k<${NB};k++){vec4 u=B[k],v=H[k];if(v.x<=0.)break;if(abs(float(k)+1.-M.y)<.5)continue;vec3 o=a-vec3(u.xy,0.),d=b-a;vec2 ol=vec2(o.x*u.z+o.y*u.w,-o.x*u.w+o.y*u.z),dl=vec2(d.x*u.z+d.y*u.w,-d.x*u.w+d.y*u.z);vec3 oo=vec3(ol,o.z),dd=vec3(dl,d.z);dd+=vec3(equal(dd,vec3(0)))*1e-4;vec3 lo=(vec3(-v.x,-v.y,v.z)-oo)/dd,hi=(vec3(v.x,v.y,v.w)-oo)/dd,mn=min(lo,hi),mx=max(lo,hi);float n=max(max(mn.x,mn.y),max(mn.z,0.)),f=min(min(mx.x,mx.y),min(mx.z,.98));s*=1.-.85*smoothstep(0.,.045,f-n);}return s;}
 float ao(){float s=1.;for(int k=0;k<${NB};k++){vec4 u=B[k],v=H[k];if(v.x<=0.)break;if(v.z>5.||abs(float(k)+1.-M.y)<.5)continue;vec2 o=P.xy-u.xy;vec2 q=abs(vec2(o.x*u.z+o.y*u.w,-o.x*u.w+o.y*u.z))-v.xy;s*=.62+.38*smoothstep(-2.,20.,length(max(q,0.)));}return s;}
 void main(){vec3 a=K,n=normalize(N);
-if(M.x>3.5){vec3 e=night>.5&&M.x<4.5?a*2.6:a;gl_FragColor=vec4(pow(1.-exp(-e*1.4),vec3(.4545)),1.);return;}
+if(M.x>5.5)a=pow(texture2D(A,K.xy).rgb,vec3(2.2));else if(M.x>3.5){vec3 e=night>.5&&M.x<4.5?a*2.6:a;gl_FragColor=vec4(pow(1.-exp(-e*1.4),vec3(.4545)),1.);return;}
 if(M.x>.5&&M.x<1.5){if(FT>1.5){a=F1*(.62+.7*(.6*ns(P.xy/70.)+.4*ns(P.xy/19.)));}else if(FT>.5){float r=floor(P.y/18.),x=P.x+h(vec2(r,3.))*120.,t=h(vec2(r,floor(x/120.)));a=mix(F1,F2,.15+.5*t+.3*ns(vec2(P.x/28.,P.y/1.6)));vec2 g=vec2(mod(x,120.),mod(P.y,18.));a*=(g.x<.9||g.y<.9)?.62:1.;}else{vec2 g=mod(P.xy,60.);a=(g.x<.9||g.y<.9)?F2:F1*(.96+.04*ns(P.xy/22.));}}
 else if(M.x>1.5&&M.x<2.5){vec2 g=mod(P.xy,30.);a*=(g.x<.8||g.y<.8)?.78:1.;}
-else if(M.x>2.5){vec2 q=vec2(P.x+P.y,P.z);float f=.5*ns(q/62.)+.28*ns(q/24.+7.)+.14*ns(q/8.)+.08*ns(q/2.5);a*=.55+.95*f;}
+else if(M.x>2.5&&M.x<3.5){vec2 q=vec2(P.x+P.y,P.z);float f=.5*ns(q/62.)+.28*ns(q/24.+7.)+.14*ns(q/8.)+.08*ns(q/2.5);a*=.55+.95*f;}
 vec3 q=P+n*1.2;vec3 w=night>.5?vec3(.050,.058,.115)*(.7+.3*n.z):vec3(.60,.63,.70)*(.72+.28*n.z);
 if(n.z>.5&&P.z<2.)w*=ao();
 if(night<.5){vec3 s=normalize(vec3(-.45,.55,.9));float k=max(dot(n,s),0.);if(k>0.)w+=vec3(1.,.93,.80)*.85*k*occ(q,q+s*420.);}

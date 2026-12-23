@@ -1,4 +1,4 @@
-import { CORES, NOMES, T, cor, ehInterruptor, lmBase, moduloDe, wattsBase } from '../catalogo';
+import { CORES, NOMES, OBRAS, T, cor, ehInterruptor, lmBase, moduloDe, wattsBase } from '../catalogo';
 import { base } from '../geometria';
 import { acharCorte, acharItem, acharParte, e, itens, planta, versao, type ListaPlanta } from '../estado/loja';
 import { editar } from '../estado/historico';
@@ -94,6 +94,12 @@ function fichaItem(i: Item): string {
       : '') +
     `<div class="f">${campo('p_r', 'Ângulo', i.r, 'step="15"')}${temAltura(i) ? campo('p_z', 'Do piso', decimal(z)) : ''}</div>` +
     (q.mod === 'luz' ? camposLuz(i) : '') +
+    (i.arte
+      ? `<label>Imagem<select id="p_arte">${opcoes(
+          OBRAS.map((o): [string, string] => [o.id, o.nome]),
+          i.arte,
+        )}</select></label><p class="nota">A cor abaixo é a da moldura.</p>`
+      : '') +
     (eletrica ? camposEletrica(i, z) : paleta(i.c ?? q.c)) +
     `<div class="bt ed"><button data-a="rot">Girar 90°</button><button data-a="cp">Duplicar</button><button data-a="rm" class="risco">Remover</button></div>`;
   const nota = q.tom
@@ -216,6 +222,7 @@ function mudarItem(i: Item, k: string, el: HTMLInputElement): void {
   if (k === 'n') return void (v.trim() && editar(() => (i.n = v), 'n' + i.id));
   if (k === 'on') return editar(() => (i.off = !el.checked));
   if (k === 'st') return editar(() => (i.st = v as EstadoPonto));
+  if (k === 'arte') return editar(() => (i.arte = v));
   if (k === 'ci') return editar(() => (i.ci = v));
   const n = parseFloat(v);
   const lim = LIMITES[k];

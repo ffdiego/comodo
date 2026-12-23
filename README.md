@@ -94,6 +94,8 @@ testes/
   válida. A que abre na primeira visita é `PLANTA_INICIAL`, em `src/plantas.ts`.
 - **Criar um móvel**: acrescente uma linha em `src/catalogo/pecas.ts` (tipo, nome, medidas) e o modelo 3D em
   `src/catalogo/modelos/`. Os modelos são funções que se ajustam às medidas.
+- **Criar um quadro**: ponha a imagem em `arte/` e siga o [arte/README.md](arte/README.md), que também guarda a origem de
+  cada uma.
 - **Salvar em outro lugar**: implemente a interface `Armazenamento` (`src/armazenamento/tipos.ts`) e escolha-a em
   `conectar`, em `src/estado/gravacao.ts`.
 

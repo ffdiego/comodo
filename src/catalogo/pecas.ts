@@ -24,7 +24,8 @@ export interface TipoPeca {
   z: number;
   /**
    * Sinais: p plano, c cadeira, m mesa, s apoia em cima de outro móvel, w preso na parede,
-   * g pode ficar na frente da janela, x não ocupa o piso
+   * g pode ficar na frente da janela, x não ocupa o piso,
+   * r rasa: outra peça pode ficar em cima dela
    */
   f: string;
   tom?: PedidoTomada;
@@ -45,6 +46,7 @@ export const CLASSES = [
   'Quarto',
   'Banheiro',
   'Escritório',
+  'Computador',
   'Área de serviço',
   'Varanda',
   'Decoração',
@@ -65,6 +67,8 @@ add('moveis', 'Sala', [
   ['arm', 'Poltrona', 75, 80, 78, 6],
   ['rack', 'Rack com TV', 140, 40, 48, 1, { tom: { a: 10, va: 300, z: 30 } }],
   ['tvp', 'TV na parede', 124, 8, 71, 12, { z: 95, f: 'w', tom: { a: 10, va: 200, z: 120 } }],
+  ['sbar', 'Soundbar', 95, 10, 6.5, 12, { f: 's', tom: { a: 10, va: 100, z: 30 } }],
+  ['subw', 'Subwoofer da soundbar', 22, 38, 40, 12, { tom: { a: 10, va: 100, z: 30 } }],
   ['rackb', 'Rack sem TV', 160, 40, 48, 1],
   ['coffee', 'Mesa de centro', 70, 50, 38, 1],
   ['side', 'Mesa lateral', 40, 40, 50, 1],
@@ -111,9 +115,19 @@ add('moveis', 'Escritório', [
   ['desk', 'Escrivaninha', 140, 60, 75, 1, { f: 'm', tom: { a: 10, va: 400, z: 30 } }],
   ['deskv', 'Mesa sem computador', 120, 60, 75, 1, { f: 'm' }],
   ['office', 'Cadeira de escritório', 58, 58, 104, 2, { f: 'c' }],
+  ['officeh', 'Cadeira com encosto de cabeça', 66, 66, 126, 12, { f: 'c' }],
   ['metal', 'Estante de ferro e madeira', 120, 35, 190, 8],
   ['gav', 'Gaveteiro', 40, 50, 62, 2],
   ['impr', 'Impressora', 42, 34, 20, 12, { f: 's', tom: { a: 10, va: 200, z: 30 } }],
+]);
+add('moveis', 'Computador', [
+  ['gabg', 'Gabinete grande', 24, 52, 52, 12, { f: 'cs', tom: { a: 10, va: 600, z: 30 } }],
+  ['mon24', 'Monitor 24 pol.', 54, 20, 42, 12, { f: 's', tom: { a: 10, va: 50, z: 30 } }],
+  ['mon242', 'Dois monitores 24 pol. com suporte', 109, 24, 46, 12, { f: 's', tom: { a: 10, va: 100, z: 30 } }],
+  ['tecl', 'Teclado', 44, 14, 3, 12, { f: 's' }],
+  ['mouse', 'Mouse com mousepad grande', 90, 40, 4, 2, { f: 'rs' }],
+  ['rote', 'Roteador', 24, 16, 18, 12, { f: 's', tom: { a: 10, va: 30, z: 30 } }],
+  ['minipc', 'Mini PC', 13, 13, 5, 11, { f: 's', tom: { a: 10, va: 90, z: 30 } }],
 ]);
 add('moveis', 'Área de serviço', [
   ['wash', 'Máquina de lavar', 60, 64, 88, 0, { tom: { a: 10, va: 1000, z: 110 } }],
@@ -132,6 +146,12 @@ add('moveis', 'Decoração', [
   ['rug', 'Tapete', 200, 140, 2, 3, { f: 'p' }],
   ['plant', 'Planta', 35, 35, 110, 7],
   ['quadro', 'Quadro', 70, 3, 50, 12, { z: 130, f: 'w' }],
+  ['qcunha', 'Quadro Cunha vermelha', 80, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'cunha-vermelha' } }],
+  ['qenergia', 'Quadro Energia', 60, 3, 90, 12, { z: 110, f: 'w', o: { arte: 'energia' } }],
+  ['qtrabalho', 'Quadro Trabalho', 45, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'trabalho' } }],
+  ['qcosmos', 'Quadro Cosmos', 50, 3, 50, 12, { z: 130, f: 'w', o: { arte: 'cosmos' } }],
+  ['qtrem', 'Quadro Avante', 120, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'trem' } }],
+  ['qformas', 'Quadro Formas', 40, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'formas' } }],
   ['cort', 'Cortina', 160, 12, 235, 3, { z: 5, f: 'gx' }],
   ['espc', 'Espelho de corpo', 50, 4, 160, 12, { z: 20, f: 'w' }],
   ['ar', 'Ar-condicionado split', 80, 22, 29, 0, { z: 205, f: 'w', tom: { a: 20, va: 1100, z: 220, ex: 1 } }],

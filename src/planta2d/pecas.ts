@@ -51,8 +51,8 @@ export function peca(i: Item): string {
     if (t === 'cabh') s = `<g opacity=".72">${s}<path d="M${x} ${y}L${-x} ${-y}" ${st} stroke-dasharray="5 4"/></g>`;
   } else if (['round', 'stool', 'lix', 'cesto', 'airf'].includes(t))
     s = `<ellipse rx="${w / 2}" ry="${d / 2}" fill="${c}" ${st}/>`;
-  else if (['chair', 'office', 'lounge'].includes(t))
-    s = R(x, y + 4, w, d - 4, c, t === 'office' ? w / 2 : 7) + R(x + 3, y, w - 6, 8, c, 4);
+  else if (['chair', 'office', 'officeh', 'lounge'].includes(t))
+    s = R(x, y + 4, w, d - 4, c, t.startsWith('office') ? w / 2 : 7) + R(x + 3, y, w - 6, 8, c, 4);
   else if (t === 'plant' || t === 'vaso') {
     s = `<circle r="${w * 0.28}" fill="#dba868" ${st}/>`;
     for (let k = 0; k < 7; k++)
@@ -73,7 +73,16 @@ export function peca(i: Item): string {
   } else if (t === 'varal') {
     s = `<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="transparent" ${st}/>`;
     for (let k = 1; k < 6; k++) s += `<path d="M${x} ${y + (d * k) / 6}h${w}" ${st}/>`;
-  } else if (t === 'crib') s += R(x + 6, y + 6, w - 12, d - 12, '#fff', 4);
+  } else if (t === 'mon24' || t === 'mon242') {
+    const n = t === 'mon242' ? 2 : 1;
+    s =
+      `<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="transparent"/>` +
+      R(-w * 0.2, y, w * 0.4, d * 0.8, '#5b6490');
+    for (let k = 0; k < n; k++) s += R(x + (k * w) / n + 0.5, y + d * 0.35, w / n - 1, 5, c, 1);
+  } else if (t === 'tecl')
+    s += `<path d="M${x + 2} ${y + d * 0.35}h${w - 4}M${x + 2} ${y + d * 0.65}h${w - 4}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="2.4 1"/>`;
+  else if (t === 'mouse') s += `<ellipse cx="${w * 0.31}" cy="${d * 0.05}" rx="3.4" ry="6" fill="#fff" ${st}/>`;
+  else if (t === 'crib') s += R(x + 6, y + 6, w - 12, d - 12, '#fff', 4);
   // luminárias
   else if (t === 'track') {
     s =
