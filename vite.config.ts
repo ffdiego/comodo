@@ -7,6 +7,7 @@ export default defineConfig({
   build: {
     minify: false,
     modulePreload: false,
+    cssCodeSplit: false,
     rollupOptions: {
       output: { format: 'iife', entryFileNames: 'js/app.js', assetFileNames: 'css/[name][extname]' },
     },
