@@ -20,7 +20,7 @@ export function peca(i: Item): string {
     t = i.t,
     f = T[t]!.f;
   let s = R(x, y, w, d, c);
-  if (['bed', 'queen', 'single'].includes(t)) {
+  if (['bed', 'queen', 'single', 'cbai'].includes(t)) {
     const n = t === 'single' ? 1 : 2,
       g = (w - 6 * (n + 1)) / n;
     s = R(x, y, w, d, '#fff', 4);
@@ -29,9 +29,9 @@ export function peca(i: Item): string {
       R(x, y + d * 0.32, w, d * 0.68, c, 4) +
       `<path d="M${x} ${y + d * 0.42}h${w}" ${st}/>` +
       R(x, y, w, 5, '#dba868', 1);
-  } else if (['sofa', 'sofa3', 'sofabed', 'arm'].includes(t)) {
+  } else if (['sofa', 'sofa3', 'sofabed', 'arm', 'armp'].includes(t)) {
     const a = Math.min(16, w * 0.16),
-      n = t === 'arm' ? 1 : t === 'sofa3' ? 3 : 2,
+      n = t.startsWith('arm') ? 1 : t === 'sofa3' ? 3 : 2,
       g = (w - 2 * a) / n;
     s = R(x, y, w, d, c, 8) + R(x + a, y, w - 2 * a, d * 0.24, SOM, 5);
     for (let k = 0; k < n; k++) s += R(x + a + k * g, y + d * 0.24, g, d * 0.74, '#ffffff40', 6);
@@ -44,17 +44,22 @@ export function peca(i: Item): string {
       R(-x - 77, y + 21, 62, d - 23, '#ffffff40', 6);
   } else if (t === 'rug')
     s = `<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="${c}" ${st}/><rect x="${x + 8}" y="${y + 8}" width="${Math.max(0, w - 16)}" height="${Math.max(0, d - 16)}" fill="none" ${st} stroke-dasharray="6 5"/>`;
+  else if (t === 'rugr')
+    s = `<ellipse rx="${w / 2}" ry="${d / 2}" fill="${c}" ${st}/><ellipse rx="${w * 0.4}" ry="${d * 0.4}" fill="none" ${st} stroke-dasharray="6 5"/>`;
+  else if (t === 'flip' || t === 'flipm' || t === 'crt')
+    s += R(x + w * 0.12, y + d * 0.55, w * 0.76, d * 0.14, '#3fb6d9', 1);
+  else if (t === 'espr') s += R(x + 3, y + d * 0.55, w - 6, d * 0.38, '#3b3f52', 1);
   else if (t === 'rack') s += R(x + w * 0.1, y + 5, w * 0.8, 6, TIN, 1);
   else if (['ward', 'shelf', 'dress', 'cab', 'cabs', 'cabh', 'gab', 'buffet', 'torre'].includes(t)) {
     const n = Math.max(1, Math.round(w / 70));
     for (let k = 1; k < n; k++) s += `<path d="M${x + (w * k) / n} ${y}v${d}" ${st}/>`;
     s += `<path d="M${x} ${y + d - 5}h${w}" ${st}/>`;
     if (t === 'cabh') s = `<g opacity=".72">${s}<path d="M${x} ${y}L${-x} ${-y}" ${st} stroke-dasharray="5 4"/></g>`;
-  } else if (['round', 'stool', 'lix', 'cesto', 'airf'].includes(t))
+  } else if (['round', 'stool', 'lix', 'cesto', 'airf', 'puff'].includes(t))
     s = `<ellipse rx="${w / 2}" ry="${d / 2}" fill="${c}" ${st}/>`;
   else if (['chair', 'office', 'officeh', 'lounge'].includes(t))
     s = R(x, y + 4, w, d - 4, c, t.startsWith('office') ? w / 2 : 7) + R(x + 3, y, w - 6, 8, c, 4);
-  else if (t === 'plant' || t === 'vaso') {
+  else if (t === 'plant' || t === 'vaso' || t === 'jibo') {
     s = `<circle r="${w * 0.28}" fill="#dba868" ${st}/>`;
     for (let k = 0; k < 7; k++)
       s += `<ellipse cx="0" cy="${-d * 0.29}" rx="${w * 0.12}" ry="${d * 0.23}" fill="${c}" ${st} transform="rotate(${k * 51.4})"/>`;
@@ -120,7 +125,15 @@ export function peca(i: Item): string {
     s = `<rect x="${x}" y="${y - 10}" width="${w}" height="${d + 20}" fill="transparent"/><path d="M${x} 0H${-x}" stroke="${c}" stroke-width="1.5"/>`;
     for (let q = x + 10; q < -x; q += 22)
       s += `<circle cx="${q}" r="4" fill="${i.off ? '#8a8d99' : '#ffc766'}" ${st}/>`;
-  } else if (t === 'led' || t === 'ledb')
+  } else if (t === 'neon' || t === 'neonc')
+    s =
+      `<rect x="${x}" y="${y - 8}" width="${w}" height="${d + 16}" fill="transparent"/>` +
+      R(x, y, w, d, i.off ? '#8a8d99' : c, 1);
+  else if (t === 'arco')
+    s =
+      `<path d="M${x + 15} 0H${-x - 16}" stroke="${TIN}" stroke-width="2"/><circle cx="${x + 15}" r="13" fill="${c}" ${st}/>` +
+      `<circle cx="${-x - 16}" r="15" fill="${i.off ? '#8a8d99' : '#ffc766'}" ${st}/>`;
+  else if (t === 'led' || t === 'ledb')
     s =
       `<rect x="${x}" y="${y - 9}" width="${w}" height="${d + 18}" fill="transparent"/>` +
       R(x, y, w, d, i.off ? '#8a8d99' : '#ffc766', 1);

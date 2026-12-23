@@ -1,6 +1,8 @@
 import { K, INOX, LOU, pes, cama, sofa, tv, mesa, armario, portas, estante, folhas, cooktop } from './partes';
 import type { Modelo } from './pincel';
 
+const clara = (h: string) => [1, 3, 5].reduce((s, k) => s + parseInt(h.slice(k, k + 2), 16), 0) > 200;
+
 export const moveis: Record<string, Modelo> = {
   bed: cama(2),
   queen: cama(2),
@@ -201,12 +203,13 @@ export const moveis: Record<string, Modelo> = {
     }
   },
   fridge: (b, w, d, h, c) => {
-    const m = h * 0.68;
+    const m = h * 0.68,
+      puxador = clara(c) ? K : INOX;
     b.cx(-w, w, -d, d - 3, 3, h, c);
     b.cx(-w + 0.5, w - 0.5, d - 3, d, 4, m, c);
     b.cx(-w + 0.5, w - 0.5, d - 3, d, m + 2, h - 1, c);
-    b.cx(-w + 5, -w + 7, d, d + 3, m - 38, m - 6, K);
-    b.cx(-w + 5, -w + 7, d, d + 3, m + 8, m + 32, K);
+    b.cx(-w + 5, -w + 7, d, d + 3, m - 38, m - 6, puxador);
+    b.cx(-w + 5, -w + 7, d, d + 3, m + 8, m + 32, puxador);
   },
   stove: (b, w, d, h, c) => {
     b.cx(-w, w, -d, d, 4, h - 3, c);
@@ -346,4 +349,18 @@ export const moveis: Record<string, Modelo> = {
     b.cx(-w + 4, w - 4, d, d + 0.4, 7, 8, '#8b95aa');
   },
 };
-for (const t of ['qcunha', 'qenergia', 'qtrabalho', 'qcosmos', 'qtrem', 'qformas']) moveis[t] = moveis.cartaz!;
+for (const t of [
+  'qcunha',
+  'qenergia',
+  'qtrabalho',
+  'qcosmos',
+  'qtrem',
+  'qformas',
+  'qnave',
+  'qcodigo',
+  'qcafe',
+  'qatomo',
+  'qarcos',
+  'qfolha',
+])
+  moveis[t] = moveis.cartaz!;

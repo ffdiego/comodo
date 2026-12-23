@@ -1,7 +1,8 @@
 # Imagens dos quadros
 
-Todas foram desenhadas para este projeto, em vetor, no estilo dos cartazes soviéticos dos anos 1920 a 1960. Nenhuma é
-reprodução de foto ou digitalização.
+Todas foram desenhadas para este projeto, em vetor, as seis primeiras no estilo dos cartazes soviéticos
+dos anos 1920 a 1960. Nenhuma é reprodução de foto ou digitalização, e as de tema retrogamer não usam personagem, logotipo
+ou tela de jogo que exista.
 
 | Arquivo              | Texto                      | Origem                                                                                                                                                    |
 | -------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -11,8 +12,14 @@ reprodução de foto ou digitalização.
 | `cosmos.svg`         | "Космос" (cosmos)          | Composição original                                                                                                                                       |
 | `trem.svg`           | "Вперёд" (avante)          | Composição original                                                                                                                                       |
 | `formas.svg`         | sem texto                  | Composição original                                                                                                                                       |
+| `nave.svg`           | sem texto                  | Composição original                                                                                                                                       |
+| `codigo.svg`         | um programa sobre café     | Composição original                                                                                                                                       |
+| `cafe.svg`           | "espresso"                 | Composição original                                                                                                                                       |
+| `atomo.svg`          | sem texto                  | Composição original                                                                                                                                       |
+| `arcos.svg`          | sem texto                  | Composição original                                                                                                                                       |
+| `folhagem.svg`       | sem texto                  | Composição original                                                                                                                                       |
 
-As letras vêm das fontes Russo One e Oswald (SIL Open Font License), convertidas em contornos.
+As letras vêm das fontes Russo One, Oswald e JetBrains Mono (SIL Open Font License), convertidas em contornos.
 
 ## Incluir outra imagem
 

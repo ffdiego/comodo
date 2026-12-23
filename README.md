@@ -120,6 +120,9 @@ testes/
 
 - **Incluir outra planta no aplicativo**: salve o arquivo em `plantas/nome.planta.json`. Os testes conferem se ela é
   válida. A que abre na primeira visita é `PLANTA_INICIAL`, em `src/plantas.ts`.
+- **Trazer mais estilos prontos**: ponha uma lista de decorações em `plantas/nome.estilos.json`, com o mesmo nome da
+  planta. Cada uma vira uma versão na primeira visita. O formato é o de `decoracaoPadrao`, e os testes conferem se tudo
+  cabe e se há tomada por perto.
 - **Criar um móvel**: acrescente uma linha em `src/catalogo/pecas.ts` (tipo, nome, medidas) e o modelo 3D em
   `src/catalogo/modelos/`. Os modelos são funções que se ajustam às medidas.
 - **Criar um quadro**: ponha a imagem em `arte/` e siga o [arte/README.md](arte/README.md), que também guarda a origem de

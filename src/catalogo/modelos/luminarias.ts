@@ -1,5 +1,6 @@
 import { K } from './partes';
-import { spots, type Modelo } from './pincel';
+import { blocos } from './retrogamer';
+import { spots, type Modelo, type Pincel } from './pincel';
 
 export const luminarias: Record<string, Modelo> = {
   track: (b, w, d, h, c, i) => {
@@ -59,4 +60,126 @@ export const luminarias: Record<string, Modelo> = {
       q = e;
     }
   },
+  globo: (b, w, d, h, c) => {
+    b.cx(-0.4, 0.4, -0.4, 0.4, 2 * w, h, K);
+    b.ci(0, 0, 2 * w - 1, 2 * w + 4, 3, 2, c);
+    esfera(b, 0, 0, w, w, '#ffe3bd');
+  },
+  papel: (b, w, d, h, c) => {
+    // balão de papel de arroz com aros
+    b.cx(-0.3, 0.3, -0.3, 0.3, 1.5 * w, h, K);
+    esfera(b, 0, 0, w * 0.76, w, '#ffe8c8', 0.76);
+    for (const z of [0.3, 0.55, 0.8, 1, 1.2]) {
+      const r = w * Math.sqrt(1 - (z - 0.76) ** 2 / 0.76 ** 2) + 0.3;
+      b.ci(0, 0, w * z - 0.3, w * z + 0.3, r, r, c, 0, 1, 24);
+    }
+  },
+  palha: (b, w, d, h, c) => {
+    b.cx(-0.4, 0.4, -0.4, 0.4, w * 1.1, h, K);
+    const n = 6;
+    for (let q = 0; q < n; q++) {
+      const [a, e] = [q / n, (q + 0.72) / n];
+      const r = (t: number) => w * Math.cos(t * 1.25);
+      b.ci(0, 0, w * 1.1 * a, w * 1.1 * e, r(a), r(e), q % 2 ? c : '#a9793f', 0, 1, 24);
+    }
+    b.ci(0, 0, 2, 9, 3.5, 3, '#ffc777', 4);
+  },
+  sput: (b, w, d, h, c) => {
+    const m = h * 0.45;
+    b.cx(-0.7, 0.7, -0.7, 0.7, m, h, c);
+    esfera(b, 0, 0, m, 4, c, 1, 0);
+    for (const [x, y, z] of BRACOS) {
+      const [X, Y, Z] = [x * (w - 6), y * (d - 6), m + z * m * 0.7];
+      for (let k = 0; k < 8; k++) {
+        const t = k / 8;
+        const [px, py, pz] = [X * (t + 0.06), Y * (t + 0.06), m + (Z - m) * (t + 0.06)];
+        const l = 0.7 + Math.max(Math.abs(X), Math.abs(Y)) / 16;
+        b.cx(
+          px - (Math.abs(x) > 0.3 ? l : 0.6),
+          px + (Math.abs(x) > 0.3 ? l : 0.6),
+          py - 0.6,
+          py + 0.6,
+          pz - 0.6,
+          pz + 0.6,
+          c,
+        );
+      }
+      esfera(b, X, Y, Z, 5.5, '#ffe3bd');
+    }
+  },
+  arco: (b, w, d, h, c) => {
+    // base pesada de um lado e a cúpula na ponta do arco
+    b.ci(-w + 15, 0, 0, 5, 15, 15, '#e9e4da');
+    const n = 16;
+    const [x0, x1] = [-w + 15, w - 16];
+    b.cx(x0 - 1, x0 + 1, -1, 1, 5, h * 0.55, c);
+    for (let q = 0; q < n; q++) {
+      const at = (t: number) => {
+        const a = Math.PI * (1 - t * 0.92);
+        return [(x0 + x1) / 2 + ((x1 - x0) / 2) * Math.cos(a), h * 0.55 + h * 0.44 * Math.sin(a)] as const;
+      };
+      const [p, u] = [at(q / n), at((q + 1) / n)];
+      b.cx(
+        Math.min(p[0], u[0]) - 0.8,
+        Math.max(p[0], u[0]) + 0.8,
+        -0.9,
+        0.9,
+        Math.min(p[1], u[1]) - 0.8,
+        Math.max(p[1], u[1]) + 0.8,
+        c,
+      );
+    }
+    b.ci(x1, 0, h * 0.52, h * 0.66, 16, 5, c);
+    b.ci(x1, 0, h * 0.515, h * 0.52, 13, 13, '#ffc777', 4);
+  },
+  neon: (b, w, d, h, c) => {
+    const u = (2 * w) / 17;
+    const z = (h - 7 * u) / 2;
+    blocos(b, CODIGO, { x: c }, [-w, z], u, [-d + 1, d], 5);
+  },
+  neonc: (b, w, d, h, c) => {
+    const u = Math.min((2 * w) / 12, h / 11);
+    blocos(b, XICARA, { x: c, v: '#fff1d6' }, [-6 * u, 0], u, [-d + 1, d], 5);
+  },
 };
+/** Letreiro com os sinais </> em blocos. */
+const CODIGO = [
+  '...x......x.x....',
+  '..x......x...x...',
+  '.x.......x....x..',
+  'x.......x......x.',
+  '.x.....x......x..',
+  '..x....x.....x...',
+  '...x..x.....x....',
+];
+/** Xícara com vapor. */
+const XICARA = [
+  '..v..v..v...',
+  '.v..v..v....',
+  '..v..v..v...',
+  '............',
+  'xxxxxxxxx...',
+  'x.......xxx.',
+  'x.......x.x.',
+  'x.......xxx.',
+  '.x.....x....',
+  '..xxxxx.....',
+  'xxxxxxxxx...',
+];
+const BRACOS = [
+  [1, 0, 0.3],
+  [-1, 0, 0.3],
+  [0, 1, 0.3],
+  [0, -1, 0.3],
+  [0.7, 0.7, -0.8],
+  [-0.7, -0.7, -0.8],
+] as const;
+/** Bola feita de fatias. `alt` achata na vertical. */
+function esfera(b: Pincel, x: number, y: number, z: number, r: number, cor: string, alt = 1, material = 4): void {
+  const n = 10;
+  for (let k = 0; k < n; k++) {
+    const a = Math.PI * (k / n - 0.5);
+    const e = Math.PI * ((k + 1) / n - 0.5);
+    b.ci(x, y, z + Math.sin(a) * r * alt, z + Math.sin(e) * r * alt, Math.cos(a) * r, Math.cos(e) * r, cor, material);
+  }
+}

@@ -380,6 +380,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
         'espc',
         'vdiv',
         'boxv',
+        'ripa',
       ].includes(i.t) &&
       i.w * i.d > 300;
     if (solido && OB.length / 4 < NB) {
@@ -425,6 +426,15 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     } else if (i.t === 'pend') {
       luz(0, 0, -4, 2.6, 9500, [0, 0, -1], 0.12);
       luz(0, 0, 2, 0.35, 16000);
+    } else if (['globo', 'papel', 'palha'].includes(i.t)) {
+      // o globo e o papel espalham para todo lado; a palha joga quase tudo para baixo
+      if (i.t === 'palha') luz(0, 0, -2, 2.4, 9500, [0, 0, -1], 0.1);
+      luz(0, 0, i.t === 'palha' ? 6 : -3, i.t === 'palha' ? 0.4 : 1.5, 13000);
+    } else if (i.t === 'sput') luz(0, 0, 4, 1.7, 14000);
+    else if (i.t === 'arco') luz(w - 16, 0, h * 0.5, 2.6, 9500, [0, 0, -1], 0.12);
+    else if (i.t === 'neon' || i.t === 'neonc') {
+      luz(0, d + 8, h / 2, 0.55, 5000);
+      brilho.length -= 4; // o halo esconderia o desenho
     } else if (i.t === 'plaf') luz(0, 0, -4, 1.7, 14000);
     else if (i.t === 'spot') luz(0, 0, -2, 4, 17000, [0, 0, -1], 0.74);
     else if (i.t === 'stand') luz(0, 0, h - 8, 1.7, 11000);
