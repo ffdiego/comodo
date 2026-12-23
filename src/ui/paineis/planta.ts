@@ -1,11 +1,11 @@
 import { T } from '../../catalogo';
-import { cortes, e, planta, versao } from '../../estado/loja';
+import { cortes, e, planta } from '../../estado/loja';
 import { escreverPlanta } from '../../modelo/arquivo';
 import { dec, esc, num } from '../../modelo/texto';
 import type { Parede } from '../../modelo/tipos';
 import { grade, soVer, titulo } from './partes';
 
-/** Módulo Planta: partes fixas, acabamento e desenho. */
+/** Módulo Planta: partes fixas, cortes e desenho. */
 export function painelPlanta(): string {
   const p = planta(),
     li = (o: { id: string; nome?: string; n?: string }, t: string) =>
@@ -31,14 +31,6 @@ export function painelPlanta(): string {
             '',
           )}<button data-bloco="shaft">Shaft</button><button data-bloco="sanca">Sanca</button></div><div class="f d2"><label>Pé-direito (cm)<input id="pd" type="number" min="200" max="600" value="${p.peDireito}"></label><label>Nome<input id="pn" maxlength="60" value="${esc(p.nome)}"></label></div><h3>Peças fixas</h3>${grade((k) => T[k]!.mod === 'fixo')}`
       : '') +
-    `<h3>Acabamento</h3><div class="f d2"><label>Piso<select id="piso" ${e.edita ? '' : 'disabled'}>${[
-      ['p', 'Porcelanato claro'],
-      ['c', 'Madeira clara'],
-      ['n', 'Madeira escura'],
-      ['q', 'Cimento queimado'],
-    ]
-      .map(([k, n]) => `<option value="${k}" ${versao().piso === k ? 'selected' : ''}>${n}</option>`)
-      .join('')}</select></label></div><p class="nota">A cor de cada parede fica nas propriedades dela.</p>` +
     `<h3>Cortes</h3>${
       cortes()
         .map(

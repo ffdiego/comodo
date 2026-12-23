@@ -1,5 +1,5 @@
-import { PISO, T, cor } from '../catalogo';
-import { bb, folgas, poly, type Geometria } from '../geometria';
+import { PISO, T, cor, corDaTinta, tintaDaFace } from '../catalogo';
+import { bb, faces, folgas, poly, type Geometria } from '../geometria';
 import { esc } from '../modelo/texto';
 import { retaDoCorte } from '../geometria';
 import type { Corte, Item, Modulo, Piso, Poligono, Ponto } from '../modelo/tipos';
@@ -60,12 +60,16 @@ export function desenhar(E: Estado2D, k: number): string {
   for (const q of P.fixos)
     if (T[q.t])
       s += `<g class="it" data-id="${esc(q.id)}" data-el="${esc(q.id)}" transform="translate(${q.x} ${q.y}) rotate(${q.r})">${peca(q)}${q.id === sel ? `<rect x="${-q.w / 2 - 2}" y="${-q.d / 2 - 2}" width="${q.w + 4}" height="${q.d + 4}" fill="none" stroke="#2447c6" stroke-width="3" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
+  // pintura: uma tira no chão, do lado do cômodo; a parede cobre o que sobra dela
+  const tira = modo === 'pintura' ? 8 : 4;
+  for (const { dono, comodo, a, b, n } of faces(G)) {
+    const v = tintaDaFace(acab, dono, comodo);
+    if (!v) continue;
+    const q: Ponto = [n[0] * tira, n[1] * tira];
+    s += pol([a, b, [b[0] + q[0], b[1] + q[1]], [a[0] + q[0], a[1] + q[1]]], `fill="${corDaTinta(v)}"`);
+  }
   for (const p of G.pecas) {
-    const q = acab[p.parede.id];
-    s += pol(
-      p.poly,
-      `data-el="${esc(p.parede.id)}" fill="${p.parede.id === sel ? '#ffb800' : q === 'k' ? '#6f747c' : TIN}"`,
-    );
+    s += pol(p.poly, `data-el="${esc(p.parede.id)}" fill="${p.parede.id === sel ? '#ffb800' : TIN}"`);
   }
   for (const b of G.blocos)
     s +=
@@ -100,7 +104,7 @@ export function desenhar(E: Estado2D, k: number): string {
   };
   const L = itens.filter((i) => T[i.t]).sort((a, b) => ordem(a) - ordem(b));
   let ja = false;
-  const noturno = noite && modo !== 'eletrica' && modo !== 'planta';
+  const noturno = noite && modo !== 'eletrica' && modo !== 'planta' && modo !== 'pintura';
   for (const i of L) {
     const m = T[i.t]!.mod;
     if (m === 'eletrica' && modo !== 'eletrica') continue;
@@ -113,7 +117,7 @@ export function desenhar(E: Estado2D, k: number): string {
       ap =
         modo === 'planta'
           ? 0.22
-          : modo === 'eletrica' && m !== 'eletrica'
+          : modo === 'pintura' || (modo === 'eletrica' && m !== 'eletrica')
             ? 0.38
             : modo === 'luz' && m !== 'luz'
               ? 0.62

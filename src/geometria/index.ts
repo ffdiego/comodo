@@ -5,3 +5,5 @@ export * from './recorte';
 export * from './apoio';
 export * from './folgas';
 export * from './conferencia';
+export * from './faces';
+export * from './caminhar';

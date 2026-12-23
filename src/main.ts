@@ -9,7 +9,8 @@ import { ligarBiblioteca } from './ui/biblioteca';
 import { ligarInspetor } from './ui/inspetor';
 import { ligarPaineis } from './ui/paineis';
 import { ligarTela, pequeno, tela } from './ui/tela';
-import { cena, enquadrar } from './ui/vistas';
+import { cena, enquadrar, pessoa } from './ui/vistas';
+import { conferirAndar, ligarAndar } from './interacao/andar';
 import { arrastando2d, ligarPonteiro2d } from './interacao/ponteiro2d';
 import { arrastando3d, ligarPonteiro3d } from './interacao/ponteiro3d';
 import { ligarSoltar } from './interacao/soltar';
@@ -72,6 +73,7 @@ const vista = lembrado('vista');
 if (['2d', '3d', 'duplo'].includes(vista) && !(vista === 'duplo' && pequeno.matches)) e.vista = vista as Vista;
 
 aoMudar(tela);
+aoMudar(conferirAndar);
 ligarTela();
 ligarPaineis();
 ligarInspetor();
@@ -79,6 +81,7 @@ ligarBiblioteca();
 ligarPonteiro2d();
 ligarPonteiro3d();
 ligarSoltar();
+ligarAndar();
 ligarTeclado();
 
 const hot = window.claude?.hot;
@@ -89,5 +92,5 @@ else iniciar(hot?.data);
 // só para os testes no navegador
 if (location.hostname === 'localhost')
   Object.assign(window, {
-    __comodo: { e, cena, estado: () => ({ ...e, passos: passosGuardados(), luzes: cena?.luzes }) },
+    __comodo: { e, cena, pessoa, estado: () => ({ ...e, passos: passosGuardados(), luzes: cena?.luzes }) },
   });

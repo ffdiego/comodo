@@ -3,7 +3,7 @@ import { RAD, base, type Geometria } from '../geometria';
 import type { Peca, Ponto } from '../modelo/tipos';
 import { atlas, atlasPronto } from './atlas';
 import type { Camera, Raio } from './camera';
-import { construir, rgb, type EstadoCena, type Limites, type Malha } from './malha';
+import { construir, rgb, type EstadoCena, type FacePintavel, type Limites, type Malha } from './malha';
 import { FG, FS, VG, VS } from './shaders';
 
 interface Programa {
@@ -25,6 +25,8 @@ type Clique = { clientX: number; clientY: number };
 /** Desenha a cena em WebGL. `mini` é a versão leve usada nas miniaturas do catálogo. */
 export class Cena {
   rapido = false;
+  /** resolução enquanto a câmera anda, de 0 a 1: cai em placas de vídeo lentas */
+  nitidez = 1;
   /** chamada depois de cada desenho, para o que fica por cima acompanhar a câmera */
   aoPintar: (() => void) | null = null;
   private X: Recursos | null = null;
@@ -187,7 +189,9 @@ export class Cena {
     const cl = mini ? cv.width : cv.clientWidth;
     const ca = mini ? cv.height : cv.clientHeight;
     if (!cl || !ca) return;
-    const dp = mini ? 1 : Math.min(this.rapido ? 1.25 : 2, window.devicePixelRatio || 1);
+    const dp = mini
+      ? 1
+      : Math.min(this.rapido ? 1.25 : 2, window.devicePixelRatio || 1) * (this.rapido ? this.nitidez : 1);
     const w = Math.round(cl * dp);
     const h = Math.round(ca * dp);
     if (cv.width !== w || cv.height !== h) {
@@ -210,6 +214,7 @@ export class Cena {
     gl.viewport(0, 0, w, h);
     if (mini) gl.clearColor(0, 0, 0, 0);
     else if (E.noite) gl.clearColor(0.035, 0.045, 0.13, 1);
+    else if (E.paredes === 'dentro') gl.clearColor(0.66, 0.79, 0.92, 1);
     else gl.clearColor(0.141, 0.278, 0.776, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
@@ -296,6 +301,7 @@ export class Cena {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     gl.uniform1f(u('px'), escala);
+    gl.uniform2fv(u('av'), this.camera.avanco);
     const risca = (v: Float32Array, modo: number, k: number[], ponto: number) => {
       if (!v.length) return;
       gl.uniform1f(u('g'), ponto);
@@ -347,6 +353,27 @@ export class Cena {
     const q = this.raio(e);
     const t = (z - q.o[2]) / q.c[2];
     return [q.o[0] + q.c[0] * t, q.o[1] + q.c[1] * t];
+  }
+  /** Face de parede sob o clique, como está desenhada: parede baixa só vale até onde aparece. */
+  escolherFace(e: Clique): FacePintavel | null {
+    const { o, c, olho } = this.raio(e);
+    let melhor: FacePintavel | null = null;
+    const limite = olho ? 0 : 1e9;
+    let achou = -1e9;
+    for (const f of this.malha?.faces ?? []) {
+      const [x, y] = f.a;
+      const k = c[0] * f.n[0] + c[1] * f.n[1];
+      if (k < 1e-6) continue; // de costas
+      const t = ((x - o[0]) * f.n[0] + (y - o[1]) * f.n[1]) / k;
+      if (t >= limite || t <= achou) continue;
+      const z = o[2] + c[2] * t;
+      const L = Math.hypot(f.b[0] - x, f.b[1] - y);
+      const s = ((o[0] + c[0] * t - x) * (f.b[0] - x) + (o[1] + c[1] * t - y) * (f.b[1] - y)) / L;
+      if (z < f.z0 || z > f.z1 || s < 0 || s > L) continue;
+      achou = t;
+      melhor = f;
+    }
+    return melhor;
   }
   /** Peça mais próxima da câmera sob o clique. */
   escolher<X extends Peca>(e: Clique, lista: X[]): X | null {

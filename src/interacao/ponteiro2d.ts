@@ -1,4 +1,6 @@
 import { editavel, encaixar } from '../acoes/pecas';
+import { pintarClique } from '../acoes/pintura';
+import { facePerto } from '../geometria';
 import { fotografar, guardar, mudou, type Foto } from '../estado/historico';
 import { acharCorte, acharFixo, acharItem, atualizar, e, planta, recalcular } from '../estado/loja';
 import { abrirCorte } from '../acoes/cortes';
@@ -194,6 +196,10 @@ function soltar(ev: PointerEvent): void {
   if (!g || terminarEdicao()) return;
   if (g.tipo === 'mapa' && !g.mexeu && ev.type === 'pointerup') {
     if (g.clique && e.ferramenta) return usarFerramenta(e.ferramenta, g.clique);
+    if (!g.selecionou && e.modo === 'pintura') {
+      const [x, y] = pontoNaPlanta(ev);
+      return pintarClique(facePerto(e.G, x, y, e.ambito === 'parede' ? 45 : 25), e.G.em(x, y)?.id);
+    }
     if (!g.selecionou) {
       e.sel = null;
       return atualizar();

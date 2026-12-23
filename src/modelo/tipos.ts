@@ -132,7 +132,10 @@ export interface Circuito {
 export type Piso = 'p' | 'c' | 'n' | 'q';
 export interface Decoracao {
   piso: Piso;
-  /** id da parede -> 'k' (cimento queimado) ou #rrggbb */
+  /**
+   * Pintura: 'k' (cimento queimado) ou #rrggbb. A chave é `parede@comodo`, o lado da parede que dá para o cômodo
+   * (`parede@` é o lado de fora), ou só o id da parede, que vale para os dois lados.
+   */
   acab: Record<string, string>;
   itens: Item[];
   circuitos: Circuito[];
@@ -163,6 +166,6 @@ export interface Dados {
 }
 export type Colecao = keyof Dados;
 
-export type Modulo = 'planta' | 'moveis' | 'luz' | 'eletrica' | 'resumo';
+export type Modulo = 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'resumo';
 /** [id da peça, texto, id da abertura] */
 export type Aviso = [string, string, string?];

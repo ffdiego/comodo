@@ -60,6 +60,7 @@ function passo(de: Foto[], para: Foto[]): void {
     marcar('versoes', f.id);
     marcar('plantas', f.idPlanta);
     etiqueta = '';
+    e.pintado = '';
     if (!acharItem(e.sel) && !acharParte(e.sel) && !acharCorte(e.sel)) e.sel = null;
     recalcular();
     salvar();

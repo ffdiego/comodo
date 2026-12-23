@@ -1,7 +1,17 @@
-import { M, T, cor, lmBase, recorteDaObra, spots } from '../catalogo';
+import { BRANCA, M, T, cor, corDaTinta, lmBase, recorteDaObra, spots, tintaDaFace } from '../catalogo';
 import type { Pincel } from '../catalogo/modelos';
-import { RAD, base, type Geometria, type Trecho } from '../geometria';
-import type { Item, Modulo, Piso, Ponto3 } from '../modelo/tipos';
+import {
+  FOLGA_BLOCO,
+  RAD,
+  base,
+  comodoEm,
+  dividirLado,
+  folgaDaParede,
+  type Face,
+  type Geometria,
+  type Trecho,
+} from '../geometria';
+import type { Item, Modulo, Piso, Ponto, Ponto3 } from '../modelo/tipos';
 
 /** O que a cena mostra. Sem G, desenha só as peças (miniaturas do catálogo). */
 export interface EstadoCena {
@@ -14,8 +24,8 @@ export interface EstadoCena {
   sel?: string | null;
   acab?: Record<string, string>;
   modo?: Modulo;
-  /** cortadas: as paredes entre a câmera e os cômodos ficam baixas */
-  paredes?: 'cortadas' | 'inteiras';
+  /** cortadas: as paredes entre a câmera e os cômodos ficam baixas; dentro: inteiras e com teto */
+  paredes?: 'cortadas' | 'inteiras' | 'dentro';
 }
 export interface Limites {
   /** quantas luzes e quantas caixas de sombra a placa de vídeo aguenta */
@@ -34,7 +44,13 @@ export interface Luz {
   q: number;
   f: number;
 }
+/** Face desenhada, com a altura em que ela aparece. */
+export interface FacePintavel extends Face {
+  z0: number;
+  z1: number;
+}
 export interface Malha {
+  faces: FacePintavel[];
   n: number;
   V: Float32Array;
   Vd: Float32Array;
@@ -47,7 +63,6 @@ export interface Malha {
 
 const LOW = 42,
   CUT = '#1b2147',
-  PAR = '#ece8e1',
   ESQ = '#15171d';
 export const rgb = (h: string) => [1, 3, 5].map((k) => Math.pow(parseInt(h.slice(k, k + 2), 16) / 255, 2.2));
 
@@ -60,7 +75,8 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     brilho: number[] = [],
     luzes: Luz[] = [],
     OB: number[] = [],
-    OH: number[] = [];
+    OH: number[] = [],
+    faces: FacePintavel[] = [];
   let ox = 0,
     oy = 0,
     oz = 0,
@@ -183,22 +199,57 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
         const [q0, q1, q2, q3] = v.poly.map((q): Ponto3 => [q[0], q[1], 0.05]) as [Ponto3, Ponto3, Ponto3, Ponto3];
         face(q0, q1, q2, q3, [0, 0, 1], rgb('#cfc8bd'), v.ab.tipo === 'vao' ? 1 : 0);
       }
-    const cheia = (p: Trecho) => paredes === 'inteiras' || (p.fora && longe(...p.fora));
-    const cimento = (p: Trecho) => acab[p.parede.id] === 'k';
-    const trecho = (p: Trecho, z0: number, z1: number, topo: string | null = CUT) => {
-      lugar(p.c[0], p.c[1], 0, p.r, 0);
-      cx(
-        -p.L / 2,
-        p.L / 2,
-        -p.e / 2,
-        p.e / 2,
-        z0,
-        z1,
-        cimento(p) ? '#8f8f91' : /^#[0-9a-f]{6}$/i.test(acab[p.parede.id] ?? '') ? acab[p.parede.id]! : PAR,
-        cimento(p) ? 3 : 0,
-        topo,
-      );
+    const inteiras = paredes === 'inteiras' || paredes === 'dentro';
+    const cheia = (p: Trecho) => inteiras || (p.fora && longe(...p.fora));
+    // a cor e o material de uma tinta; o cimento queimado tem textura própria
+    const tinta = (dono: string, comodo: string): [number[], number] => {
+      const v = tintaDaFace(acab, dono, comodo);
+      return [rgb(corDaTinta(v)), v === 'k' ? 3 : 0];
     };
+    /** Um lado de parede ou shaft, dividido onde muda o cômodo da frente. Coordenadas da casa. */
+    const lado = (dono: string, p: Ponto, u: Ponto, L: number, n: Ponto, folga: number, z0: number, z1: number) => {
+      const at = (s: number): Ponto => [p[0] + u[0] * s, p[1] + u[1] * s];
+      for (const [s, t, comodo] of dividirLado(G, p, u, L, n, folga)) {
+        const [a, b] = [at(s), at(t)];
+        face([...a, z0], [...b, z0], [...b, z1], [...a, z1], [...n, 0], ...tinta(dono, comodo));
+        faces.push({ dono, comodo, a, b, n, z0, z1 });
+      }
+    };
+    const trecho = (p: Trecho, z0: number, z1: number, topo: string | null = CUT) => {
+      if (z1 <= z0) return;
+      zero();
+      const { a, b, u, n } = p;
+      const h = p.e / 2;
+      const id = p.parede.id;
+      const menos: Ponto = [-n[0], -n[1]];
+      lado(id, [a[0] + n[0] * h, a[1] + n[1] * h], u, p.L, n, folgaDaParede(p.e), z0, z1);
+      lado(id, [a[0] - n[0] * h, a[1] - n[1] * h], u, p.L, menos, folgaDaParede(p.e), z0, z1);
+      // as pontas têm a cor do cômodo em que aparecem
+      const c = p.poly.map((q) => [q[0], q[1]]) as [Ponto, Ponto, Ponto, Ponto];
+      for (const [q, r, m, s] of [
+        [c[0], c[3], a, -1],
+        [c[1], c[2], b, 1],
+      ] as const) {
+        const onde = comodoEm(G, [m[0] + u[0] * s * 3, m[1] + u[1] * s * 3]);
+        face([...q, z0], [...r, z0], [...r, z1], [...q, z1], [u[0] * s, u[1] * s, 0], ...tinta(id, onde));
+      }
+      const [k, mat] = topo ? [rgb(topo), 0] : tinta(id, '');
+      const plano = (z: number) => c.map((q): Ponto3 => [...q, z]) as [Ponto3, Ponto3, Ponto3, Ponto3];
+      face(...plano(z1), [0, 0, 1], k, mat);
+      if (z0 > 1) face(...plano(z0), [0, 0, -1], rgb(BRANCA), 0);
+    };
+    if (paredes === 'dentro')
+      for (const r of G.comodos)
+        for (const a of r.areas)
+          face(
+            [a.x, a.y, H],
+            [a.x + a.l, a.y, H],
+            [a.x + a.l, a.y + a.p, H],
+            [a.x, a.y + a.p, H],
+            [0, 0, -1],
+            rgb('#f4f2ee'),
+            0,
+          );
     for (const p of G.pecas) trecho(p, 0, cheia(p) ? H : LOW);
     zero();
     for (const o of G.blocos) {
@@ -209,8 +260,24 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
               G.em(o.x + o.l / 2 + x * (o.l / 2 + s) + y * t, o.y + o.p / 2 + y * (o.p / 2 + s) + x * t),
             ),
           ),
-        q = paredes === 'inteiras' || livre(1, 0) || livre(-1, 0) || livre(0, -1) || livre(0, 1);
-      cx(o.x, o.x + o.l, o.y, o.y + o.p, 0, q ? H : LOW, PAR, 0, CUT);
+        q = inteiras || livre(1, 0) || livre(-1, 0) || livre(0, -1) || livre(0, 1);
+      const z1 = q ? H : LOW;
+      for (const [p, u, L, n] of [
+        [[o.x, o.y], [1, 0], o.l, [0, -1]],
+        [[o.x, o.y + o.p], [1, 0], o.l, [0, 1]],
+        [[o.x, o.y], [0, 1], o.p, [-1, 0]],
+        [[o.x + o.l, o.y], [0, 1], o.p, [1, 0]],
+      ] as [Ponto, Ponto, number, Ponto][])
+        lado(o.id, p, u, L, n, FOLGA_BLOCO, 0, z1);
+      face(
+        [o.x, o.y, z1],
+        [o.x + o.l, o.y, z1],
+        [o.x + o.l, o.y + o.p, z1],
+        [o.x, o.y + o.p, z1],
+        [0, 0, 1],
+        rgb(CUT),
+        0,
+      );
     }
     for (const v of G.vaos) {
       const o = v.ab,
@@ -226,6 +293,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
         }
         trecho(v, 0, s, null);
         if (t < H) trecho(v, t, H);
+        lugar(v.c[0], v.c[1], 0, v.r, 0);
         cx(-w, w, -1.5, 1.5, s, s + 4, ESQ);
         cx(-w, w, -1.5, 1.5, t - 4, t, ESQ);
         cx(-2, 2, -1.5, 1.5, s, t, ESQ);
@@ -325,7 +393,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
       // destaque do módulo elétrico
       const s = i.st === 'existe' ? '#37c978' : i.st === 'ok' ? '#ffd24a' : '#ff9d4d';
       cx(-w - 3, w + 3, -d, -d + 1, -3, h + 3, s, 5);
-      if (paredes !== 'inteiras' && z > LOW) cx(-0.5, 0.5, -d, -d + 1, LOW - z, 0, s, 5);
+      if ((!paredes || paredes === 'cortadas') && z > LOW) cx(-0.5, 0.5, -d, -d + 1, LOW - z, 0, s, 5);
     }
     if (t.mod !== 'luz' || !G) continue;
     const r = G.comodo(i.x, i.y);
@@ -414,6 +482,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     luzes,
     OB,
     OH,
+    faces,
     sel: selId,
   };
 }

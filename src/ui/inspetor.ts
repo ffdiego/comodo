@@ -144,10 +144,6 @@ const FICHAS: Record<ListaPlanta, (o: never) => { titulo: string; campos: string
     campos: `<div class="f">${campo('e_w', 'Largura', f.w)}${campo('e_d', 'Profund.', f.d)}${campo('e_r', 'Ângulo', f.r)}${campo('e_x', 'Centro x', f.x)}${campo('e_y', 'Centro y', f.y)}</div>`,
   }),
 };
-function pintura(id: string): string {
-  const a = versao().acab[id];
-  return `<fieldset ${e.edita ? '' : 'disabled'}><h3>Pintura</h3><div class="bt"><button data-pt="" aria-pressed="${!a}">Branca</button><button data-pt="k" aria-pressed="${a === 'k'}">Cimento queimado</button><label>Outra cor<input type="color" id="phex" value="${a?.startsWith('#') ? esc(a) : '#d8c3a4'}"></label></div></fieldset>`;
-}
 function fichaParte(lista: ListaPlanta, o: Parte): string {
   const presa = !(e.edita && e.destravada);
   const { titulo, campos } = FICHAS[lista](o as never);
@@ -160,7 +156,7 @@ function fichaParte(lista: ListaPlanta, o: Parte): string {
     (presa && e.edita
       ? '<p class="nota">A planta está travada. Destrave no painel ao lado para mudar medidas.</p>'
       : '') +
-    (lista === 'paredes' ? pintura(o.id) : '')
+    (lista === 'paredes' ? '<div class="bt"><button data-a="pintar">Pintar paredes</button></div>' : '')
   );
 }
 
@@ -280,7 +276,6 @@ export function ligarInspetor(): void {
       if (/^[xy][12]$/.test(k) && Math.abs(n) <= 5000) editar(() => Object.assign(corte, { [k]: n }), id + sel, 'p');
       return;
     }
-    if (id === 'phex') return editar(() => (versao().acab[sel] = value), 'pt' + sel);
     if (i) {
       if (id === 'chex') return editar(() => (i.c = value), 'cor' + sel);
       if (id.startsWith('p_')) return mudarItem(i, id.slice(2), el);
@@ -300,7 +295,7 @@ export function ligarInspetor(): void {
   painel.addEventListener('click', (ev) => {
     const b = alvo(ev, 'button');
     if (!b) return;
-    const { a, c, z, pt } = b.dataset;
+    const { a, c, z } = b.dataset;
     const sel = e.sel!;
     if (a === 'x') {
       e.sel = null;
@@ -310,11 +305,10 @@ export function ligarInspetor(): void {
     const corte = acharCorte(sel);
     if (corte && a === 'kinv') return inverterCorte(corte);
     if (corte && a === 'kver') return escolherCorte(sel);
-    if (pt != null)
-      return editar(() => {
-        if (pt) versao().acab[sel] = pt;
-        else delete versao().acab[sel];
-      });
+    if (a === 'pintar') {
+      Object.assign(e, { modo: 'pintura', sel: null });
+      return atualizar();
+    }
     const i = acharItem(sel);
     if (i) {
       if (c) editar(() => (i.c = +c));

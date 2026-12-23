@@ -1,4 +1,5 @@
 import { editavel, encaixar, temAltura } from '../acoes/pecas';
+import { pintarClique } from '../acoes/pintura';
 import { fotografar, guardar, mudou, type Foto } from '../estado/historico';
 import { atualizar, e, faixa, limiteDeAltura } from '../estado/loja';
 import type { Item, Ponto, Ponto3 } from '../modelo/tipos';
@@ -57,6 +58,7 @@ export function ligarPonteiro3d(): void {
   };
 
   cv.addEventListener('pointerdown', (ev) => {
+    if (e.andando) return; // quem cuida é andar.ts
     cv.focus({ preventScroll: true });
     pararVoo();
     c.rapido = false;
@@ -143,6 +145,13 @@ export function ligarPonteiro3d(): void {
     const g = gesto;
     if (!g || terminarEdicao()) return;
     if (g.tipo !== 'pinca' && !g.mexeu && ev.type === 'pointerup') {
+      if (e.modo === 'pintura') {
+        const face = c.escolherFace(ev);
+        // sem parede embaixo, vale o chão; no corte, que olha de lado, não há chão para clicar
+        const chao = face || naTela().corte ? undefined : e.G.em(...c.noPlano(ev, 0))?.id;
+        c.pedir(false);
+        return pintarClique(face, chao);
+      }
       // clicar de novo na peça selecionada tira a seleção
       e.sel = g.tipo === 'camera' && g.id !== e.sel ? g.id : null;
       return atualizar();
@@ -156,6 +165,7 @@ export function ligarPonteiro3d(): void {
     'wheel',
     (ev) => {
       ev.preventDefault();
+      if (e.andando) return;
       pararVoo();
       zoom(camera().span * roda(ev));
       c.pedir(false);

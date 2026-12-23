@@ -178,7 +178,8 @@
 #iso:focus-visible {
   outline: 2px solid #ffd24a80;
 }
-#svg.mira {
+#svg.mira,
+#iso.mira {
   cursor: crosshair;
 }
 #svg .it {
@@ -210,6 +211,7 @@
   white-space: pre;
 }
 #dica,
+#dica3,
 #sem3d {
   position: absolute;
   left: 10px;
@@ -223,11 +225,53 @@
   font-size: 14px;
   pointer-events: none;
 }
-#dica:empty {
+#dica:empty,
+#dica3:empty {
   display: none;
 }
 #sem3d {
   top: 40%;
+}
+/* passeio em primeira pessoa */
+#mira {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #10153a;
+  opacity: 0;
+  pointer-events: none;
+}
+.preso #mira {
+  opacity: 0.85;
+}
+#alavanca {
+  display: none;
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: #10153a80;
+  border: 2px solid #ffffff80;
+  touch-action: none;
+}
+#alavanca i {
+  position: absolute;
+  inset: 32px;
+  border-radius: 50%;
+  background: #fff;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  #alavanca {
+    display: block;
+  }
 }
 #avisos {
   position: absolute;

@@ -107,7 +107,11 @@ export function tela(): void {
   apertado('noite', e.noite);
   apertado('muros', e.inteiras);
   apertado('medir', !!e.medida);
-  $('girar').hidden = $('muros').hidden = vista === '2d' || !!acharCorte(e.corte);
+  apertado('andar', e.andando);
+  $('andar').textContent = e.andando ? 'Sair do passeio' : 'Andar';
+  $('andar').hidden = !cena || !e.G.comodos.length;
+  $('mira').hidden = $('alavanca').hidden = !e.andando;
+  $('girar').hidden = $('muros').hidden = vista === '2d' || e.andando || !!acharCorte(e.corte);
   $('medir').hidden = vista === '3d';
   escolha('foco', [['', 'Planta toda'], ...e.G.comodos.map((c): [string, string] => [c.id, c.nome])], e.foco);
   const corte = acharCorte(e.corte);
@@ -124,7 +128,8 @@ export function tela(): void {
   $('fechacorte').hidden = !corte;
   $('fechacorte').textContent = corte ? `${corte.nome}  ✕` : '';
   // vistas
-  svg.classList.toggle('mira', !!(e.ferramenta || e.medida));
+  svg.classList.toggle('mira', !!(e.ferramenta || e.medida) || (modo === 'pintura' && e.edita));
+  $('iso').classList.toggle('mira', modo === 'pintura' && e.edita);
   $('dica').textContent = e.medida ? 'Clique em dois pontos para medir.' : e.ferramenta ? DICAS[e.ferramenta] : '';
   $('sem3d').hidden = !!cena;
   html($('avisos'), avisos());

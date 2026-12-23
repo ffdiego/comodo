@@ -4,6 +4,7 @@ import { escolherCorte } from '../../acoes/cortes';
 import { pegarFerramenta } from '../../acoes/ferramentas';
 import { criar } from '../../acoes/criar';
 import { colocar } from '../../acoes/pecas';
+import { pintarComodo } from '../../acoes/pintura';
 import { baixar } from '../../armazenamento/baixar';
 import { marcar, salvar } from '../../estado/gravacao';
 import { editar } from '../../estado/historico';
@@ -15,11 +16,13 @@ import { centro2d } from '../vistas';
 import { painelEletrica } from './eletrica';
 import { painelLuz } from './luz';
 import { painelMoveis } from './moveis';
+import { painelPintura } from './pintura';
 import { painelPlanta } from './planta';
 import { csv, linhas, painelResumo } from './resumo';
 
 const PAINEIS: Record<Modulo, () => string> = {
   planta: painelPlanta,
+  pintura: painelPintura,
   moveis: painelMoveis,
   luz: painelLuz,
   eletrica: painelEletrica,
@@ -138,7 +141,14 @@ export function ligarPaineis(): void {
       e.classe = d.cl;
       e.busca = '';
       atualizar();
-    } else if (d.f) {
+    } else if (d.tinta != null) {
+      e.tinta = d.tinta;
+      atualizar();
+    } else if (d.ambito) {
+      e.ambito = d.ambito as typeof e.ambito;
+      atualizar();
+    } else if (d.pinta != null) pintarComodo(d.pinta);
+    else if (d.f) {
       pegarFerramenta(d.f as Ferramenta);
     } else if (d.corte) escolherCorte(e.corte === d.corte ? '' : d.corte);
     else if (d.bloco) novoBloco(d.bloco as Bloco['tipo']);
@@ -159,7 +169,10 @@ export function ligarPaineis(): void {
     const t = ev.target as HTMLInputElement;
     const v = t.value;
     const circuito = versao().circuitos.find((c) => c.id === (t.dataset.cn ?? t.dataset.cv));
-    if (t.id === 'piso') editar(() => (versao().piso = v as Piso));
+    if (t.id === 'tintahex') {
+      e.tinta = v;
+      atualizar();
+    } else if (t.id === 'piso') editar(() => (versao().piso = v as Piso));
     else if (t.id === 'pd' && +v >= 200 && +v <= 600) editar(() => (planta().peDireito = +v), '', 'p');
     else if (t.id === 'pn' && v.trim()) editar(() => (planta().nome = v.trim()), '', 'p');
     else if (t.id === 'mb') {

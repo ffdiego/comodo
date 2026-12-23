@@ -3,6 +3,7 @@ import type { Ferramenta } from '../estado/loja';
 
 export const MODULOS: [Modulo, string, string][] = [
   ['planta', 'Planta', '<path d="M3 3h18v18H3zM3 12h7M14 12h7M12 3v5M12 15v6"/>'],
+  ['pintura', 'Pintura', '<path d="M4 4h13v6H4zM17 7h3v5h-9v3M9 15h4v6H9z"/>'],
   [
     'moveis',
     'Móveis',
