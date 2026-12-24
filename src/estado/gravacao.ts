@@ -14,6 +14,8 @@ let onde: Armazenamento | null = null;
 let carregado = false;
 let gravando = false;
 let espera = 0;
+/** nada foi gravado ainda: o que está na tela é o exemplo que vem no aplicativo */
+let soExemplo = false;
 let ocupado = () => false;
 let aoAbrir = () => {};
 
@@ -32,6 +34,11 @@ export function salvar(): void {
 }
 async function gravar(): Promise<void> {
   if (!onde || !carregado || gravando || !pendentes.size) return;
+  if (soExemplo) {
+    // a primeira edição guarda o exemplo inteiro; senão, os outros estilos sumiriam na próxima visita
+    for (const c of COLECOES) for (const id of Object.keys(e.dados[c])) marcar(c, id);
+    soExemplo = false;
+  }
   gravando = true;
   try {
     for (const k of pendentes) {
@@ -62,6 +69,7 @@ const movelValido = (v: unknown): v is MovelProprio => {
 function receber(veio: DadosBrutos): void {
   if (gravando || ocupado()) return;
   const d = e.dados;
+  soExemplo = !veio.plantas.length && !veio.versoes.length;
   for (const c of COLECOES) {
     // base vazia: fica o exemplo na tela, sem gravar nada até a primeira edição
     if (c !== 'catalogo' && !veio[c].length) continue;
