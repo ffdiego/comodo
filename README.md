@@ -1,7 +1,7 @@
 # Cômodo
 
 Um BIM residencial bem simplificado, no navegador. Você importa a planta base de uma casa e monta a decoração em cima
-dela: móveis, luminárias e pontos elétricos, com a planta em 2D e a vista 3D iluminada lado a lado.
+dela: móveis, luminárias e pontos elétricos, com a vista 3D iluminada e a planta em 2D, uma de cada vez ou lado a lado.
 
 ## Rodar
 

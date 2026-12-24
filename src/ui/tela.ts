@@ -20,7 +20,6 @@ import {
   versoesEmOrdem,
   type Vista,
 } from '../estado/loja';
-import { lembrar } from '../estado/preferencias';
 import { esc } from '../modelo/texto';
 import type { Aviso, Modulo } from '../modelo/tipos';
 import { atualizarMenu } from './biblioteca';
@@ -169,7 +168,6 @@ export function ligarTela(): void {
     const v = alvo(ev, 'button')?.dataset.v;
     if (!v) return;
     e.vista = v as Vista;
-    lembrar('vista', v);
     atualizar();
   });
   clique('noite', () => {

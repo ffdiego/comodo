@@ -4,7 +4,7 @@ import type { Colecao, Modulo } from './modelo/tipos';
 import { conectar, pendentes } from './estado/gravacao';
 import { passosGuardados } from './estado/historico';
 import { aoMudar, e, planta, recalcular, versoesEmOrdem, type Vista } from './estado/loja';
-import { lembrado, lembrar } from './estado/preferencias';
+import { lembrar } from './estado/preferencias';
 import { ligarBiblioteca } from './ui/biblioteca';
 import { ligarInspetor } from './ui/inspetor';
 import { ligarPaineis } from './ui/paineis';
@@ -68,9 +68,8 @@ function iniciar(d: unknown): void {
   void conectar(() => arrastando2d() || arrastando3d(), enquadrar);
 }
 
-if (pequeno.matches) Object.assign(e, { edita: false, vista: '3d' });
-const vista = lembrado('vista');
-if (['2d', '3d', 'duplo'].includes(vista) && !(vista === 'duplo' && pequeno.matches)) e.vista = vista as Vista;
+if (pequeno.matches) e.edita = false;
+if (!cena) e.vista = '2d'; // sem WebGL, sobra a planta
 
 aoMudar(tela);
 aoMudar(conferirAndar);

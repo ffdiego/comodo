@@ -81,7 +81,7 @@ export const e: Estado = {
   dados,
   atual: 'inicial',
   modo: 'moveis',
-  vista: 'duplo',
+  vista: '3d',
   noite: true,
   inteiras: false,
   sel: null,
