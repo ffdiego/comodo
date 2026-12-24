@@ -28,7 +28,8 @@ function preparar(id: string) {
 }
 type Preparada = ReturnType<typeof preparar>;
 const comSacada = preparar('apartamento-com-sacada');
-const semSacada = preparar('apartamento-sem-sacada');
+const terreo = preparar('apartamento-terreo');
+const semSacada = preparar('apartamento-sem-varanda');
 
 /** Pontos do cômodo onde uma pessoa de 50 cm de largura chega andando a partir da primeira porta. */
 function alcancaveis({ p, G, faixaEm }: Preparada, d: Pronta): Ponto[] {
@@ -81,7 +82,8 @@ function alcancaveis({ p, G, faixaEm }: Preparada, d: Pronta): Ponto[] {
 const primeiros = ['industrial', 'japandi', 'retro-60', 'tropical'];
 describe.each([
   ['com sacada', comSacada, 10],
-  ['sem sacada', semSacada, 6],
+  ['térreo', terreo, 10],
+  ['sem sacada', semSacada, 10],
 ] as const)('decorações que vêm no aplicativo, %s', (_, casa, minimo) => {
   const { p, G, prontas, circuitos, feitas, faixaEm, daCasa, casaDe } = casa;
   test(`cada cômodo tem pelo menos ${minimo}, com nomes diferentes`, () => {
@@ -114,7 +116,7 @@ describe.each([
     expect(conferir(G, itens, faixaEm(itens))).toEqual([]);
     expect(conferirEletrica(G, itens, circuitos)).toEqual([]);
   });
-  const quartos = feitas.filter((d) => ['q2', 'suite'].includes(d.comodo) && !primeiros.includes(d.estilo));
+  const quartos = feitas.filter((d) => ['q1', 'q2', 'suite'].includes(d.comodo) && !primeiros.includes(d.estilo));
   test.each(quartos.map((d): [string, Pronta] => [d.id, d]))('%s deixa chegar à cadeira e à cama', (_, d) => {
     const L = alcancaveis(casa, d);
     expect(L.length).toBeGreaterThan(0);
@@ -130,32 +132,44 @@ describe.each([
   });
 });
 
-test('os estilos têm todos os cômodos, menos hardware e teclados mecânicos', () => {
-  const faltam = ({ estilos, daCasa }: Preparada) =>
-    Object.keys(estilos).filter((s) => s !== 'vazio' && !daCasa.includes(s));
-  expect(faltam(comSacada)).toEqual(['hardware', 'teclados']);
-  expect(comSacada.daCasa).toHaveLength(13);
-  expect(faltam(semSacada)).toEqual([]);
-  expect(semSacada.daCasa).toHaveLength(6);
+test('as três plantas têm os mesmos estilos, com todos os cômodos, menos hardware e teclados mecânicos', () => {
+  for (const { estilos, daCasa } of [comSacada, terreo, semSacada]) {
+    expect(Object.keys(estilos).sort()).toEqual(Object.keys(comSacada.estilos).sort());
+    expect(Object.keys(estilos).filter((s) => s !== 'vazio' && !daCasa.includes(s))).toEqual(['hardware', 'teclados']);
+    expect(daCasa).toHaveLength(19);
+  }
 });
-// na sala sem sacada, móveis soltos no meio não podem fechar o caminho
-const { p: planta, G: casaG } = semSacada;
-test.each(semSacada.feitas.filter((d) => d.comodo === 'sala').map((d): [string, Pronta] => [d.nome, d]))(
-  'sala %s: da entrada se chega à cozinha, à circulação e à porta de vidro',
-  (_, d) => {
-    const L = alcancaveis(semSacada, d);
-    const chega = (x: number, y: number) => L.some((q) => Math.hypot(q[0] - x, q[1] - y) < 40);
-    expect(planta.comodos.map((c) => c.id)).not.toContain('var');
-    expect(casaG.em(-120, 150)?.id).toBe('sala');
-    expect(chega(419, 100), 'cozinha').toBe(true);
-    expect(chega(60, 245), 'circulação').toBe(true);
-    const vidro = casaG.vaos.find((v) => v.ab.tipo === 'vidro')!;
+test('o térreo usa as decorações dos cômodos iguais aos do apartamento com sacada', () => {
+  const ids = (c: Preparada) => c.feitas.filter((d) => d.comodo === 'q2').map((d) => d.id);
+  expect(ids(terreo)).toEqual(ids(comSacada));
+  const sala = (c: Preparada) => c.feitas.find((d) => d.id === 'sala/japandi')!.itens.map((i) => [i.t, i.x, i.y]);
+  expect(sala(terreo)).not.toEqual(sala(comSacada));
+  expect(terreo.feitas.some((d) => d.comodo === 'var')).toBe(false);
+});
+
+// móveis soltos no meio da sala não podem fechar o caminho
+const salas = (casa: Preparada, destinos: [string, number, number][]) =>
+  casa.feitas
+    .filter((d) => d.comodo === 'sala')
+    .map((d) => [`${casa.p.nome}, ${d.nome}`, casa, d, destinos] as [string, Preparada, Pronta, typeof destinos]);
+test.each([
+  ...salas(terreo, [
+    ['cozinha', 419, 100],
+    ['circulação', 60, 245],
+    ['porta de vidro', -110, 150],
+  ]),
+  ...salas(semSacada, [
+    ['cozinha', 20, 165],
+    ['circulação', 215, 175],
+  ]),
+])('sala, %s: da entrada se chega a todas as passagens', (_, casa, d, destinos) => {
+  const L = alcancaveis(casa, d);
+  for (const [nome, x, y] of destinos)
     expect(
-      L.some(([x, y]) => x < -105 && y > vidro.a[1] && y < vidro.b[1]),
-      'porta de vidro',
+      L.some((q) => Math.hypot(q[0] - x, q[1] - y) < 40),
+      nome,
     ).toBe(true);
-  },
-);
+});
 
 describe('versões antigas, da casa toda', () => {
   const { G, prontas, circuitos, casaDe } = comSacada;

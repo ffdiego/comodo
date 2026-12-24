@@ -10,6 +10,8 @@ export interface ArquivoDecoracoes {
   /** nomes dos estilos que podem valer para a casa toda */
   estilos: Record<string, string>;
   circuitos: Circuito[];
+  /** cômodos iguais aos de outra planta: usam as decorações do arquivo dela, sem copiar */
+  herda?: { de: string; comodos: string[] };
   decoracoes: {
     comodo: string;
     estilo: string;
@@ -34,15 +36,20 @@ export interface Colecao {
 function doArquivo(nome: string): Colecao {
   const a = arquivos[`../plantas/${nome}.decoracoes.json`];
   if (!a) return { estilos: {}, circuitos: [], prontas: [] };
+  const proprias = a.decoracoes.map(({ itens, acab, ...d }): Pronta => ({
+    ...d,
+    id: `${d.comodo}/${d.estilo}`,
+    acab: Object.fromEntries(Object.entries(acab ?? {}).map(([k, v]) => [`${k}@${d.comodo}`, v])),
+    itens: limparItens(itens.map((i, k) => criar(i.t, { id: `${d.comodo}-${k}`, ...i }))),
+  }));
+  if (!a.herda) return { estilos: a.estilos, circuitos: a.circuitos, prontas: proprias };
+  const { de, comodos } = a.herda;
+  const outra = doArquivo(de);
+  const daqui = new Set(a.circuitos.map((c) => c.id));
   return {
-    estilos: a.estilos,
-    circuitos: a.circuitos,
-    prontas: a.decoracoes.map(({ itens, acab, ...d }) => ({
-      ...d,
-      id: `${d.comodo}/${d.estilo}`,
-      acab: Object.fromEntries(Object.entries(acab ?? {}).map(([k, v]) => [`${k}@${d.comodo}`, v])),
-      itens: limparItens(itens.map((i, k) => criar(i.t, { id: `${d.comodo}-${k}`, ...i }))),
-    })),
+    estilos: { ...outra.estilos, ...a.estilos },
+    circuitos: [...a.circuitos, ...outra.circuitos.filter((c) => !daqui.has(c.id))],
+    prontas: [...proprias, ...outra.prontas.filter((d) => comodos.includes(d.comodo))],
   };
 }
 const VAZIO = 'vazio';

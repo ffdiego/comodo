@@ -162,6 +162,11 @@ export function limparVersao(v: Versao): Versao {
 export function limparPlanta(v: unknown): Planta {
   const p = v as Planta;
   const limpa: Planta = { ...p, nome: String(p.nome || 'Planta importada'), peDireito: p.peDireito ?? 250 };
+  if (p.colecao === 'apartamento-sem-sacada') {
+    // o primeiro "sem sacada" do aplicativo era o do térreo, e pode estar salvo com o nome antigo
+    limpa.colecao = 'apartamento-terreo';
+    if (p.nome === 'Apartamento sem sacada') limpa.nome = 'Apartamento térreo';
+  }
   if (p.decoracaoPadrao) {
     const nome = p.decoracaoPadrao.nome;
     const d: DecoracaoPadrao = { ...limparDecoracao(p.decoracaoPadrao) };
