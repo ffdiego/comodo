@@ -351,6 +351,10 @@ export const moveis: Record<string, Modelo> = {
 };
 for (const t of [
   'qcunha',
+  'qvolunt',
+  'qesqui',
+  'qmaio',
+  'qunivos',
   'qenergia',
   'qtrabalho',
   'qcosmos',

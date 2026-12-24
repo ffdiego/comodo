@@ -18,6 +18,10 @@ export const OBRAS: Obra[] = [
   { id: 'atomo', nome: 'Átomo', prop: 3 / 4 },
   { id: 'arcos', nome: 'Arcos', prop: 3 / 4 },
   { id: 'folhagem', nome: 'Folhagem', prop: 3 / 4 },
+  { id: 'voluntario', nome: 'Você já se alistou? (1920)', prop: 415 / 616 },
+  { id: 'esqui', nome: 'Salto de esqui (1931)', prop: 498 / 346 },
+  { id: 'primeiro-de-maio', nome: '1º de Maio (1919)', prop: 481 / 644 },
+  { id: 'uni-vos', nome: 'Proletários, uni-vos (1919)', prop: 498 / 314 },
 ];
 /** O atlas é uma textura só, dividida em casas quadradas. */
 export const COLUNAS = 4;

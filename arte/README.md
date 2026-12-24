@@ -1,8 +1,9 @@
 # Imagens dos quadros
 
-Todas foram desenhadas para este projeto, em vetor, as seis primeiras no estilo dos cartazes soviéticos
-dos anos 1920 a 1960. Nenhuma é reprodução de foto ou digitalização, e as de tema retrogamer não usam personagem, logotipo
-ou tela de jogo que exista.
+## Desenhos do projeto
+
+Feitos em vetor para este projeto, os seis primeiros no estilo dos cartazes soviéticos dos anos 1920 a 1960. Nenhum é
+reprodução de foto ou digitalização, e os de tema retrogamer não usam personagem, logotipo ou tela de jogo que exista.
 
 | Arquivo              | Texto                      | Origem                                                                                                                                                    |
 | -------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,11 +22,24 @@ ou tela de jogo que exista.
 
 As letras vêm das fontes Russo One, Oswald e JetBrains Mono (SIL Open Font License), convertidas em contornos.
 
+## Cartazes históricos
+
+Digitalizações do Wikimedia Commons, recortadas na borda do cartaz. Autores e datas foram conferidos nas páginas dos
+arquivos. Os três autores morreram há mais de 70 anos, então as obras são livres no Brasil.
+
+| Arquivo                 | Cartaz                                                                            | Autor                       | Ano  | Origem                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------- | --------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `voluntario.webp`       | "Ты записался добровольцем?" (você já se alistou como voluntário?)                | Dmitri Moor (1883–1946)     | 1920 | [Commons](https://commons.wikimedia.org/wiki/File:Bolshevik_Poster_-_You%2C_have_you_volunteered_yet%3F.jpg)                                                                                                                                                                                                                                                                              |
+| `esqui.webp`            | Rampa de salto de esqui nas colinas Vorobiovy, Moscou                             | El Lissitzky (1890–1941)    | 1931 | [Commons](https://commons.wikimedia.org/wiki/File:1931._%D0%9F%D0%B5%D1%80%D0%B2%D1%8B%D0%B9_%D0%B2_%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B5_%D1%82%D1%80%D0%B0%D0%BC%D0%BF%D0%BB%D0%B8%D0%BD_%D0%B4%D0%BB%D1%8F_%D0%BF%D1%80%D1%8B%D0%B6%D0%BA%D0%BE%D0%B2_%D0%BD%D0%B0_%D0%BB%D1%8B%D0%B6%D0%B0%D1%85._%D0%92%D0%BE%D1%80%D0%BE%D0%B1%D1%8C%D0%B5%D0%B2%D1%8B_%D0%B3%D0%BE%D1%80%D1%8B.jpg) |
+| `primeiro-de-maio.webp` | "1 Мая" (1º de Maio)                                                              | Aleksandr Apsit (1880–1943) | 1919 | [Commons](https://commons.wikimedia.org/wiki/File:%D0%90%D0%BF%D1%81%D0%B8%D1%82._1_%D0%9C%D0%B0%D1%8F.jpg)                                                                                                                                                                                                                                                                               |
+| `uni-vos.webp`          | "Пролетарии всех стран, соединяйтесь!" (proletários de todos os países, uni-vos!) | Aleksandr Apsit (1880–1943) | 1919 | [Commons](https://commons.wikimedia.org/wiki/File:%D0%90%D0%BF%D1%81%D0%B8%D1%82._%D0%9F%D1%80%D0%BE%D0%BB%D0%B5%D1%82%D0%B0%D1%80%D0%B8%D0%B8_%D0%B2%D1%81%D0%B5%D1%85_%D1%81%D1%82%D1%80%D0%B0%D0%BD%2C_%D1%81%D0%BE%D0%B5%D0%B4%D0%B8%D0%BD%D1%8F%D0%B9%D1%82%D0%B5%D1%81%D1%8C%21.jpg)                                                                                                |
+
 ## Incluir outra imagem
 
 1. Salve o arquivo aqui, em `.svg`, `.jpg`, `.png` ou `.webp`.
-2. Acrescente uma linha em `src/catalogo/obras.ts`, com o mesmo id do arquivo. Cabem 16 imagens.
-3. Anote a origem nesta tabela.
+2. Acrescente uma linha em `src/catalogo/obras.ts`, com o mesmo id do arquivo. As 16 casas do atlas estão ocupadas:
+   para a próxima, mude `LINHAS` de 4 para 8 no mesmo arquivo.
+3. Anote a origem em uma das tabelas acima.
 
 No Brasil, os direitos duram 70 anos contados de 1º de janeiro do ano seguinte à morte do autor
 ([Lei 9.610/1998, art. 41](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm)). Cartaz antigo não quer dizer livre:
