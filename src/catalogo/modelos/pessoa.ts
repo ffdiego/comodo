@@ -1,26 +1,22 @@
-import { K } from './partes';
 import type { Modelo, Pincel } from './pincel';
 
-const PELE = '#c98f6b';
-const CABELO = '#2a201c';
-const CAMISA = '#25262b';
-const CALCA = '#3d5a86';
-const TENIS = '#ece8e1';
+// boneco de maquete: sem rosto, cabelo nem estampa, em três tons de barro claro
+const PELE = '#e6ddcf';
+const CAMISA = '#d8cebe';
+const CALCA = '#c3b8a7';
+const TENIS = '#aea393';
 
 /** Do quadril para cima. z = altura do quadril. */
 function tronco(b: Pincel, z: number): void {
   b.ci(0, 0, z, z + 20, 13, 14, CAMISA, 0, 0.66);
   b.ci(0, 0, z + 20, z + 46, 14, 19, CAMISA, 0, 0.56);
   b.ci(0, 0, z + 46, z + 52, 19, 7, CAMISA, 0, 0.56);
-  // um raio na camiseta
-  b.qd([3, 11, z + 40], [-4, 11, z + 29], [0, 11, z + 29], [5, 11, z + 34], [0, 1, 0], '#ffd24a');
-  b.qd([4, 11, z + 31], [-3, 11, z + 18], [-1, 11, z + 28], [0, 11, z + 31], [0, 1, 0], '#ffd24a');
   b.ci(0, 0, z + 50, z + 58, 5, 5, PELE);
-  b.ci(0, 1, z + 57, z + 62, 6, 9, PELE, 0, 1.1);
-  b.ci(0, 1, z + 62, z + 74, 9, 9.4, PELE, 0, 1.1);
-  b.ci(0, 0, z + 73, z + 79, 10, 8, CABELO, 0, 1.12);
-  b.cx(-9.5, 9.5, -10.5, -3, z + 60, z + 76, CABELO);
-  for (const s of [-1, 1]) b.cx(s * 3.6 - 1, s * 3.6 + 1, 10.6, 11.4, z + 66, z + 69, K);
+  // cabeça lisa, arredondada em cima e no queixo
+  b.ci(0, 1, z + 57, z + 62, 5.5, 8.6, PELE, 0, 1.1);
+  b.ci(0, 1, z + 62, z + 71, 8.6, 9.2, PELE, 0, 1.1);
+  b.ci(0, 1, z + 71, z + 76, 9.2, 7, PELE, 0, 1.1);
+  b.ci(0, 1, z + 76, z + 79, 7, 3, PELE, 0, 1.1);
 }
 
 /** Alguém de 1,75 m, para dar escala. Não é peça do catálogo. */

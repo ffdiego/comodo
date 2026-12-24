@@ -24,11 +24,18 @@ A pasta `dist/` é um site estático: serve em qualquer hospedagem.
   cômodo.
 - **Montagem**: a decoração escolhida para cada cômodo. Cada planta tem uma.
 - **Estilo**: decorações prontas que combinam. Quando um estilo tem todos os cômodos, a barra de cima aplica na casa
-  toda de uma vez.
+  toda de uma vez. Os que não têm (hardware e teclados mecânicos) aparecem só nos cômodos em que existem.
 
 O módulo **Decoração** mostra as opções de cada cômodo. Em **Plantas** dá para importar (escolhendo ou arrastando o
 arquivo), exportar só a planta ou a planta com a decoração aberta e desenhar uma do zero. A decoração que vem dentro do
 arquivo de uma planta (`decoracaoPadrao`) aparece como mais um estilo dela.
+
+## Salvar
+
+Nada é gravado sozinho: **Salvar** (ou Ctrl+S) grava tudo o que mudou, e **Descartar** volta ao que estava salvo. Enquanto
+houver mudança sem salvar, a barra avisa e o navegador pergunta antes de fechar a página. Um rascunho fica no navegador,
+então quem fechar sem salvar encontra as mudanças na volta, ainda por salvar. A lógica está em
+[`src/estado/gravacao.ts`](src/estado/gravacao.ts).
 
 Quem usou o aplicativo quando as versões eram da casa toda não perde nada: elas são divididas por cômodo na primeira
 abertura (`src/modelo/migrar.ts`).

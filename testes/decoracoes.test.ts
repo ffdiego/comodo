@@ -102,15 +102,18 @@ describe('decorações que vêm no aplicativo', () => {
     expect(conferir(G, itens, faixaEm(itens))).toEqual([]);
     expect(conferirEletrica(G, itens, circuitos)).toEqual([]);
   });
-  test('só os quatro estilos completos valem para a casa toda', () => {
-    expect(daCasa).toEqual(['industrial', 'japandi', 'retro-60', 'tropical']);
+  test('hardware e teclados mecânicos não têm todos os cômodos; os outros estilos têm', () => {
+    expect(Object.keys(estilos).filter((s) => s !== 'vazio' && !daCasa.includes(s))).toEqual(['hardware', 'teclados']);
+    expect(daCasa).toHaveLength(13);
   });
-  const quartos = feitas.filter((d) => ['q2', 'suite'].includes(d.comodo) && !daCasa.includes(d.estilo));
+  // os quatro primeiros são da casa toda, feitos antes desta conferência
+  const primeiros = ['industrial', 'japandi', 'retro-60', 'tropical'];
+  const quartos = feitas.filter((d) => ['q2', 'suite'].includes(d.comodo) && !primeiros.includes(d.estilo));
   test.each(quartos.map((d): [string, Pronta] => [d.id, d]))('%s deixa chegar à cadeira e à cama', (_, d) => {
     const L = alcancaveis(d);
     expect(L.length).toBeGreaterThan(0);
     for (const i of d.itens) {
-      const cama = i.t === 'bed' || i.t === 'single';
+      const cama = ['bed', 'single', 'cbai', 'palet'].includes(i.t);
       if (i.t !== 'officeh' && !cama) continue;
       const alcance = cama ? Math.max(i.w, i.d) / 2 + 30 : 45;
       expect(

@@ -3,7 +3,7 @@
 ## Desenhos do projeto
 
 Feitos em vetor para este projeto, os seis primeiros no estilo dos cartazes soviéticos dos anos 1920 a 1960. Nenhum é
-reprodução de foto ou digitalização, e os de tema retrogamer não usam personagem, logotipo ou tela de jogo que exista. Os
+reprodução de foto ou digitalização, e os de tema retrogamer e de herói não usam personagem, logotipo ou tela de jogo que exista. Os
 de filme e de show são de obras inventadas.
 
 | Arquivo              | Texto                      | Origem                                                                                                                                                    |
@@ -26,6 +26,16 @@ de filme e de show são de obras inventadas.
 | `bug.svg` | cartaz de filme inventado | Composição original |
 | `meia-noite.svg` | cartaz de filme inventado | Composição original |
 | `rolo.svg` | sem texto | Composição original |
+| `mapa.svg` | "Mapa-múndi" | Composição original, com contornos do [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), em domínio público (escala 1:110 milhões, pelo pacote world-atlas 2.0.2) |
+| `relevo.svg` | "Serra do Café", lugar inventado | Composição original |
+| `rosa.svg` | pontos cardeais | Composição original |
+| `projeto.svg` | "Redutor de preguiça" | Composição original |
+| `placa.svg` | "Café-86" | Composição original |
+| `esc.svg` | "Não tem escapatória" | Composição original |
+| `heroi.svg` | "Capitão Cafeína", herói inventado | Composição original |
+| `poc.svg` | "Poc!" | Composição original |
+| `asfalto.svg` | "Asfalto" | Composição original |
+| `cavalheiro.svg` | "Cavalheiro" | Composição original |
 
 As letras vêm das fontes Russo One, Oswald, JetBrains Mono, Metal Mania e Anton (SIL Open Font License), convertidas em contornos.
 
@@ -45,7 +55,7 @@ arquivos. Os três autores morreram há mais de 70 anos, então as obras são li
 
 1. Salve o arquivo aqui, em `.svg`, `.jpg`, `.png` ou `.webp`.
 2. Acrescente uma linha em `src/catalogo/obras.ts`, com o mesmo id do arquivo. O atlas tem 32
-   casas, e 22 estão ocupadas.
+   casas, e todas estão ocupadas: para uma imagem nova, troque uma antiga ou aumente `LINHAS`.
 3. Anote a origem em uma das tabelas acima.
 
 No Brasil, os direitos duram 70 anos contados de 1º de janeiro do ano seguinte à morte do autor

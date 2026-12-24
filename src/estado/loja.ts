@@ -163,8 +163,12 @@ export const acharItem = (id: string | null): Item | undefined => itens().find((
 export const acharFixo = (id: string | null): PecaFixa | undefined => planta().fixos.find((i) => i.id === id);
 export const cortes = (): Corte[] => planta().cortes ?? [];
 export const acharCorte = (id: string | null): Corte | undefined => cortes().find((c) => c.id === id);
+let derivada = '';
+/** Refaz a geometria, se a planta mudou. */
 export const recalcular = (): void => {
-  e.G = derivar(planta());
+  const agora = JSON.stringify(planta());
+  if (agora !== derivada) e.G = derivar(planta());
+  derivada = agora;
 };
 /** altura da base e do topo de uma peça */
 export const faixa = (i: Peca): Faixa => {

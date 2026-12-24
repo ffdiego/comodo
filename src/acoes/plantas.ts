@@ -1,7 +1,7 @@
 import { lerPlanta, TAMANHO_MAXIMO, type Leitura } from '../modelo/arquivo';
 import { novoId } from '../modelo/texto';
 import { FORMATO_PLANTA, type Planta } from '../modelo/tipos';
-import { marcar, salvar } from '../estado/gravacao';
+import { marcar, anotar } from '../estado/gravacao';
 import { esquecer } from '../estado/historico';
 import { atualizar, e, limparFerramentas, montar, recalcular } from '../estado/loja';
 import { lembrar } from '../estado/preferencias';
@@ -23,7 +23,7 @@ export function adicionarPlanta(p: Planta): void {
   e.dados.plantas[id] = p;
   marcar('plantas', id);
   esquecer();
-  salvar();
+  anotar();
   abrirPlanta(id);
 }
 export function importarTexto(texto: string): Leitura {
@@ -61,6 +61,6 @@ export function excluirPlanta(): void {
   delete e.dados.plantas[id];
   marcar('plantas', id);
   esquecer();
-  salvar();
+  anotar();
   abrirPlanta(Object.keys(e.dados.plantas)[0]!);
 }

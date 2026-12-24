@@ -28,6 +28,10 @@
 .vaz {
   flex: 1;
 }
+#topo #salvar {
+  background: var(--sun);
+  color: #10153a;
+}
 #save {
   font-size: 13px;
   color: #dfe5ff;

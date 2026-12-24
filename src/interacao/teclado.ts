@@ -1,4 +1,5 @@
 import { remover } from '../acoes/pecas';
+import { salvar } from '../estado/gravacao';
 import { desfazer, editar, refazer } from '../estado/historico';
 import { acharItem, atualizar, e, limparFerramentas } from '../estado/loja';
 import { abrirMenu, menuAberto } from '../ui/biblioteca';
@@ -23,6 +24,10 @@ function sair(): void {
 export function ligarTeclado(): void {
   addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') return sair();
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
+      ev.preventDefault();
+      return void salvar();
+    }
     const alvo = ev.target as HTMLElement;
     if (/INPUT|SELECT|TEXTAREA/.test(alvo.tagName) || !e.edita) return;
     const tecla = ev.key.toLowerCase();

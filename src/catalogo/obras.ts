@@ -28,6 +28,16 @@ export const OBRAS: Obra[] = [
   { id: 'bug', nome: 'O ataque do bug gigante', prop: 2 / 3 },
   { id: 'meia-noite', nome: 'Sessão da meia-noite', prop: 2 / 3 },
   { id: 'rolo', nome: 'Rolo de filme', prop: 1 },
+  { id: 'mapa', nome: 'Mapa-múndi', prop: 1000 / 640 },
+  { id: 'relevo', nome: 'Relevo', prop: 3 / 4 },
+  { id: 'rosa', nome: 'Rosa dos ventos', prop: 1 },
+  { id: 'projeto', nome: 'Projeto técnico', prop: 3 / 2 },
+  { id: 'placa', nome: 'Placa-mãe', prop: 3 / 4 },
+  { id: 'esc', nome: 'Esc', prop: 1 },
+  { id: 'heroi', nome: 'Capitão Cafeína', prop: 600 / 840 },
+  { id: 'poc', nome: 'Poc!', prop: 1 },
+  { id: 'asfalto', nome: 'Asfalto', prop: 3 / 4 },
+  { id: 'cavalheiro', nome: 'Cavalheiro', prop: 3 / 4 },
 ];
 /** O atlas é uma textura só, dividida em casas quadradas. */
 // 8 por 4: a textura precisa ter lados que sejam potência de 2

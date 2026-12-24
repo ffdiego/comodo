@@ -1,5 +1,7 @@
+import { bancada } from './bancada';
 import { cafe } from './cafe';
 import { cinema } from './cinema';
+import { colecoes } from './colecoes';
 import { computador } from './computador';
 import { eletrica } from './eletrica';
 import { estilos } from './estilos';
@@ -23,6 +25,8 @@ export const M: Record<string, Modelo> = {
   ...musica,
   ...cinema,
   ...extras,
+  ...colecoes,
+  ...bancada,
   ...pessoa,
   ...estilos,
   ...luminarias,

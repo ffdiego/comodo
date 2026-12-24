@@ -6,7 +6,7 @@ import { criar } from '../../acoes/criar';
 import { colocar } from '../../acoes/pecas';
 import { pintarComodo } from '../../acoes/pintura';
 import { baixar } from '../../armazenamento/baixar';
-import { marcar, salvar } from '../../estado/gravacao';
+import { marcar, anotar } from '../../estado/gravacao';
 import { editar } from '../../estado/historico';
 import {
   atualizar,
@@ -22,7 +22,7 @@ import {
 } from '../../estado/loja';
 import { novoId } from '../../modelo/texto';
 import type { Bloco, Modulo, Piso } from '../../modelo/tipos';
-import { $, alvo, copiar, esquecerHtml, html, recado } from '../dom';
+import { $, alvo, copiar, esquecerHtml, html, htmlVivo, recado } from '../dom';
 import { centro2d } from '../vistas';
 import { cliqueEstilo, digitarEstilo, painelEstilo } from './estilo';
 import { painelEletrica } from './eletrica';
@@ -50,7 +50,7 @@ export function mostrarPainel(): void {
     painel.dataset.m = chave;
     esquecerHtml(painel);
   }
-  html(painel, PAINEIS[e.modo]());
+  (e.modo === 'estilo' ? htmlVivo : html)(painel, PAINEIS[e.modo]());
 }
 
 const INDIRETAS = ['lamp', 'stand', 'led', 'ledb', 'cord', 'arand'];
@@ -63,10 +63,10 @@ function acender(qual?: string, cena?: string): void {
       else if (i.id === qual) i.off = !i.off;
     }
   };
-  // em decoração pronta a luz só acende para testar, sem salvar
+  // em decoração pronta a luz só acende para testar, sem anotar
   if (e.edita && itens().every((i) => moduloDe(i.t) !== 'luz' || (qual && i.id !== qual) || livre(donoDe(i))))
     return editar(f);
-  f(); // só vendo: testa a cena sem salvar
+  f(); // só vendo: testa a cena sem anotar
   atualizar();
 }
 function novoBloco(tipo: Bloco['tipo']): void {
@@ -93,7 +93,7 @@ function novoMovel(): void {
   e.busca = '';
   e.dados.catalogo[id] = { n, cl: e.classe, base, w, d, h, c: T[base]!.c };
   marcar('catalogo', id);
-  salvar();
+  anotar();
   atualizar();
 }
 

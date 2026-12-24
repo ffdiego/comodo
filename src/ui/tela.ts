@@ -5,7 +5,8 @@ import { editavel } from '../acoes/pecas';
 import { escolherCorte } from '../acoes/cortes';
 import { pegarFerramenta } from '../acoes/ferramentas';
 import { aplicarEstilo, editarCopia, estiloAtual, estilosDaCasa, focar } from '../acoes/decoracoes';
-import { desfazer, podeDesfazer, podeRefazer, refazer } from '../estado/historico';
+import { descartar, salvar } from '../estado/gravacao';
+import { desfazer, esquecer, podeDesfazer, podeRefazer, refazer } from '../estado/historico';
 import {
   acharCorte,
   acharItem,
@@ -22,7 +23,7 @@ import {
 import { esc } from '../modelo/texto';
 import type { Aviso, Modulo } from '../modelo/tipos';
 import { atualizarMenu } from './biblioteca';
-import { $, alvo, html } from './dom';
+import { $, alvo, confirmar, html } from './dom';
 import { recadoTrava } from './trava';
 import { mostrarInspetor } from './inspetor';
 import { mostrarPainel } from './paineis';
@@ -186,6 +187,13 @@ export function ligarTela(): void {
     atualizar();
   });
   clique('girar', girar);
+  clique('salvar', () => void salvar());
+  clique('descartar', () => {
+    if (!confirmar($('descartar'), 'Perder as mudanças?')) return;
+    esquecer();
+    descartar();
+    atualizar();
+  });
   clique('undo', desfazer);
   clique('redo', refazer);
   clique('editar', () => {

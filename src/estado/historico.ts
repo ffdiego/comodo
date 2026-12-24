@@ -2,7 +2,7 @@ import { comodoDaPeca } from '../geometria';
 import { assinatura, separar, type Parte } from '../modelo/comodos';
 import { copia } from '../modelo/texto';
 import type { Minha, Montagem, Planta } from '../modelo/tipos';
-import { marcar, salvar } from './gravacao';
+import { marcar, anotar } from './gravacao';
 import {
   acharCorte,
   acharItem,
@@ -110,7 +110,7 @@ export function mudou(onde: 'v' | 'p' = 'v'): boolean {
   }
   if (valeu) {
     e.trava = null;
-    salvar();
+    anotar();
   } else limparSelecao();
   atualizar();
   return valeu;
@@ -129,7 +129,7 @@ export function trocar(fn: () => void, nome = ''): void {
   e.trava = null;
   montar();
   limparSelecao();
-  salvar();
+  anotar();
   atualizar();
 }
 function passo(de: Foto[], para: Foto[]): void {
@@ -137,8 +137,10 @@ function passo(de: Foto[], para: Foto[]): void {
   if (f && e.dados.plantas[f.id]) {
     e.planta = f.id;
     para.push(fotografar());
-    if (JSON.stringify(f.planta) !== JSON.stringify(planta())) marcar('plantas', f.id);
-    e.dados.plantas[f.id] = f.planta;
+    if (JSON.stringify(f.planta) !== JSON.stringify(planta())) {
+      marcar('plantas', f.id);
+      e.dados.plantas[f.id] = f.planta;
+    }
     if (f.montagem !== e.dados.montagens[f.id]) marcar('montagens', f.id);
     if (f.montagem) e.dados.montagens[f.id] = f.montagem;
     else delete e.dados.montagens[f.id];
@@ -155,7 +157,7 @@ function passo(de: Foto[], para: Foto[]): void {
     recalcular();
     montar();
     limparSelecao();
-    salvar();
+    anotar();
   }
   atualizar();
 }

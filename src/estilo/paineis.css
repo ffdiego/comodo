@@ -314,7 +314,8 @@ fieldset[disabled] #armf [data-vao] {
 }
 .decos {
   display: grid;
-  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 .deco {
   display: block;
@@ -332,9 +333,9 @@ fieldset[disabled] #armf [data-vao] {
   background: light-dark(#dfe5fb, #263266);
   margin-bottom: 8px;
 }
-.deco b,
-.deco small {
-  margin: 0 12px;
+.deco b {
+  margin: 0 9px;
+  font-size: 13.5px;
 }
 .deco b {
   display: block;

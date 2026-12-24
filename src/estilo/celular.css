@@ -5,6 +5,12 @@
   body {
     grid-template-columns: 76px 300px minmax(0, 1fr);
   }
+  #descartar {
+    padding-inline: 8px;
+  }
+  body:has(#salvar:not([hidden])) #save {
+    display: none;
+  }
   #save {
     max-width: 130px;
   }

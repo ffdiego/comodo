@@ -372,5 +372,15 @@ for (const t of [
   'qbug',
   'qmeia',
   'qrolo',
+  'qmapa',
+  'qrelevo',
+  'qrosa',
+  'qprojeto',
+  'qplaca',
+  'qesc',
+  'qheroi',
+  'qpoc',
+  'qasfalto',
+  'qcavalheiro',
 ])
   moveis[t] = moveis.cartaz!;
