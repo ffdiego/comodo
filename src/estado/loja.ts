@@ -46,6 +46,14 @@ interface Estado {
   busca: string;
   avisosAbertos: boolean;
   avisos: Aviso[];
+  /** tinta na mão: '' branca, 'k' cimento queimado ou #rrggbb */
+  tinta: string;
+  /** o que um clique pinta */
+  ambito: 'parede' | 'comodo';
+  /** recado da última pintura */
+  pintado: string;
+  /** andando em primeira pessoa */
+  andando: boolean;
   G: Geometria;
 }
 
@@ -84,6 +92,10 @@ export const e: Estado = {
   busca: '',
   avisosAbertos: false,
   avisos: [],
+  tinta: 'k',
+  ambito: 'parede',
+  pintado: '',
+  andando: false,
   G: derivar(dados.plantas[PLANTA_INICIAL]!),
 };
 

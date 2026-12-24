@@ -66,6 +66,21 @@ a vista de frente do que está entre a linha e a parede do fundo, nos cômodos q
 fachada. Os cortes ficam na planta base, então valem para todas as versões. Quem faz as duas coisas é
 [`src/geometria/recorte.ts`](src/geometria/recorte.ts), que devolve uma geometria menor para as mesmas vistas.
 
+## Pintura
+
+O módulo **Pintura** é da decoração: cada versão tem a sua. Escolha a tinta e clique na parede, no 3D ou na planta, ou
+pinte o cômodo todo de uma vez. Cada lado da parede tem a sua cor, e uma parede que passa por vários cômodos muda de cor
+em cada um. Em `acab`, a chave é `parede@comodo` (`parede@` é o lado de fora); uma chave só com o id da parede vale para
+os dois lados. As tintas estão em [`src/catalogo/tintas.ts`](src/catalogo/tintas.ts).
+
+## Andar pela casa
+
+O botão **Andar** entra na casa em primeira pessoa: WASD ou setas andam, Shift corre, o mouse olha e Esc sai. Paredes,
+janelas, portas fechadas, guarda-corpo e móveis com mais de 1,20 m barram; os baixos não, para ninguém ficar preso.
+Com o módulo Pintura aberto, o clique pinta a parede da mira. No celular, arraste para olhar e use o círculo para andar.
+O movimento está em [`src/geometria/caminhar.ts`](src/geometria/caminhar.ts), e os controles, em
+[`src/interacao/andar.ts`](src/interacao/andar.ts).
+
 ## Estrutura
 
 ```
@@ -98,13 +113,6 @@ testes/
   cada uma.
 - **Salvar em outro lugar**: implemente a interface `Armazenamento` (`src/armazenamento/tipos.ts`) e escolha-a em
   `conectar`, em `src/estado/gravacao.ts`.
-
-## Próximos passos
-
-Ainda não existe, mas a estrutura já prevê:
-
-- **Andar pela casa em primeira pessoa**: criar outra classe que implemente `Camera` (`src/cena/camera.ts`), com
-  perspectiva. As paredes já saem como segmentos (`G.segs`), que servem para não atravessá-las.
 
 ## Limites
 

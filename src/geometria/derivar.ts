@@ -51,6 +51,8 @@ export interface Geometria {
   segs: Seg[];
   caixa: Caixa;
   comodos: ComodoG[];
+  /** todos os cômodos, mesmo quando só alguns estão à mostra */
+  casa: ComodoG[];
   /** cômodo em um ponto, com folga opcional */
   em(x: number, y: number, folga?: number): ComodoG | undefined;
   comodo(x: number, y: number): ComodoG | undefined;
@@ -202,5 +204,20 @@ export function derivar(P: Planta): Geometria {
     cache.set(k, r);
     return r;
   };
-  return { P, H: P.peDireito || 250, pecas, vaos, blocos, sancas, segs, caixa, comodos, em, comodo, N, alcance };
+  return {
+    P,
+    H: P.peDireito || 250,
+    pecas,
+    vaos,
+    blocos,
+    sancas,
+    segs,
+    caixa,
+    comodos,
+    casa: comodos,
+    em,
+    comodo,
+    N,
+    alcance,
+  };
 }

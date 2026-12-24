@@ -2,6 +2,7 @@ import { remover } from '../acoes/pecas';
 import { desfazer, editar, refazer } from '../estado/historico';
 import { acharItem, atualizar, e, limparFerramentas } from '../estado/loja';
 import { abrirMenu, menuAberto } from '../ui/biblioteca';
+import { pararAndar } from './andar';
 import { cv, svg } from '../ui/vistas';
 
 const SETAS: Record<string, [number, number]> = {
@@ -13,6 +14,7 @@ const SETAS: Record<string, [number, number]> = {
 /** Esc fecha o que estiver por cima, uma coisa por vez. */
 function sair(): void {
   if (menuAberto()) return abrirMenu(false);
+  if (e.andando) return pararAndar();
   if (e.ferramenta || e.medida) limparFerramentas();
   else if (e.sel) e.sel = null;
   else return;
@@ -29,6 +31,7 @@ export function ligarTeclado(): void {
       return ev.shiftKey ? refazer() : desfazer();
     }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (e.andando && (SETAS[ev.key] || 'wasd'.includes(tecla))) return; // são os passos
     const i = acharItem(e.sel);
     const seta = SETAS[ev.key];
     if (seta && i && [svg, cv, document.body].includes(alvo as never)) {

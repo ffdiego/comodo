@@ -81,6 +81,20 @@ label.lin {
 .sw button[aria-pressed='true'] {
   border: 4px solid var(--ink);
 }
+.sw .cimento {
+  background-image: radial-gradient(circle at 30% 30%, #b5b5b7, transparent 60%), radial-gradient(#6d6d70, #8f8f91);
+}
+.tintas {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.tintas i {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid var(--mute);
+}
 .chips {
   display: flex;
   flex-wrap: wrap;

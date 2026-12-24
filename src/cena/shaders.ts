@@ -26,5 +26,5 @@ float cn=1.;if(D[k].w>-.5)cn=smoothstep(D[k].w,min(.985,D[k].w+.17),dot(-d,D[k].
 vec3 t=z.z<.5?mix(vec3(1.,.60,.27),vec3(1.,.84,.64),z.z*2.):mix(vec3(1.,.84,.64),vec3(.86,.94,1.),z.z*2.-1.);w+=t*f*(v+.055);}
 if(sel>.5&&abs(M.y-sel)<.5)w+=.08;
 vec3 o=1.-exp(-a*w*1.55);gl_FragColor=vec4(pow(o,vec3(.4545)),1.);}`;
-export const VG = `attribute vec4 p;uniform mat4 VP;uniform float px;void main(){gl_Position=VP*vec4(p.xyz,1.);gl_Position.z-=.01*gl_Position.w;gl_PointSize=p.w*px/gl_Position.w;}`;
+export const VG = `attribute vec4 p;uniform mat4 VP;uniform float px;uniform vec2 av;void main(){gl_Position=VP*vec4(p.xyz,1.);gl_Position.z-=av.x*gl_Position.w+av.y/max(gl_Position.w,1.);gl_PointSize=p.w*px/gl_Position.w;}`;
 export const FG = `precision mediump float;uniform vec4 k;uniform float g;void main(){if(g>.5){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);gl_FragColor=vec4(k.rgb*a*a*k.a,0.);}else gl_FragColor=vec4(k.rgb*k.a,k.a);}`;

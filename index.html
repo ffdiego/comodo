@@ -40,6 +40,7 @@
         <button id="noite" aria-pressed="true">Noite</button>
         <select id="foco" aria-label="Mostrar só um cômodo"></select>
         <select id="corte" aria-label="Corte"></select>
+        <button id="andar" aria-pressed="false" title="Andar pela casa em primeira pessoa">Andar</button>
         <button id="girar">Girar 3D</button>
         <button id="muros" aria-pressed="false">Paredes inteiras</button>
         <button id="medir" aria-pressed="false">Medir</button>
@@ -52,6 +53,9 @@
         <div id="v3">
           <canvas id="iso" role="img" aria-label="Vista 3D iluminada" tabindex="0"></canvas>
           <svg id="cotas" aria-hidden="true"></svg>
+          <p id="dica3" role="status"></p>
+          <i id="mira" hidden></i>
+          <div id="alavanca" aria-hidden="true" hidden><i></i></div>
           <button id="fechacorte" title="Voltar ao 3D" hidden></button>
           <p id="sem3d" hidden>Este navegador não abre a vista 3D. A planta continua funcionando.</p>
         </div>

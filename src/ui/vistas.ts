@@ -1,4 +1,4 @@
-import { CameraCorte, CameraIsometrica } from '../cena/camera';
+import { CameraCorte, CameraIsometrica, CameraPessoa } from '../cena/camera';
 import { Cena } from '../cena/cena';
 import { T } from '../catalogo';
 import { acharCorte, acharItem, cortes, e, faixa, itens, versao } from '../estado/loja';
@@ -12,13 +12,15 @@ export const svg = document.getElementById('svg') as unknown as SVGSVGElement;
 export const cv = $<HTMLCanvasElement>('iso');
 export const camera = new CameraIsometrica();
 export const cameraCorte = new CameraCorte();
+export const pessoa = new CameraPessoa();
 export const cena = Cena.criar(cv, camera);
 const cotas = document.getElementById('cotas') as unknown as SVGSVGElement;
 
 /** O que aparece na planta: a casa toda ou só o cômodo escolhido. */
 export const visao2d = (): Visao => isolar(e.G, itens(), e.foco, e.sel);
-/** O que aparece na outra vista: o corte aberto, ou o mesmo que a planta. */
+/** O que aparece na outra vista: o corte aberto, a casa toda para quem anda, ou o mesmo que a planta. */
 export function visao3d(): Visao {
+  if (e.andando) return { G: e.G, itens: itens(), soLuz: [] };
   const c = acharCorte(e.corte);
   return c ? cortar(e.G, itens(), c) : visao2d();
 }
@@ -30,7 +32,7 @@ let mirada = '';
 function mirarCorte(v: Visao): void {
   const c = acharCorte(e.corte);
   const chave = c && v.corte ? [c.id, c.x1, c.y1, c.x2, c.y2, c.lado, v.corte.ini, v.corte.fim, v.G.H].join() : '';
-  if (cena) cena.camera = v.corte ? cameraCorte : camera;
+  if (cena) cena.camera = e.andando ? pessoa : v.corte ? cameraCorte : camera;
   if (!v.corte || chave === mirada) return void (mirada = chave);
   mirada = chave;
   const { reta, ini, fim } = v.corte;
@@ -55,7 +57,17 @@ function desenharCotas(): void {
     i && mostrada.itens.includes(i) && T[i.t]!.mod !== 'eletrica' ? { centro: [i.x, i.y] as Ponto, z0, z1 } : null;
   cotas.innerHTML = desenharCorte(v, mostrada.G.H, cameraCorte, cv.clientWidth, cv.clientHeight, sel);
 }
-if (cena) cena.aoPintar = desenharCotas;
+/** Quem anda, na planta: um ponto com o cone do que se vê. */
+const marcaPessoa = () =>
+  e.andando
+    ? `<g id="eu" pointer-events="none" transform="${lugarDaPessoa()}"><path d="M0 0L-45 -80A92 92 0 0 1 45 -80Z" fill="#ffd24a" fill-opacity=".45"/><circle r="13" fill="#ffd24a" stroke="#10153a" stroke-width="4"/></g>`
+    : '';
+const lugarDaPessoa = () => `translate(${pessoa.p[0]} ${pessoa.p[1]}) rotate(${-pessoa.az})`;
+if (cena)
+  cena.aoPintar = () => {
+    desenharCotas();
+    if (e.andando) document.getElementById('eu')?.setAttribute('transform', lugarDaPessoa());
+  };
 
 /** Parte visível da planta: x, y, largura e altura em cm. */
 export const janela = { v: [0, 0, 100, 100] as [number, number, number, number] };
@@ -71,23 +83,24 @@ export function desenharVistas(refaz = true): void {
   if (vista !== '3d') {
     const v = visao2d();
     svg.setAttribute('viewBox', janela.v.join(' '));
-    svg.innerHTML = desenhar(
-      {
-        G: v.G,
-        itens: v.itens,
-        cortes: cortes().filter((c) => (modo === 'planta' && !e.foco) || c.id === e.corte || c.id === sel),
-        corte: e.corte,
-        sel,
-        modo,
-        noite,
-        piso,
-        acab,
-        alerta: new Set(e.avisos.map((a) => a[0])),
-        medida: e.medida,
-        rascunho: e.rascunho && { t: e.ferramenta, p: e.rascunho },
-      },
-      1 / escala2d(),
-    );
+    svg.innerHTML =
+      desenhar(
+        {
+          G: v.G,
+          itens: v.itens,
+          cortes: cortes().filter((c) => (modo === 'planta' && !e.foco) || c.id === e.corte || c.id === sel),
+          corte: e.corte,
+          sel,
+          modo,
+          noite,
+          piso,
+          acab,
+          alerta: new Set(e.avisos.map((a) => a[0])),
+          medida: e.medida,
+          rascunho: e.rascunho && { t: e.ferramenta, p: e.rascunho },
+        },
+        1 / escala2d(),
+      ) + marcaPessoa();
   }
   if (cena && vista !== '2d') {
     if (refaz || !mostrada.itens.length) mostrada = visao3d();
@@ -102,7 +115,7 @@ export function desenharVistas(refaz = true): void {
       piso,
       acab,
       modo,
-      paredes: e.inteiras || mostrada.corte ? 'inteiras' : 'cortadas',
+      paredes: e.andando ? 'dentro' : e.inteiras || mostrada.corte ? 'inteiras' : 'cortadas',
     });
     cena.pedir(refaz);
   }
