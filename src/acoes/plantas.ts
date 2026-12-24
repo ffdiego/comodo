@@ -6,7 +6,7 @@ import { esquecer } from '../estado/historico';
 import { atualizar, e, limparFerramentas, montar, recalcular } from '../estado/loja';
 import { lembrar } from '../estado/preferencias';
 import { enquadrar } from '../ui/vistas';
-import { PLANTA_INICIAL } from '../plantas';
+import { PLANTA_INICIAL, plantaIncluida } from '../plantas';
 
 export function abrirPlanta(id: string): void {
   Object.assign(e, { planta: id, sel: null, foco: '', corte: '', trava: null });
@@ -18,14 +18,15 @@ export function abrirPlanta(id: string): void {
   atualizar();
 }
 /** Guarda uma planta nova e abre. */
-export function adicionarPlanta(p: Planta): void {
-  const id = novoId('p');
+export function adicionarPlanta(p: Planta, id = novoId('p')): void {
   e.dados.plantas[id] = p;
   marcar('plantas', id);
   esquecer();
   anotar();
   abrirPlanta(id);
 }
+/** Põe uma planta que vem no aplicativo entre as da pessoa. */
+export const adicionarIncluida = (id: string): void => adicionarPlanta(plantaIncluida(id), id);
 export function importarTexto(texto: string): Leitura {
   const r = lerPlanta(texto);
   if (r.ok) adicionarPlanta(r.planta);

@@ -95,6 +95,8 @@ add('moveis', 'Sala', [
   ['sofap', 'Sofá de paletes', 180, 82, 70, 2],
   ['cabi', 'Cabideiro de pé', 44, 44, 175, 8],
   ['puff', 'Pufe', 50, 50, 40, 6],
+  ['boot', 'Banco alto de vagão', 100, 52, 112, '#7a2130', { f: 'c' }],
+  ['almo', 'Almofadão', 55, 55, 16, 3, { f: 's' }],
 ]);
 add('moveis', 'Cozinha', [
   ['fridge', 'Geladeira', 62, 70, 175, 0, { tom: { a: 10, va: 500, z: 110 } }],
@@ -182,6 +184,7 @@ add('moveis', 'Música', [
   ['guitp', 'Guitarra na parede', 40, 11, 100, 12, { z: 100, f: 'w' }],
   ['amp', 'Amplificador de guitarra', 52, 27, 48, 12, { tom: { a: 10, va: 150, z: 30 } }],
   ['vitr', 'Toca-discos', 44, 36, 14, 8, { f: 's', tom: { a: 10, va: 30, z: 30 } }],
+  ['caix', 'Caixa de som de torre', 34, 36, 110, 8, { tom: { a: 10, va: 100, z: 30 } }],
   ['lps', 'Caixote de discos', 36, 34, 36, 1, { f: 's' }],
 ]);
 add('moveis', 'Cinema', [
