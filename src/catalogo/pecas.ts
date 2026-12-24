@@ -1,3 +1,4 @@
+import { RODAPE, coluna, nicho } from '../modelo/marcenaria';
 import type { Item } from '../modelo/tipos';
 
 /** Módulo a que a peça pertence. */
@@ -25,7 +26,7 @@ export interface TipoPeca {
   /**
    * Sinais: p plano, c cadeira, m mesa, s apoia em cima de outro móvel, w preso na parede,
    * g pode ficar na frente da janela, x não ocupa o piso,
-   * r rasa: outra peça pode ficar em cima dela
+   * r rasa: outra peça pode ficar em cima dela, e estica: a largura muda pelas pontas, na planta
    */
   f: string;
   tom?: PedidoTomada;
@@ -50,6 +51,8 @@ export const CLASSES = [
   'Área de serviço',
   'Varanda',
   'Decoração',
+  'Marcenaria',
+  'Pedra e vidro',
 ];
 
 /** Catálogo completo, por tipo. */
@@ -83,6 +86,8 @@ add('moveis', 'Sala', [
 add('moveis', 'Cozinha', [
   ['fridge', 'Geladeira', 62, 70, 175, 0, { tom: { a: 10, va: 500, z: 110 } }],
   ['stove', 'Fogão 4 bocas', 50, 60, 90, 0, { tom: { a: 10, va: 100, z: 110 } }],
+  ['cook', 'Cooktop 4 bocas', 56, 48, 5, 12, { f: 'rs', tom: { a: 10, va: 100, z: 110 } }],
+  ['cuba', 'Cuba com torneira', 48, 40, 26, 11, { f: 'rs' }],
   ['coifa', 'Coifa', 60, 48, 70, 11, { z: 165, f: 'w', tom: { a: 10, va: 250, z: 220 } }],
   ['cab', 'Armário com bancada', 60, 55, 90, 1],
   ['cabh', 'Armário aéreo', 80, 35, 70, 1, { z: 145, f: 'w' }],
@@ -91,7 +96,7 @@ add('moveis', 'Cozinha', [
   ['airf', 'Air fryer', 30, 34, 32, 12, { f: 's', tom: { a: 20, va: 1500, z: 110, ex: 1 } }],
   ['lavl', 'Lava-louças', 60, 60, 85, 11, { tom: { a: 20, va: 1800, z: 60, ex: 1 } }],
   ['stool', 'Banqueta', 36, 36, 68, 12, { f: 'c' }],
-  ['prat', 'Prateleira', 80, 22, 4, 8, { z: 150, f: 'w' }],
+  ['prat', 'Prateleira', 80, 22, 4, 8, { z: 150, f: 'we' }],
 ]);
 add('moveis', 'Quarto', [
   ['bed', 'Cama de casal', 138, 188, 100, 5],
@@ -152,23 +157,69 @@ add('moveis', 'Decoração', [
   ['qcosmos', 'Quadro Cosmos', 50, 3, 50, 12, { z: 130, f: 'w', o: { arte: 'cosmos' } }],
   ['qtrem', 'Quadro Avante', 120, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'trem' } }],
   ['qformas', 'Quadro Formas', 40, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'formas' } }],
-  ['cort', 'Cortina', 160, 12, 235, 3, { z: 5, f: 'gx' }],
+  ['cort', 'Cortina', 160, 12, 235, 3, { z: 5, f: 'gxe' }],
   ['espc', 'Espelho de corpo', 50, 4, 160, 12, { z: 20, f: 'w' }],
   ['ar', 'Ar-condicionado split', 80, 22, 29, 0, { z: 205, f: 'w', tom: { a: 20, va: 1100, z: 220, ex: 1 } }],
   ['box', 'Outro móvel', 80, 50, 70, 3],
 ]);
+// armários sob medida: `arm` são as divisões, que a pessoa muda nas propriedades
+const porta = (a: number) => nicho('porta', a);
+const vazado = (a: number) => nicho('vazado', a);
+add('moveis', 'Marcenaria', [
+  ['mbal', 'Balcão sob medida', 180, 57, 87, 2, { f: 'e', o: { arm: [coluna(1), coluna(1), coluna(1)] } }],
+  [
+    'maer',
+    'Aéreo sob medida',
+    160,
+    35,
+    65,
+    8,
+    { z: 150, f: 'we', o: { arm: [coluna(60), coluna(40, vazado(1), vazado(1)), coluna(60)] } },
+  ],
+  [
+    'mrou',
+    'Guarda-roupa sob medida',
+    200,
+    60,
+    240,
+    8,
+    { f: 'e', o: { arm: [coluna(1, porta(50), porta(182)), coluna(1, porta(50), porta(182))] } },
+  ],
+  [
+    'mest',
+    'Estante sob medida',
+    160,
+    35,
+    220,
+    8,
+    {
+      f: 'e',
+      o: {
+        arm: [
+          coluna(1, vazado(1), vazado(1), vazado(1), vazado(1), porta(1.6)),
+          coluna(1, vazado(1.3), vazado(1.3), vazado(1.4), porta(1.6)),
+        ],
+      },
+    },
+  ],
+]);
+add('moveis', 'Pedra e vidro', [
+  ['pedra', 'Bancada de pedra', 180, 60, 3, 12, { z: 87, f: 'e' }],
+  ['vdiv', 'Vidro divisório', 60, 1, 210, 12, { f: 'e' }],
+  ['boxv', 'Box de vidro de correr', 120, 5, 190, 12, { f: 'e' }],
+]);
 // iluminação: lm (lúmens), k (temperatura de cor), pw (watts)
 add('luz', 'Trilhos e teto', [
-  ['track', 'Trilho com spots', 200, 4, 25, 12, { z: 225, f: 'x', o: { s: 4, lm: 1600, k: 2700, pw: 20 } }],
+  ['track', 'Trilho com spots', 200, 4, 25, 12, { z: 225, f: 'xe', o: { s: 4, lm: 1600, k: 2700, pw: 20 } }],
   ['pend', 'Pendente', 30, 30, 102, 12, { z: 148, f: 'x', o: { lm: 800, k: 2700, pw: 9 } }],
   ['plaf', 'Plafon', 36, 36, 9, 0, { z: 241, f: 'x', o: { lm: 1500, k: 3000, pw: 18 } }],
   ['spot', 'Spot de teto', 10, 10, 12, 12, { z: 238, f: 'x', o: { lm: 450, k: 2700, pw: 6 } }],
-  ['cord', 'Varal de luzes', 190, 4, 8, 12, { z: 204, f: 'x', o: { lm: 500, k: 2200, pw: 10 } }],
+  ['cord', 'Varal de luzes', 190, 4, 8, 12, { z: 204, f: 'xe', o: { lm: 500, k: 2200, pw: 10 } }],
 ]);
 add('luz', 'Parede e fitas', [
   ['arand', 'Arandela', 14, 14, 24, 12, { z: 160, f: 'wx', o: { lm: 500, k: 2700, pw: 6 } }],
-  ['led', 'Fita de LED', 130, 3, 3, 9, { z: 98, f: 'x', o: { lm: 600, k: 2700, pw: 12 } }],
-  ['ledb', 'Perfil de LED da bancada', 90, 3, 3, 0, { z: 143, f: 'x', o: { lm: 900, k: 3000, pw: 12 } }],
+  ['led', 'Fita de LED', 130, 3, 3, 9, { z: 98, f: 'xe', o: { lm: 600, k: 2700, pw: 12 } }],
+  ['ledb', 'Perfil de LED da bancada', 90, 3, 3, 0, { z: 143, f: 'xe', o: { lm: 900, k: 3000, pw: 12 } }],
 ]);
 add('luz', 'Piso e mesa', [
   ['stand', 'Luminária de piso', 30, 30, 158, 12, { o: { lm: 800, k: 2700, pw: 9 }, tom: { a: 10, va: 100, z: 30 } }],
@@ -201,10 +252,16 @@ add('fixo', 'Peças fixas', [
   ['fxlav', 'Lavatório', 61, 41, 83, 0],
   ['fxvas', 'Vaso sanitário', 37, 70, 78, 0],
   ['fxbox', 'Box com chuveiro', 110, 73, 195, 0, { f: 'x' }],
+  ['fxven', 'Saída de ar', 25, 3, 15, 0, { z: 12, f: 'wx' }],
   ['fxchu', 'Churrasqueira', 59, 48, 88, 0],
 ]);
 
 export const temSinal = (t: string, f: string) => !!T[t]?.f.includes(f);
+/** Armário com divisões que a pessoa monta. */
+export const ehArmario = (i: { t: string }) => !!T[i.t]?.o?.arm;
+export const divisoes = (i: Pick<Item, 't' | 'arm'>) => i.arm ?? T[i.t]?.o?.arm ?? [coluna(1)];
+/** Armário que fica no chão tem rodapé; o que está preso no alto, não. */
+export const rodape = (i: { t: string; z?: number }) => ((i.z ?? T[i.t]!.z) > 0 ? 0 : RODAPE);
 export const moduloDe = (t: string) => T[t]?.mod;
 export const ehTomada = (i: { t: string }) => !!T[i.t]?.q;
 export const ehInterruptor = (i: { t: string }) => ['int1', 'int2', 'intt', 'dim'].includes(i.t);

@@ -2,7 +2,7 @@ import type { Item, Peca, Ponto3 } from '../../modelo/tipos';
 
 /** Ferramentas de desenho de um modelo. A origem é o centro da peça no piso, e a frente é +y. */
 export interface Pincel {
-  /** caixa: x0, x1, y0, y1, z0, z1, cor e material (0 liso, 3 cimento, 4 aceso) */
+  /** caixa: x0, x1, y0, y1, z0, z1, cor e material (0 liso, 3 cimento, 4 aceso, -1 granito) */
   cx(
     x0: number,
     x1: number,

@@ -7,6 +7,7 @@ import {
   comodoEm,
   dividirLado,
   folgaDaParede,
+  trocadas,
   type Face,
   type Geometria,
   type Trecho,
@@ -329,9 +330,10 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
         }
       }
     }
+    const novas = trocadas(itens, G.P.fixos);
     for (const f of G.P.fixos) {
       const t = T[f.t];
-      if (!t) continue;
+      if (!t || (novas.has(f.id) && modo !== 'planta')) continue;
       let k = 0;
       const h = f.h || t.h;
       if (!t.f.includes('x') && OB.length / 4 < NB - 8) {
@@ -340,7 +342,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
         k = OB.length / 4;
       }
       if (f.id === sel) selId = k = k || 101;
-      lugar(f.x, f.y, 0, f.r, k);
+      lugar(f.x, f.y, f.z ?? t.z, f.r, k);
       M[f.t]?.(b, f.w / 2, f.d / 2, h, cor(f.c ?? t.c), f);
     }
   }
@@ -376,6 +378,8 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
         'stool',
         'tvp',
         'espc',
+        'vdiv',
+        'boxv',
       ].includes(i.t) &&
       i.w * i.d > 300;
     if (solido && OB.length / 4 < NB) {

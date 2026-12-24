@@ -2,7 +2,7 @@ import { T, ehInterruptor, moduloDe, temSinal } from '../catalogo';
 import { RAD, bb, naParede, poly } from '../geometria';
 import { criar } from './criar';
 import { copia, novoId } from '../modelo/texto';
-import type { Caixa, Item, Peca } from '../modelo/tipos';
+import type { Caixa, Item, Peca, Ponto } from '../modelo/tipos';
 import { LISTAS, acharCorte, acharItem, acharParte, e, itens, planta, versao } from '../estado/loja';
 import { editar } from '../estado/historico';
 import { excluirCorte } from './cortes';
@@ -10,29 +10,32 @@ import { excluirCorte } from './cortes';
 /** Cada módulo só mexe nas peças dele. */
 export const editavel = (i: Peca | undefined): boolean => !!i && moduloDe(i.t) === e.modo;
 /** Peça que pode ficar em qualquer altura: de parede, de teto ou apoiada. */
-export const temAltura = (i: Peca): boolean => moduloDe(i.t) === 'luz' || /[ws]/.test(T[i.t]!.f);
+export const temAltura = (i: Peca): boolean => moduloDe(i.t) === 'luz' || /[wse]/.test(T[i.t]!.f);
 const ocupaPiso = (i: Peca) => ['moveis', 'fixo'].includes(moduloDe(i.t)!) && !/[px]/.test(T[i.t]!.f);
 
+/** Contornos em que a peça pode encostar. */
+function vizinhos(i: Item): Caixa[] {
+  const L: Caixa[] = [
+    ...e.G.pecas,
+    ...e.G.blocos,
+    ...e.G.vaos.filter((v) => ['janela', 'vidro', 'guarda'].includes(v.ab.tipo)),
+  ].map((p) => bb(p.poly));
+  if (ocupaPiso(i))
+    for (const j of [...itens(), ...planta().fixos]) if (j.id !== i.id && ocupaPiso(j)) L.push(bb(poly(j)));
+  return L;
+}
 /** Prende na parede o que é de parede e encosta o resto nos vizinhos a menos de 6 cm. */
 export function encaixar(i: Item): void {
-  const { G } = e;
   if (temSinal(i.t, 'w')) {
-    const q = naParede(G, i.x, i.y, i.d, moduloDe(i.t) === 'eletrica' ? Infinity : 60);
+    const q = naParede(e.G, i.x, i.y, i.d, moduloDe(i.t) === 'eletrica' ? Infinity : 60);
     if (q) return void Object.assign(i, q);
   }
   const b = bb(poly(i));
-  const vizinhos: Caixa[] = [
-    ...G.pecas,
-    ...G.blocos,
-    ...G.vaos.filter((v) => ['janela', 'vidro', 'guarda'].includes(v.ab.tipo)),
-  ].map((p) => bb(p.poly));
-  if (ocupaPiso(i))
-    for (const j of [...itens(), ...planta().fixos]) if (j.id !== i.id && ocupaPiso(j)) vizinhos.push(bb(poly(j)));
   let dx = 0;
   let dy = 0;
   let bx = 6;
   let by = 6;
-  for (const o of vizinhos) {
+  for (const o of vizinhos(i)) {
     if (Math.min(b[3], o[3]) - Math.max(b[1], o[1]) > 2)
       for (const v of [o[2] - b[0], o[0] - b[2]])
         if (Math.abs(v) < bx) {
@@ -48,6 +51,30 @@ export function encaixar(i: Item): void {
   }
   i.x = Math.round((i.x + dx) * 10) / 10;
   i.y = Math.round((i.y + dy) * 10) / 10;
+}
+
+/** Puxa uma ponta (-1 esquerda, 1 direita) até p. A outra fica onde está, e a medida gruda no que estiver a 6 cm. */
+export function esticar(i: Item, lado: 1 | -1, fixa: Ponto, p: Ponto): void {
+  const u: Ponto = [Math.cos(i.r * RAD) * lado, Math.sin(i.r * RAD) * lado];
+  let w = Math.round((p[0] - fixa[0]) * u[0] + (p[1] - fixa[1]) * u[1]);
+  const k = Math.abs(u[0]) > 0.999 ? 0 : Math.abs(u[1]) > 0.999 ? 1 : null;
+  if (k != null) {
+    const o = k ? 0 : 1; // o outro eixo
+    const b = bb(poly(i));
+    const ponta = fixa[k] + w * u[k];
+    let perto = 6;
+    for (const v of vizinhos(i)) {
+      if (Math.min(b[o + 2]!, v[o + 2]!) - Math.max(b[o], v[o]) <= Math.min(2, i.d / 2)) continue;
+      for (const q of [v[k], v[k + 2]!])
+        if (Math.abs(q - ponta) < perto) {
+          perto = Math.abs(q - ponta);
+          w = Math.round((q - fixa[k]) * u[k] * 10) / 10;
+        }
+    }
+  }
+  i.w = Math.min(800, Math.max(10, w));
+  i.x = Math.round((fixa[0] + (u[0] * i.w) / 2) * 100) / 100;
+  i.y = Math.round((fixa[1] + (u[1] * i.w) / 2) * 100) / 100;
 }
 
 function circuitoSugerido(i: Item): string {
@@ -73,6 +100,7 @@ export function colocar(t: string, proprio = '', x?: number, y?: number): void {
       if (mod === 'fixo') {
         delete i.h;
         delete i.c;
+        if (temSinal(t, 'w')) Object.assign(i, naParede(e.G, i.x, i.y, i.d) ?? {});
         planta().fixos.push(i);
       } else {
         if (mod === 'eletrica') Object.assign(i, { st: 'ok', z: T[t]!.z, ci: circuitoSugerido(i) });

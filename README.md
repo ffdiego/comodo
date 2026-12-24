@@ -81,6 +81,19 @@ Com o módulo Pintura aberto, o clique pinta a parede da mira. No celular, arras
 O movimento está em [`src/geometria/caminhar.ts`](src/geometria/caminhar.ts), e os controles, em
 [`src/interacao/andar.ts`](src/interacao/andar.ts).
 
+## Marcenaria, pedra e vidro
+
+Não são módulos à parte: são classes do catálogo de móveis, para não haver mais uma tela para aprender.
+
+- **Marcenaria**: o armário é uma caixa com divisórias. Nas propriedades aparece a frente dele; toque em um vão para
+  dividir em pé ou deitado e escolher se ele tem porta ou é vazado. As divisões ficam em `arm`, em proporção, então
+  acompanham o armário quando ele muda de tamanho. As contas estão em
+  [`src/modelo/marcenaria.ts`](src/modelo/marcenaria.ts).
+- **Pedra e vidro**: bancada, vidro divisório e box são peças comuns que esticam. Quem tem o sinal `e` no catálogo ganha
+  duas pontas para puxar na planta. Uma bancada de pedra em cima da pia da planta base toma o lugar dela no desenho.
+- Clicar de novo em uma peça já selecionada passa para a que está embaixo dela.
+- **Saída de ar** é uma peça fixa da planta, e um móvel a menos de 30 cm da frente dela gera aviso.
+
 ## Estrutura
 
 ```

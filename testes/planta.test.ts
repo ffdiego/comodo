@@ -30,7 +30,7 @@ describe('plantas que vêm no aplicativo', () => {
     for (const i of p.decoracaoPadrao?.itens ?? []) expect(T[i.t], i.t).toBeDefined();
   });
   test('o apartamento com sacada traz a decoração padrão', () => {
-    expect(plantaIncluida('apartamento-com-sacada').decoracaoPadrao?.itens).toHaveLength(60);
+    expect(plantaIncluida('apartamento-com-sacada').decoracaoPadrao?.itens).toHaveLength(68);
   });
 });
 

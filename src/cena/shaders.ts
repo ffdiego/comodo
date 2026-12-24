@@ -18,6 +18,7 @@ if(M.x>5.5)a=pow(texture2D(A,K.xy).rgb,vec3(2.2));else if(M.x>3.5){vec3 e=night>
 if(M.x>.5&&M.x<1.5){if(FT>1.5){a=F1*(.62+.7*(.6*ns(P.xy/70.)+.4*ns(P.xy/19.)));}else if(FT>.5){float r=floor(P.y/18.),x=P.x+h(vec2(r,3.))*120.,t=h(vec2(r,floor(x/120.)));a=mix(F1,F2,.15+.5*t+.3*ns(vec2(P.x/28.,P.y/1.6)));vec2 g=vec2(mod(x,120.),mod(P.y,18.));a*=(g.x<.9||g.y<.9)?.62:1.;}else{vec2 g=mod(P.xy,60.);a=(g.x<.9||g.y<.9)?F2:F1*(.96+.04*ns(P.xy/22.));}}
 else if(M.x>1.5&&M.x<2.5){vec2 g=mod(P.xy,30.);a*=(g.x<.8||g.y<.8)?.78:1.;}
 else if(M.x>2.5&&M.x<3.5){vec2 q=vec2(P.x+P.y,P.z);float f=.5*ns(q/62.)+.28*ns(q/24.+7.)+.14*ns(q/8.)+.08*ns(q/2.5);a*=.55+.95*f;}
+else if(M.x<-.5){vec2 q=vec2(P.x+P.z*.7,P.y+P.z*.7);a=a*(.75+.5*ns(q/3.))+vec3(.05,.05,.055)*smoothstep(.6,.95,ns(q/.7));}
 vec3 q=P+n*1.2;vec3 w=night>.5?vec3(.050,.058,.115)*(.7+.3*n.z):vec3(.60,.63,.70)*(.72+.28*n.z);
 if(n.z>.5&&P.z<2.)w*=ao();
 if(night<.5){vec3 s=normalize(vec3(-.45,.55,.9));float k=max(dot(n,s),0.);if(k>0.)w+=vec3(1.,.93,.80)*.85*k*occ(q,q+s*420.);}

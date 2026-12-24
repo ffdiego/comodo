@@ -29,3 +29,11 @@ export const base = (i: Peca, itens: Peca[], fixos: Peca[] = []): number => {
   }
   return z;
 };
+
+/** Pias e bancadas da planta que uma bancada de pedra nova substitui. Elas somem do desenho. */
+export const trocadas = (itens: Peca[], fixos: Peca[]): Set<string> => {
+  const pedras = itens.filter((i) => i.t === 'pedra').map(poly);
+  return new Set(
+    fixos.filter((f) => ['fxpia', 'fxban'].includes(f.t) && pedras.some((p) => hit(p, poly(f)))).map((f) => f.id),
+  );
+};

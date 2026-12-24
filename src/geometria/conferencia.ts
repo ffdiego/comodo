@@ -1,10 +1,14 @@
 import { T, temSinal } from '../catalogo';
 import type { Aviso, Item, Peca, Poligono, Ponto } from '../modelo/tipos';
+import { trocadas } from './apoio';
 import type { Geometria } from './derivar';
-import { bb, hit, poly } from './poligonos';
+import { RAD, bb, hit, poly } from './poligonos';
 
 /** altura da base e do topo */
 export type Faixa = [number, number];
+
+/** Espaço que uma saída de ar precisa ter livre na frente, em cm. */
+export const FOLGA_AR = 30;
 
 // conferência dos móveis: devolve [id, texto]
 export function conferir(G: Geometria, itens: Item[], faixa: (i: Peca) => Faixa): Aviso[] {
@@ -12,6 +16,14 @@ export function conferir(G: Geometria, itens: Item[], faixa: (i: Peca) => Faixa)
     fl = (i: Peca, f: string) => temSinal(i.t, f),
     L = itens.filter((i) => T[i.t]?.mod === 'moveis'),
     c = G.caixa;
+  const novas = trocadas(L, G.P.fixos);
+  const saidas = G.P.fixos
+    .filter((f) => f.t === 'fxven')
+    .map((f) => {
+      const k = f.d / 2 + FOLGA_AR / 2;
+      const [x, y] = [f.x - Math.sin(f.r * RAD) * k, f.y + Math.cos(f.r * RAD) * k];
+      return { nome: f.n, z: faixa(f), frente: poly({ ...f, x, y, d: FOLGA_AR }) };
+    });
   const casa = [...G.pecas, ...G.blocos].map((p) => p.poly),
     jan = G.vaos.filter((v) => v.ab.tipo === 'janela');
   L.forEach((i, k) => {
@@ -64,8 +76,12 @@ export function conferir(G: Geometria, itens: Item[], faixa: (i: Peca) => Faixa)
           o.push([i.id, `${v.ab.nome}: sobram só ${Math.round(m)} cm para passar`, v.ab.id]);
       }
     }
+    if (!fl(i, 'x'))
+      for (const s of saidas)
+        if (Math.min(z[1], s.z[1]) - Math.max(z[0], s.z[0]) > 1 && hit(p, s.frente))
+          o.push([i.id, i.n + ' tampa: ' + s.nome]);
     for (const f of G.P.fixos)
-      if (!fl(f, 'x') && hit(p, poly(f))) {
+      if (!novas.has(f.id) && !fl(f, 'x') && hit(p, poly(f))) {
         const q = faixa(f);
         if (Math.min(z[1], q[1]) - Math.max(z[0], q[0]) > 1) o.push([i.id, i.n + ' está sobre: ' + f.n]);
       }

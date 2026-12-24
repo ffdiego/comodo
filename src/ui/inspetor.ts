@@ -1,4 +1,4 @@
-import { CORES, NOMES, OBRAS, T, cor, ehInterruptor, lmBase, moduloDe, wattsBase } from '../catalogo';
+import { CORES, NOMES, OBRAS, T, cor, ehArmario, ehInterruptor, lmBase, moduloDe, wattsBase } from '../catalogo';
 import { base } from '../geometria';
 import { acharCorte, acharItem, acharParte, e, itens, planta, versao, type ListaPlanta } from '../estado/loja';
 import { editar } from '../estado/historico';
@@ -18,6 +18,7 @@ import type {
 import { escolherCorte, inverterCorte } from '../acoes/cortes';
 import { duplicar, remover, temAltura } from '../acoes/pecas';
 import { $, alvo, esquecerHtml, html } from './dom';
+import { cliqueArmario, digitarArmario, fichaArmario, frenteDoArmario } from './marcenaria';
 import { ABERTURAS, COMODOS, ESTADOS } from './rotulos';
 import { atualizar } from '../estado/loja';
 
@@ -93,6 +94,7 @@ function fichaItem(i: Item): string {
       ? `<div class="f">${campo('p_w', 'Largura', i.w)}${campo('p_d', 'Profund.', i.d)}${campo('p_h', 'Altura', i.h || q.h)}</div>`
       : '') +
     `<div class="f">${campo('p_r', 'Ângulo', i.r, 'step="15"')}${temAltura(i) ? campo('p_z', 'Do piso', decimal(z)) : ''}</div>` +
+    (ehArmario(i) ? fichaArmario(i, e.edita) : '') +
     (q.mod === 'luz' ? camposLuz(i) : '') +
     (i.arte
       ? `<label>Imagem<select id="p_arte">${opcoes(
@@ -141,7 +143,7 @@ const FICHAS: Record<ListaPlanta, (o: never) => { titulo: string; campos: string
   }),
   fixos: (f: Peca) => ({
     titulo: T[f.t]!.n,
-    campos: `<div class="f">${campo('e_w', 'Largura', f.w)}${campo('e_d', 'Profund.', f.d)}${campo('e_r', 'Ângulo', f.r)}${campo('e_x', 'Centro x', f.x)}${campo('e_y', 'Centro y', f.y)}</div>`,
+    campos: `<div class="f">${campo('e_w', 'Largura', f.w)}${campo('e_d', 'Profund.', f.d)}${campo('e_r', 'Ângulo', f.r)}${campo('e_x', 'Centro x', f.x)}${campo('e_y', 'Centro y', f.y)}${T[f.t]!.z ? campo('e_z', 'Do piso', f.z ?? T[f.t]!.z) : ''}</div>`,
   }),
 };
 function fichaParte(lista: ListaPlanta, o: Parte): string {
@@ -191,6 +193,7 @@ export function mostrarInspetor(): void {
       const v = $<HTMLInputElement>(novo.id);
       if (v && v !== f && v.type !== 'checkbox') v.value = novo.getAttribute('value') ?? '';
     }
+    if (i && ehArmario(i)) $('armf').outerHTML = frenteDoArmario(i);
     esquecerHtml(painel);
     return;
   }
@@ -278,6 +281,7 @@ export function ligarInspetor(): void {
     }
     if (i) {
       if (id === 'chex') return editar(() => (i.c = value), 'cor' + sel);
+      if (id.startsWith('m_')) return digitarArmario(i, id, value);
       if (id.startsWith('p_')) return mudarItem(i, id.slice(2), el);
       const luz = el.dataset.cmd;
       if (luz)
@@ -293,6 +297,9 @@ export function ligarInspetor(): void {
     }
   });
   painel.addEventListener('click', (ev) => {
+    const armario = acharItem(e.sel);
+    const vao = alvo<SVGElement>(ev, '[data-vao]')?.dataset.vao;
+    if (armario && vao) return cliqueArmario(armario, 'vao', vao);
     const b = alvo(ev, 'button');
     if (!b) return;
     const { a, c, z } = b.dataset;
@@ -311,6 +318,7 @@ export function ligarInspetor(): void {
     }
     const i = acharItem(sel);
     if (i) {
+      if (b.dataset.arm) return cliqueArmario(i, b.dataset.arm, b.dataset.v ?? '');
       if (c) editar(() => (i.c = +c));
       else if (z) editar(() => (i.z = +z));
       else if (a === 'rot') editar(() => (i.r = (i.r + 90) % 360));
