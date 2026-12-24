@@ -2,6 +2,11 @@ import type { EstadoPonto, Modulo, TipoAbertura, TipoComodo } from '../modelo/ti
 import type { Ferramenta } from '../estado/loja';
 
 export const MODULOS: [Modulo, string, string][] = [
+  [
+    'estilo',
+    'Decoração',
+    '<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.6-2.2-.5-1.6.5-2.8 2-2.8H18a3 3 0 003-3c0-5.5-4-10-9-10zM7.5 12h.01M10 7.5h.01M15 7.5h.01"/>',
+  ],
   ['planta', 'Planta', '<path d="M3 3h18v18H3zM3 12h7M14 12h7M12 3v5M12 15v6"/>'],
   ['pintura', 'Pintura', '<path d="M4 4h13v6H4zM17 7h3v5h-9v3M9 15h4v6H9z"/>'],
   [

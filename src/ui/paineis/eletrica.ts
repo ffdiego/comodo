@@ -1,9 +1,9 @@
 import { T, ehTomada, moduloDe, wattsBase } from '../../catalogo';
 import { doComodo, minimo } from '../../eletrica';
-import { e, itens, versao } from '../../estado/loja';
+import { e, casa, itens, mexivel } from '../../estado/loja';
 import { dec, esc } from '../../modelo/texto';
 import type { Circuito } from '../../modelo/tipos';
-import { grade, soVer, titulo } from './partes';
+import { grade, soVer, titulo, travaDoFoco } from './partes';
 
 /** Soma prevista de um circuito, em VA. */
 const carga = (c: Circuito) =>
@@ -18,13 +18,13 @@ const carga = (c: Circuito) =>
 /** Módulo Elétrica: pontos por cômodo, circuitos e catálogo. */
 export function painelEletrica(): string {
   const E = itens().filter((i) => moduloDe(i.t) === 'eletrica'),
-    sg = E.filter((i) => i.st === 'sugestao').length;
+    sg = E.filter((i) => i.st === 'sugestao' && mexivel(i)).length;
   return (
     titulo(
       'Elétrica',
       'O que está em laranja é sugestão automática, não a instalação real. Quando tiver a planta elétrica da construtora ou as chaves, mude o estado de cada ponto.',
     ) +
-    (e.edita ? '' : soVer) +
+    (e.edita ? travaDoFoco() : soVer) +
     `<div class="leg"><span><i style="background:#c2410c"></i>sugestão</span><span><i style="background:#2447c6"></i>decidida</span><span><i style="background:#0f8a4c"></i>já existe</span></div><p class="nota" style="margin-top:6px">Triângulo vazio é tomada baixa, meio cheio é média, cheio é alta. A linha tracejada liga o interruptor à luz.</p>` +
     `<div class="bt ed"><button id="esug" class="forte">Sugerir o que falta</button>${sg ? `<button id="elimpa">Tirar ${sg} ${sg > 1 ? 'sugestões' : 'sugestão'}</button>` : ''}</div>` +
     `<h3>Tomadas por cômodo</h3>${e.G.comodos
@@ -35,7 +35,7 @@ export function painelEletrica(): string {
       })
       .join('')}<p class="nota" style="margin-top:8px">Mínimo da NBR 5410. Tomada dupla conta como um ponto.</p>` +
     `<h3>Circuitos</h3>${
-      versao()
+      casa()
         .circuitos.map((c) => {
           const va = carga(c),
             n = E.filter((i) => i.ci === c.id).length;

@@ -285,3 +285,93 @@ summary {
 fieldset[disabled] #armf [data-vao] {
   cursor: default;
 }
+
+/* módulo Decoração */
+.comodo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 8px;
+  overflow: hidden;
+  text-align: left;
+}
+.comodo img,
+.comodo i {
+  width: 112px;
+  aspect-ratio: 24/17;
+  flex: none;
+  background: light-dark(#dfe5fb, #263266);
+}
+.comodo small,
+.deco small {
+  display: block;
+  color: var(--mute);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.decos {
+  display: grid;
+  gap: 12px;
+}
+.deco {
+  display: block;
+  width: 100%;
+  padding: 0 0 10px;
+  overflow: hidden;
+  text-align: left;
+  line-height: 1.25;
+}
+.deco img,
+.deco > i {
+  display: block;
+  width: 100%;
+  aspect-ratio: 24/17;
+  background: light-dark(#dfe5fb, #263266);
+  margin-bottom: 8px;
+}
+.deco b,
+.deco small {
+  margin: 0 12px;
+}
+.deco b {
+  display: block;
+}
+.deco b i {
+  font-style: normal;
+  font-size: 12px;
+  background: var(--sun);
+  color: #10153a;
+  border-radius: 9px;
+  padding: 1px 8px;
+  margin-left: 7px;
+}
+.deco[aria-pressed='true'] {
+  outline: 3px solid var(--sun);
+  outline-offset: 1px;
+}
+.volta {
+  margin-bottom: 10px;
+}
+.oferta {
+  background: light-dark(#fff3cf, #40371a);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.oferta p {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+/* o nome da decoração e o botão Editar ficam à vista enquanto a lista rola */
+.atual {
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  background: var(--bg);
+}

@@ -3,7 +3,8 @@ import { pintarClique } from '../acoes/pintura';
 import { temSinal } from '../catalogo';
 import { facePerto, pontas } from '../geometria';
 import { fotografar, guardar, mudou, type Foto } from '../estado/historico';
-import { acharCorte, acharFixo, acharItem, atualizar, e, planta, recalcular } from '../estado/loja';
+import { acharCorte, acharFixo, acharItem, atualizar, donoDe, e, mexivel, planta, recalcular } from '../estado/loja';
+import { focar } from '../acoes/decoracoes';
 import { abrirCorte } from '../acoes/cortes';
 import type { Corte, Item, Parede, Peca, Ponto } from '../modelo/tipos';
 import { conferirTudo } from '../ui/tela';
@@ -14,8 +15,17 @@ import { grudar, usarFerramenta } from './desenho';
 type Janela = typeof janela.v;
 type Gesto =
   | { tipo: 'pinca'; abertura: number; de: Janela }
-  /** clique: usa a ferramenta ali; selecionou: soltar sem mover não tira a seleção */
-  | { tipo: 'mapa'; x: number; y: number; de: Janela; mexeu: boolean; clique?: Ponto; selecionou?: boolean }
+  /** clique: usa a ferramenta ali; selecionou: soltar sem mover não tira a seleção; presa: cômodo da peça pronta */
+  | {
+      tipo: 'mapa';
+      x: number;
+      y: number;
+      de: Janela;
+      mexeu: boolean;
+      clique?: Ponto;
+      selecionou?: boolean;
+      presa?: string;
+    }
   | {
       tipo: 'peca';
       peca: Peca;
@@ -92,7 +102,7 @@ function comecar(ev: PointerEvent): void {
         }
   }
   const puxada = acharItem(e.sel);
-  if (e.edita && puxada && editavel(puxada) && temSinal(puxada.t, 'e')) {
+  if (mexivel(puxada) && puxada && editavel(puxada) && temSinal(puxada.t, 'e')) {
     const P = pontas(puxada);
     const q = P.map((o) => Math.hypot(o[0] - p[0], o[1] - p[1])) as Ponto;
     const k = q[0] < q[1] ? 0 : 1;
@@ -136,7 +146,7 @@ function comecar(ev: PointerEvent): void {
   if (id !== funda) funda = '';
   e.sel = id;
   const peca = naPlanta ? acharFixo(id) : acharItem(id);
-  if (peca && podeMover)
+  if (peca && podeMover && (naPlanta || mexivel(peca)))
     gesto = {
       tipo: 'peca',
       peca,
@@ -149,7 +159,10 @@ function comecar(ev: PointerEvent): void {
       mexeu: false,
       debaixo,
     };
-  else mapa.selecionou = true;
+  else {
+    mapa.selecionou = true;
+    if (podeMover && !naPlanta) mapa.presa = donoDe(acharItem(id)!);
+  }
   atualizar();
 }
 function mover(ev: PointerEvent): void {
@@ -170,6 +183,12 @@ function mover(ev: PointerEvent): void {
     const x = ev.clientX - g.x;
     const y = ev.clientY - g.y;
     if (!g.mexeu && Math.hypot(x, y) <= 4) return;
+    if (g.presa) {
+      // tentou arrastar um móvel de uma decoração pronta
+      e.trava = g.presa;
+      gesto = null;
+      return atualizar();
+    }
     g.mexeu = true;
     const s = escala2d();
     janela.v = [g.de[0] - x / s, g.de[1] - y / s, janela.v[2], janela.v[3]];
@@ -226,6 +245,7 @@ function soltar(ev: PointerEvent): void {
       return pintarClique(facePerto(e.G, x, y, e.ambito === 'parede' ? 45 : 25), e.G.em(x, y)?.id);
     }
     if (!g.selecionou) {
+      if (e.modo === 'estilo' && !e.foco) return focar(e.G.em(...pontoNaPlanta(ev))?.id ?? '');
       e.sel = null;
       return atualizar();
     }

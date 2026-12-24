@@ -1,7 +1,7 @@
 import { CLASSES, T, moduloDe } from '../../catalogo';
 import { e, itens } from '../../estado/loja';
 import { esc, num, semAcento } from '../../modelo/texto';
-import { cartao, soVer, titulo } from './partes';
+import { cartao, soVer, titulo, travaDoFoco } from './partes';
 
 const casa = (q: { n: string; cl: string }) => semAcento(q.n + ' ' + q.cl).includes(semAcento(e.busca));
 /** Módulo Móveis: catálogo por classe, móveis próprios e lista do projeto. */
@@ -11,7 +11,7 @@ export function painelMoveis(): string {
   const na = itens().filter((i) => moduloDe(i.t) === 'moveis');
   return (
     titulo('Móveis', e.edita ? 'Clique para colocar, ou arraste para a planta.' : '') +
-    (e.edita ? '' : soVer) +
+    (e.edita ? travaDoFoco() : soVer) +
     `<div class="ed"><input id="busca" type="search" placeholder="Buscar no catálogo" aria-label="Buscar no catálogo" value="${esc(busca)}"><div class="chips">${CLASSES.map((c) => `<button data-cl="${c}" aria-pressed="${!busca && c === classe}">${c}</button>`).join('')}</div><div class="cat">${meus.map(([id, m]) => cartao(m.base, m, id)).join('')}${Object.keys(
       T,
     )

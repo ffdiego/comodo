@@ -40,3 +40,5 @@ export const PISO: Record<string, [string, string]> = {
   n: ['#ab7b55', '#94663f'],
   q: ['#9c9da0', '#85868a'],
 };
+/** Ordem dos pisos no sombreador. */
+export const PISOS = ['p', 'c', 'n', 'q'];

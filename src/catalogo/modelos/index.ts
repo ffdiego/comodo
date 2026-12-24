@@ -1,11 +1,15 @@
 import { cafe } from './cafe';
+import { cinema } from './cinema';
 import { computador } from './computador';
 import { eletrica } from './eletrica';
 import { estilos } from './estilos';
+import { extras } from './extras';
 import { fixos } from './fixos';
 import { luminarias } from './luminarias';
 import { marcenaria } from './marcenaria';
 import { moveis } from './moveis';
+import { musica } from './musica';
+import { pessoa } from './pessoa';
 import type { Modelo } from './pincel';
 import { retrogamer } from './retrogamer';
 
@@ -16,6 +20,10 @@ export const M: Record<string, Modelo> = {
   ...computador,
   ...retrogamer,
   ...cafe,
+  ...musica,
+  ...cinema,
+  ...extras,
+  ...pessoa,
   ...estilos,
   ...luminarias,
   ...eletrica,

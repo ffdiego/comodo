@@ -33,8 +33,16 @@
   color: #dfe5ff;
   text-align: right;
 }
-#versao {
-  width: 250px;
+.casa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #dfe5ff;
+  white-space: nowrap;
+}
+#estilo {
+  width: 290px;
   flex: 0 1 auto;
 }
 .ic {
@@ -272,6 +280,25 @@
   #alavanca {
     display: block;
   }
+}
+#trava {
+  position: absolute;
+  left: 50%;
+  top: 60px;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 10px 10px 16px;
+  box-shadow: 0 6px 24px #0005;
+}
+#trava[hidden] {
+  display: none;
 }
 #avisos {
   position: absolute;

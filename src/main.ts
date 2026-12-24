@@ -3,7 +3,7 @@ import { copia } from './modelo/texto';
 import type { Colecao, Modulo } from './modelo/tipos';
 import { conectar, pendentes } from './estado/gravacao';
 import { passosGuardados } from './estado/historico';
-import { aoMudar, e, planta, recalcular, versoesEmOrdem, type Vista } from './estado/loja';
+import { aoMudar, e, montar, planta, recalcular, type Vista } from './estado/loja';
 import { lembrar } from './estado/preferencias';
 import { ligarBiblioteca } from './ui/biblioteca';
 import { ligarInspetor } from './ui/inspetor';
@@ -18,7 +18,7 @@ import { ligarTeclado } from './interacao/teclado';
 
 /** O que atravessa uma atualização da página sem a pessoa perceber. */
 interface Retomada {
-  cur: string;
+  planta: string;
   modo: Modulo;
   vista: Vista;
   noite: boolean;
@@ -32,7 +32,7 @@ const partes = (k: string): [Colecao, string] => {
   return [k.slice(0, i) as Colecao, k.slice(i + 1)];
 };
 const guardarRetomada = (): Retomada => ({
-  cur: e.atual,
+  planta: e.planta,
   modo: e.modo,
   vista: e.vista,
   noite: e.noite,
@@ -47,18 +47,17 @@ const guardarRetomada = (): Retomada => ({
 function retomar(d: Retomada): void {
   const { modo, vista, noite, edita } = d;
   Object.assign(e, { modo, vista, noite, edita, inteiras: d.muros });
-  lembrar('cur', d.cur);
+  lembrar('planta', d.planta);
   for (const [k, v] of d.pend) {
     const [c, id] = partes(k);
     if (v) Object.assign(e.dados[c], { [id]: v });
     else delete e.dados[c][id];
     pendentes.add(k as never);
   }
-  const aberta = e.dados.versoes[d.cur];
-  if (aberta && e.dados.plantas[aberta.planta]) e.atual = d.cur;
-  else if (!e.dados.versoes[e.atual]) e.atual = versoesEmOrdem()[0]?.[0] ?? e.atual;
+  if (e.dados.plantas[d.planta]) e.planta = d.planta;
   if (!planta()) return location.reload();
   recalcular();
+  montar();
 }
 
 function iniciar(d: unknown): void {

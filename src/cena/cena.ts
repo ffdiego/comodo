@@ -1,4 +1,4 @@
-import { PISO, temSinal, T } from '../catalogo';
+import { PISO, PISOS, temSinal, T } from '../catalogo';
 import { RAD, base, type Geometria } from '../geometria';
 import type { Item, Peca, Ponto } from '../modelo/tipos';
 import { atlas, atlasPronto } from './atlas';
@@ -234,7 +234,6 @@ export class Cena {
       o.set(v.slice(0, n * 4));
       return o;
     };
-    const piso = PISO[E.piso] ?? PISO.p!;
     const L = malha.luzes;
     gl.useProgram(p);
     gl.uniformMatrix4fv(u('VP'), false, VP);
@@ -247,9 +246,11 @@ export class Cena {
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1f(u('night'), E.noite ? 1 : 0);
     gl.uniform1f(u('sel'), malha.sel);
-    gl.uniform1f(u('FT'), E.piso === 'p' ? 0 : E.piso === 'q' ? 2 : 1);
-    gl.uniform3fv(u('F1'), rgb(piso[0]));
-    gl.uniform3fv(u('F2'), rgb(piso[1]));
+    for (const k of [0, 1] as const)
+      gl.uniform3fv(
+        u(`F${k + 1}[0]`),
+        PISOS.flatMap((p) => rgb(PISO[p]![k])),
+      );
     gl.uniform4fv(
       u('L[0]'),
       enche(

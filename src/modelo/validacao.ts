@@ -6,6 +6,8 @@ import {
   type Decoracao,
   type DecoracaoPadrao,
   type Item,
+  type Minha,
+  type Montagem,
   type Piso,
   type Planta,
   type Versao,
@@ -100,22 +102,57 @@ function limparItem(v: unknown): Item | null {
   return i as unknown as Item;
 }
 
+const PISOS = ['p', 'c', 'n', 'q'];
+const limparPiso = (v: unknown): Piso => (PISOS.includes(v as string) ? v : 'c') as Piso;
+export function limparItens(v: unknown): Item[] {
+  const vistos = new Set<string>();
+  return (Array.isArray(v) ? v : [])
+    .map(limparItem)
+    .filter((i) => i !== null)
+    .filter((i) => !vistos.has(i.id) && vistos.add(i.id));
+}
+const limparAcab = (v: unknown): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(objeto(v) ? v : {}).filter((q): q is [string, string] => /^(k|#[0-9a-f]{6})$/i.test(String(q[1]))),
+  );
+const limparCircuitos = (v: unknown): Circuito[] =>
+  (Array.isArray(v) ? v : []).filter(
+    (c): c is Circuito => objeto(c) && typeof c.id === 'string' && typeof c.n === 'string' && numero(c.v) && c.v > 0,
+  );
 /** Aproveita o que dá para usar de uma decoração e descarta peças que o catálogo não conhece. */
 export function limparDecoracao(v: unknown): Decoracao {
   const o: Solto = objeto(v) ? v : {};
-  const itens = (Array.isArray(o.itens) ? o.itens : []).map(limparItem).filter((i) => i !== null);
-  const vistos = new Set<string>();
   return {
-    piso: (['p', 'c', 'n', 'q'].includes(o.piso as string) ? o.piso : 'c') as Piso,
-    acab: Object.fromEntries(
-      Object.entries(objeto(o.acab) ? o.acab : {}).filter((q): q is [string, string] =>
-        /^(k|#[0-9a-f]{6})$/i.test(String(q[1])),
-      ),
+    piso: objeto(o.piso)
+      ? Object.fromEntries(Object.entries(o.piso).map(([k, p]) => [k, limparPiso(p)]))
+      : limparPiso(o.piso),
+    acab: limparAcab(o.acab),
+    itens: limparItens(o.itens),
+    circuitos: limparCircuitos(o.circuitos),
+  };
+}
+/** Decoração de um cômodo, feita pela pessoa. null quando não dá para saber de onde ela é. */
+export function limparMinha(v: unknown): Minha | null {
+  if (!objeto(v) || typeof v.planta !== 'string' || typeof v.comodo !== 'string') return null;
+  const m: Minha = {
+    nome: String(v.nome || 'Minha decoração'),
+    planta: v.planta,
+    comodo: v.comodo,
+    ord: numero(v.ord) ? v.ord : 0,
+    piso: limparPiso(v.piso),
+    acab: limparAcab(v.acab),
+    itens: limparItens(v.itens),
+  };
+  if (typeof v.de === 'string') m.de = v.de;
+  return m;
+}
+export function limparMontagem(v: unknown): Montagem {
+  const o: Solto = objeto(v) ? v : {};
+  return {
+    comodos: Object.fromEntries(
+      Object.entries(objeto(o.comodos) ? o.comodos : {}).filter((q): q is [string, string] => typeof q[1] === 'string'),
     ),
-    itens: itens.filter((i) => !vistos.has(i.id) && vistos.add(i.id)),
-    circuitos: (Array.isArray(o.circuitos) ? o.circuitos : []).filter(
-      (c): c is Circuito => objeto(c) && typeof c.id === 'string' && typeof c.n === 'string' && numero(c.v) && c.v > 0,
-    ),
+    circuitos: limparCircuitos(o.circuitos),
   };
 }
 export function limparVersao(v: Versao): Versao {
@@ -133,4 +170,3 @@ export function limparPlanta(v: unknown): Planta {
   }
   return limpa;
 }
-export const decoracaoVazia = (): Decoracao => ({ piso: 'c', acab: {}, itens: [], circuitos: [] });

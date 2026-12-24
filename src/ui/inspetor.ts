@@ -1,6 +1,17 @@
 import { CORES, NOMES, OBRAS, T, cor, ehArmario, ehInterruptor, lmBase, moduloDe, wattsBase } from '../catalogo';
 import { base } from '../geometria';
-import { acharCorte, acharItem, acharParte, e, itens, planta, versao, type ListaPlanta } from '../estado/loja';
+import {
+  acharCorte,
+  acharItem,
+  acharParte,
+  e,
+  itens,
+  casa,
+  donoDe,
+  mexivel,
+  planta,
+  type ListaPlanta,
+} from '../estado/loja';
 import { editar } from '../estado/historico';
 import { esc, num } from '../modelo/texto';
 import type {
@@ -19,6 +30,7 @@ import { escolherCorte, inverterCorte } from '../acoes/cortes';
 import { duplicar, remover, temAltura } from '../acoes/pecas';
 import { $, alvo, esquecerHtml, html } from './dom';
 import { cliqueArmario, digitarArmario, fichaArmario, frenteDoArmario } from './marcenaria';
+import { oferta } from './trava';
 import { ABERTURAS, COMODOS, ESTADOS } from './rotulos';
 import { atualizar } from '../estado/loja';
 
@@ -58,7 +70,7 @@ function camposEletrica(i: Item, z: number): string {
   let s = `<label>Estado<select id="p_st">${opcoes(Object.entries(ESTADOS), i.st)}</select></label>`;
   if (i.t !== 'qdc') {
     const semCarga = i.t === 'prede' || (chave && i.t !== 'intt');
-    const circuitos = versao().circuitos.map((c): [string, string] => [c.id, c.n]);
+    const circuitos = casa().circuitos.map((c): [string, string] => [c.id, c.n]);
     s += `<div class="f d2">${semCarga ? '' : campo('p_va', 'Potência (VA)', i.va || 0)}<label>Circuito<select id="p_ci"><option value="">Nenhum</option>${opcoes(circuitos, i.ci)}</select></label></div>`;
   }
   if (T[i.t]!.q)
@@ -94,7 +106,7 @@ function fichaItem(i: Item): string {
       ? `<div class="f">${campo('p_w', 'Largura', i.w)}${campo('p_d', 'Profund.', i.d)}${campo('p_h', 'Altura', i.h || q.h)}</div>`
       : '') +
     `<div class="f">${campo('p_r', 'Ângulo', i.r, 'step="15"')}${temAltura(i) ? campo('p_z', 'Do piso', decimal(z)) : ''}</div>` +
-    (ehArmario(i) ? fichaArmario(i, e.edita) : '') +
+    (ehArmario(i) ? fichaArmario(i, mexivel(i)) : '') +
     (q.mod === 'luz' ? camposLuz(i) : '') +
     (i.arte
       ? `<label>Imagem<select id="p_arte">${opcoes(
@@ -107,7 +119,8 @@ function fichaItem(i: Item): string {
   const nota = q.tom
     ? `<p class="nota">Pede tomada de ${q.tom.a} A${q.tom.ex ? ', em circuito só dela' : ''}.</p>`
     : '';
-  return `${cabecalho(q.n)}<fieldset ${e.edita ? '' : 'disabled'}>${s}</fieldset>${nota}`;
+  const presa = e.edita && !mexivel(i) ? oferta(donoDe(i)) : '';
+  return `${cabecalho(q.n)}${presa}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${nota}`;
 }
 
 // ---------- partes da planta ----------
@@ -183,7 +196,7 @@ export function mostrarInspetor(): void {
     return;
   }
   const s = i ? fichaItem(i) : c ? fichaCorte(c) : fichaParte(p!.lista, p!.parte);
-  const chave = e.sel + e.modo;
+  const chave = e.sel + e.modo + mexivel(i);
   // enquanto a pessoa digita em um campo, o painel não é refeito: só os outros campos mudam
   const f = document.activeElement;
   if (painel.dataset.k === chave && painel.contains(f) && f!.matches('input:not([type=checkbox])')) {

@@ -1,7 +1,9 @@
 import { T } from '../../catalogo';
 import { esc, num } from '../../modelo/texto';
 import type { MovelProprio } from '../../modelo/tipos';
+import { e, livre } from '../../estado/loja';
 import { miniatura } from '../miniaturas';
+import { oferta } from '../trava';
 
 /** Botão do catálogo. id = móvel criado pela pessoa. */
 export const cartao = (t: string, o: Partial<MovelProprio> = {}, id = '') => {
@@ -15,3 +17,5 @@ export const grade = (f: (t: string) => boolean) =>
     .join('')}</div>`;
 export const titulo = (t: string, p = '') => `<h2>${t}</h2>${p ? `<p class="nota">${p}</p>` : ''}`;
 export const soVer = '<p class="nota so-ver">Toque em Editar, no alto, para mudar.</p>';
+/** Com um cômodo aberto e decoração pronta nele, oferece criar uma cópia para mudar. */
+export const travaDoFoco = () => (e.foco && !livre(e.foco) ? oferta(e.foco) : '');

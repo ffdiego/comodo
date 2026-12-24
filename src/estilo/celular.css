@@ -22,9 +22,15 @@
   .vaz {
     display: none;
   }
-  #versao {
+  .casa {
     flex: 1 1 120px;
-    width: auto;
+    min-width: 0;
+  }
+  .casa span {
+    display: none;
+  }
+  #estilo {
+    width: 100%;
   }
   #menu {
     font-size: 0;
@@ -45,11 +51,12 @@
     padding: 4px;
   }
   #mods button {
-    flex: 1;
-    padding: 6px 0;
+    flex: 1 1 auto;
+    padding: 6px 2px;
   }
   #mods button {
-    font-size: 12px;
+    font-size: 11px;
+    letter-spacing: -0.02em;
   }
   #mods svg {
     width: 22px;

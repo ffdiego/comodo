@@ -8,11 +8,23 @@ import { pintarComodo } from '../../acoes/pintura';
 import { baixar } from '../../armazenamento/baixar';
 import { marcar, salvar } from '../../estado/gravacao';
 import { editar } from '../../estado/historico';
-import { atualizar, e, itens, limparFerramentas, planta, versao, type Ferramenta } from '../../estado/loja';
+import {
+  atualizar,
+  e,
+  itens,
+  limparFerramentas,
+  casa,
+  livre,
+  donoDe,
+  planta,
+  type Ferramenta,
+  mexivel,
+} from '../../estado/loja';
 import { novoId } from '../../modelo/texto';
 import type { Bloco, Modulo, Piso } from '../../modelo/tipos';
 import { $, alvo, copiar, esquecerHtml, html, recado } from '../dom';
 import { centro2d } from '../vistas';
+import { cliqueEstilo, digitarEstilo, painelEstilo } from './estilo';
 import { painelEletrica } from './eletrica';
 import { painelLuz } from './luz';
 import { painelMoveis } from './moveis';
@@ -21,6 +33,7 @@ import { painelPlanta } from './planta';
 import { csv, linhas, painelResumo } from './resumo';
 
 const PAINEIS: Record<Modulo, () => string> = {
+  estilo: painelEstilo,
   planta: painelPlanta,
   pintura: painelPintura,
   moveis: painelMoveis,
@@ -31,7 +44,7 @@ const PAINEIS: Record<Modulo, () => string> = {
 const painel = $('painel');
 
 export function mostrarPainel(): void {
-  const chave = e.modo + e.edita;
+  const chave = e.modo + e.edita + (e.modo === 'estilo' ? e.foco : '');
   if (painel.dataset.m !== chave) {
     $('lado').scrollTop = 0;
     painel.dataset.m = chave;
@@ -50,7 +63,9 @@ function acender(qual?: string, cena?: string): void {
       else if (i.id === qual) i.off = !i.off;
     }
   };
-  if (e.edita) return editar(f);
+  // em decoração pronta a luz só acende para testar, sem salvar
+  if (e.edita && itens().every((i) => moduloDe(i.t) !== 'luz' || (qual && i.id !== qual) || livre(donoDe(i))))
+    return editar(f);
   f(); // só vendo: testa a cena sem salvar
   atualizar();
 }
@@ -95,23 +110,23 @@ const BOTOES: Record<string, (b: HTMLButtonElement) => void> = {
   mok: novoMovel,
   // elétrica
   esug: (b) => {
-    const s = sugerir(e.G, itens(), versao().circuitos, criar);
+    const s = sugerir(e.G, itens(), casa().circuitos, criar);
     if (!s.itens.length) return recado(b, 'Nada faltando');
     editar(() => {
       itens().push(...s.itens);
-      versao().circuitos = s.circuitos;
+      casa().circuitos = s.circuitos;
       e.sel = null;
     });
   },
   elimpa: () =>
     editar(() => {
-      const v = versao();
-      v.itens = v.itens.filter((i) => i.st !== 'sugestao');
+      const v = casa();
+      v.itens = v.itens.filter((i) => i.st !== 'sugestao' || !mexivel(i));
       const usados = new Set(v.itens.map((i) => i.ci));
       v.circuitos = v.circuitos.filter((c) => usados.has(c.id) || /^c\d$/.test(c.id));
       e.sel = null;
     }),
-  cnovo: () => editar(() => versao().circuitos.push({ id: novoId('c'), n: 'Novo circuito', v: 127 })),
+  cnovo: () => editar(() => casa().circuitos.push({ id: novoId('c'), n: 'Novo circuito', v: 127 })),
   // resumo
   rcopia: (b) =>
     void copiar(
@@ -130,6 +145,7 @@ export function ligarPaineis(): void {
     const b = alvo(ev, 'button');
     if (!b) return;
     const d = b.dataset;
+    if (cliqueEstilo(b)) return;
     if (d.add) {
       // com um cômodo aproximado a peça vai para o meio dele; senão, para o meio do que está na tela
       const [x, y] = e.foco || e.vista === '3d' ? [] : centro2d();
@@ -155,12 +171,13 @@ export function ligarPaineis(): void {
     else if (d.liga || d.cena) acender(d.liga, d.cena);
     else if (d.cx)
       editar(() => {
-        versao().circuitos = versao().circuitos.filter((c) => c.id !== d.cx);
+        casa().circuitos = casa().circuitos.filter((c) => c.id !== d.cx);
       });
     else BOTOES[b.id]?.(b);
   });
   painel.addEventListener('input', (ev) => {
     const t = ev.target as HTMLInputElement;
+    if (digitarEstilo(t)) return;
     if (t.id !== 'busca') return;
     e.busca = t.value;
     atualizar();
@@ -168,11 +185,11 @@ export function ligarPaineis(): void {
   painel.addEventListener('change', (ev) => {
     const t = ev.target as HTMLInputElement;
     const v = t.value;
-    const circuito = versao().circuitos.find((c) => c.id === (t.dataset.cn ?? t.dataset.cv));
+    const circuito = casa().circuitos.find((c) => c.id === (t.dataset.cn ?? t.dataset.cv));
     if (t.id === 'tintahex') {
       e.tinta = v;
       atualizar();
-    } else if (t.id === 'piso') editar(() => (versao().piso = v as Piso));
+    } else if (t.dataset.piso) editar(() => (casa().piso[t.dataset.piso!] = v as Piso));
     else if (t.id === 'pd' && +v >= 200 && +v <= 600) editar(() => (planta().peDireito = +v), '', 'p');
     else if (t.id === 'pn' && v.trim()) editar(() => (planta().nome = v.trim()), '', 'p');
     else if (t.id === 'mb') {

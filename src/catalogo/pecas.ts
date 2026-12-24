@@ -2,7 +2,7 @@ import { RODAPE, coluna, nicho } from '../modelo/marcenaria';
 import type { Item } from '../modelo/tipos';
 
 /** Módulo a que a peça pertence. */
-export type ModuloPeca = 'moveis' | 'luz' | 'eletrica' | 'fixo';
+export type ModuloPeca = 'moveis' | 'luz' | 'eletrica' | 'fixo' | 'figura';
 /** Ponto elétrico que um aparelho pede. */
 export interface PedidoTomada {
   /** ampères da tomada */
@@ -21,7 +21,7 @@ export interface TipoPeca {
   w: number;
   d: number;
   h: number;
-  c: number;
+  c: number | string;
   z: number;
   /**
    * Sinais: p plano, c cadeira, m mesa, s apoia em cima de outro móvel, w preso na parede,
@@ -39,7 +39,7 @@ export interface TipoPeca {
   /** letra do símbolo na planta */
   sm?: string;
 }
-type Linha = [string, string, number, number, number, number, Partial<TipoPeca>?];
+type Linha = [string, string, number, number, number, number | string, Partial<TipoPeca>?];
 
 export const CLASSES = [
   'Sala',
@@ -49,6 +49,8 @@ export const CLASSES = [
   'Escritório',
   'Computador',
   'Retrogamer',
+  'Música',
+  'Cinema',
   'Área de serviço',
   'Varanda',
   'Decoração',
@@ -77,6 +79,8 @@ add('moveis', 'Sala', [
   ['coffee', 'Mesa de centro', 70, 50, 38, 1],
   ['side', 'Mesa lateral', 40, 40, 50, 1],
   ['shelf', 'Estante', 80, 30, 190, 1],
+  ['escd', 'Estante escada', 60, 36, 175, 8],
+  ['sapa', 'Sapateira aberta', 70, 28, 48, 8],
   ['buffet', 'Aparador', 120, 38, 80, 8],
   ['shoe', 'Sapateira rasa', 75, 17, 95, 0],
   ['table', 'Mesa de jantar', 90, 70, 76, 1, { f: 'm' }],
@@ -103,6 +107,8 @@ add('moveis', 'Cozinha', [
   ['xica', 'Xícaras e pote de grãos', 32, 18, 14, 0, { f: 's' }],
   ['lavl', 'Lava-louças', 60, 60, 85, 11, { tom: { a: 20, va: 1800, z: 60, ex: 1 } }],
   ['stool', 'Banqueta', 36, 36, 68, 12, { f: 'c' }],
+  ['carr', 'Carrinho', 60, 38, 82, 8],
+  ['barm', 'Mesa dobrável de parede', 80, 32, 104, 8, { f: 'wm' }],
   ['prat', 'Prateleira', 80, 22, 4, 8, { z: 150, f: 'we' }],
 ]);
 add('moveis', 'Quarto', [
@@ -112,6 +118,7 @@ add('moveis', 'Quarto', [
   ['cbai', 'Cama baixa de madeira', 146, 198, 80, 1],
   ['night', 'Mesa de cabeceira', 40, 40, 52, 1, { tom: { a: 10, va: 100, z: 60 } }],
   ['ward', 'Guarda-roupa', 200, 60, 225, 1],
+  ['arara', 'Arara de roupas', 100, 42, 165, 8],
   ['dress', 'Cômoda', 100, 45, 85, 1],
   ['crib', 'Berço', 70, 130, 90, 0],
   ['pent', 'Penteadeira', 90, 42, 140, 1],
@@ -130,6 +137,7 @@ add('moveis', 'Escritório', [
   ['office', 'Cadeira de escritório', 58, 58, 104, 2, { f: 'c' }],
   ['officeh', 'Cadeira com encosto de cabeça', 66, 66, 126, 12, { f: 'c' }],
   ['metal', 'Estante de ferro e madeira', 120, 35, 190, 8],
+  ['pegb', 'Painel de ferramentas', 90, 8, 60, 2, { z: 125, f: 'w' }],
   ['gav', 'Gaveteiro', 40, 50, 62, 2],
   ['impr', 'Impressora', 42, 34, 20, 12, { f: 's', tom: { a: 10, va: 200, z: 30 } }],
 ]);
@@ -149,6 +157,21 @@ add('moveis', 'Retrogamer', [
   ['vgame', 'Videogame antigo', 34, 24, 9, 11, { f: 's', tom: { a: 10, va: 30, z: 30 } }],
   ['cart', 'Cartuchos', 28, 10, 12, 11, { f: 's' }],
 ]);
+add('moveis', 'Música', [
+  ['guit', 'Guitarra no suporte de chão', 40, 34, 112, '#a3201f'],
+  ['guitp', 'Guitarra na parede', 40, 11, 100, 12, { z: 100, f: 'w' }],
+  ['amp', 'Amplificador de guitarra', 52, 27, 48, 12, { tom: { a: 10, va: 150, z: 30 } }],
+  ['vitr', 'Toca-discos', 44, 36, 14, 8, { f: 's', tom: { a: 10, va: 30, z: 30 } }],
+  ['lps', 'Caixote de discos', 36, 34, 36, 1, { f: 's' }],
+]);
+add('moveis', 'Cinema', [
+  ['telap', 'Tela de projeção', 180, 10, 122, 12, { z: 95, f: 'w' }],
+  ['projt', 'Projetor', 28, 24, 11, 0, { f: 's', tom: { a: 10, va: 250, z: 110 } }],
+  ['cine', 'Poltrona de cinema', 66, 72, 102, '#8e2430'],
+  ['film', 'Filmes', 40, 14, 18, 12, { f: 's' }],
+  ['claq', 'Claquete', 26, 6, 24, 12, { f: 's' }],
+  ['pipo', 'Pipoqueira', 28, 28, 44, '#b3261e', { f: 's', tom: { a: 20, va: 1200, z: 110 } }],
+]);
 add('moveis', 'Área de serviço', [
   ['wash', 'Máquina de lavar', 60, 64, 88, 0, { tom: { a: 10, va: 1000, z: 110 } }],
   ['lava2', 'Lava e seca', 60, 60, 85, 11, { tom: { a: 20, va: 2200, z: 110, ex: 1 } }],
@@ -159,6 +182,8 @@ add('moveis', 'Área de serviço', [
 add('moveis', 'Varanda', [
   ['lounge', 'Cadeira de varanda', 65, 70, 78, 10, { f: 'c' }],
   ['bench', 'Banco de madeira', 110, 38, 45, 10],
+  ['rede', 'Rede', 210, 70, 130, 3, { z: 30 }],
+  ['bici', 'Bicicleta na parede', 165, 34, 100, '#a3201f', { z: 95, f: 'w' }],
   ['hort', 'Horta vertical', 80, 18, 120, 8, { z: 60, f: 'w' }],
   ['vaso', 'Vaso alto com planta', 42, 42, 150, 7],
 ]);
@@ -185,6 +210,12 @@ add('moveis', 'Decoração', [
   ['qesqui', 'Cartaz Salto de esqui', 90, 3, 63, 12, { z: 125, f: 'w', o: { arte: 'esqui' } }],
   ['qmaio', 'Cartaz 1º de Maio', 45, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'primeiro-de-maio' } }],
   ['qunivos', 'Cartaz Proletários, uni-vos', 120, 3, 76, 12, { z: 115, f: 'w', o: { arte: 'uni-vos' } }],
+  ['qmosh', 'Cartaz Noite do thrash', 60, 3, 80, 12, { z: 115, f: 'w', o: { arte: 'thrash' } }],
+  ['qonze', 'Cartaz Volume 11', 50, 3, 50, 12, { z: 130, f: 'w', o: { arte: 'volume' } }],
+  ['qriff', 'Cartaz Riff', 45, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'riff' } }],
+  ['qbug', 'Cartaz O ataque do bug gigante', 60, 3, 90, 12, { z: 110, f: 'w', o: { arte: 'bug' } }],
+  ['qmeia', 'Cartaz Sessão da meia-noite', 60, 3, 90, 12, { z: 110, f: 'w', o: { arte: 'meia-noite' } }],
+  ['qrolo', 'Quadro Rolo de filme', 50, 3, 50, 12, { z: 130, f: 'w', o: { arte: 'rolo' } }],
   ['cort', 'Cortina', 160, 12, 235, 3, { z: 5, f: 'gxe' }],
   ['espc', 'Espelho de corpo', 50, 4, 160, 12, { z: 20, f: 'w' }],
   ['ar', 'Ar-condicionado split', 80, 22, 29, 0, { z: 205, f: 'w', tom: { a: 20, va: 1100, z: 220, ex: 1 } }],
@@ -254,11 +285,22 @@ add('luz', 'Parede e fitas', [
   ['led', 'Fita de LED', 130, 3, 3, 9, { z: 98, f: 'xe', o: { lm: 600, k: 2700, pw: 12 } }],
   ['ledb', 'Perfil de LED da bancada', 90, 3, 3, 0, { z: 143, f: 'xe', o: { lm: 900, k: 3000, pw: 12 } }],
   ['neon', 'Letreiro </>', 60, 4, 28, 6, { z: 150, f: 'wx', o: { lm: 200, k: 2700, pw: 10 } }],
+  ['neonr', 'Letreiro de raio', 30, 4, 48, 9, { z: 145, f: 'wx', o: { lm: 200, k: 2700, pw: 10 } }],
+  ['marq', 'Letreiro CINE', 70, 9, 30, 12, { z: 165, f: 'wx', o: { lm: 350, k: 2700, pw: 12 } }],
   ['neonc', 'Letreiro de café', 36, 4, 33, 6, { z: 150, f: 'wx', o: { lm: 200, k: 2700, pw: 10 } }],
 ]);
 add('luz', 'Piso e mesa', [
   ['stand', 'Luminária de piso', 30, 30, 158, 12, { o: { lm: 800, k: 2700, pw: 9 }, tom: { a: 10, va: 100, z: 30 } }],
   ['lamp', 'Abajur', 20, 20, 38, 12, { f: 'sx', o: { lm: 450, k: 2700, pw: 6 } }],
+  [
+    'refl',
+    'Refletor de cinema no tripé',
+    48,
+    48,
+    150,
+    12,
+    { o: { lm: 800, k: 2700, pw: 9 }, tom: { a: 10, va: 100, z: 30 } },
+  ],
   ['arco', 'Luminária de arco', 120, 32, 195, 9, { o: { lm: 900, k: 2700, pw: 10 }, tom: { a: 10, va: 100, z: 30 } }],
 ]);
 // elétrica: sm = símbolo na planta, va = potência prevista
@@ -290,6 +332,12 @@ add('fixo', 'Peças fixas', [
   ['fxbox', 'Box com chuveiro', 110, 73, 195, 0, { f: 'x' }],
   ['fxven', 'Saída de ar', 25, 3, 15, 0, { z: 12, f: 'wx' }],
   ['fxchu', 'Churrasqueira', 59, 48, 88, 0],
+]);
+
+// quem aparece para dar escala. Não entra no catálogo nem nas decorações
+add('figura', 'Figura', [
+  ['pessoa', 'Pessoa', 46, 30, 175, 0, { f: 'x' }],
+  ['sentada', 'Pessoa sentada', 46, 60, 88, 0, { f: 'x' }],
 ]);
 
 export const temSinal = (t: string, f: string) => !!T[t]?.f.includes(f);

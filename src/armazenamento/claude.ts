@@ -1,5 +1,5 @@
 import type { Colecao } from '../modelo/tipos';
-import { COLECOES, type Armazenamento, type DadosBrutos } from './tipos';
+import { LIDAS, type Armazenamento, type DadosBrutos } from './tipos';
 
 interface Retrato {
   metadata?: { fromCache?: boolean };
@@ -39,11 +39,11 @@ export class ArmazenamentoClaude implements Armazenamento {
   }
   ouvir(chegou: (d: DadosBrutos) => void, falhou: () => void): void {
     const veio: Partial<DadosBrutos> = {};
-    for (const c of COLECOES)
+    for (const c of LIDAS)
       this.db.collection(c).onSnapshot((s) => {
         if (s.metadata?.fromCache) return; // o cache pode estar velho ou vazio
         veio[c] = s.docs.map((d) => [d.id, JSON.parse(JSON.stringify(d.data()))]);
-        if (COLECOES.every((k) => veio[k])) chegou(veio as DadosBrutos);
+        if (LIDAS.every((k) => veio[k])) chegou(veio as DadosBrutos);
       }, falhou);
   }
   async gravar(c: Colecao, id: string, valor: unknown): Promise<void> {

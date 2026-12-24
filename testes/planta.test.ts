@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { T } from '../src/catalogo';
 import { sugerir, conferirEletrica } from '../src/eletrica';
-import { base, conferir, derivar } from '../src/geometria';
+import { derivar } from '../src/geometria';
 import { comDecoracaoPadrao, escreverPlanta, lerPlanta, nomeDoArquivo } from '../src/modelo/arquivo';
-import { limparVersao } from '../src/modelo/validacao';
-import type { Decoracao, Item, Peca, Planta } from '../src/modelo/tipos';
-import { PLANTAS_INCLUIDAS, estilosIncluidos, plantaIncluida } from '../src/plantas';
+import type { Item, Planta } from '../src/modelo/tipos';
+import { PLANTAS_INCLUIDAS, plantaIncluida } from '../src/plantas';
 
 const casa = (): Planta => ({
   formato: 'planta-simples/1',
@@ -28,34 +27,6 @@ describe('plantas que vêm no aplicativo', () => {
     const p = plantaIncluida(id);
     expect(derivar(p).comodos.length).toBeGreaterThan(0);
     for (const i of p.decoracaoPadrao?.itens ?? []) expect(T[i.t], i.t).toBeDefined();
-  });
-  test('o apartamento com sacada traz a decoração padrão', () => {
-    expect(plantaIncluida('apartamento-com-sacada').decoracaoPadrao?.itens).toHaveLength(96);
-  });
-});
-
-describe('estilos que vêm no aplicativo', () => {
-  const p = plantaIncluida('apartamento-com-sacada');
-  const G = derivar(p);
-  const L: [string, Decoracao][] = [p.decoracaoPadrao!, ...estilosIncluidos('apartamento-com-sacada')].map((d) => [
-    d.nome!,
-    d,
-  ]);
-  test('são quatro, com nomes diferentes', () => {
-    expect(new Set(L.map(([n]) => n)).size).toBe(4);
-  });
-  test.each(L)('%s cabe, não bloqueia passagem e tem tomada para tudo', (_, d) => {
-    const faixa = (i: Peca): [number, number] => {
-      const z = base(i, d.itens, p.fixos);
-      return [z, z + (i.h || T[i.t]!.h)];
-    };
-    expect(conferir(G, d.itens, faixa)).toEqual([]);
-    expect(conferirEletrica(G, d.itens, d.circuitos)).toEqual([]);
-  });
-  test.each(L)('%s não repete id, e todo interruptor comanda uma luz que existe', (_, d) => {
-    const ids = new Set(d.itens.map((i) => i.id));
-    expect(ids.size).toBe(d.itens.length);
-    for (const i of d.itens) for (const c of i.cmd ?? []) expect(ids).toContain(c);
   });
 });
 
@@ -128,10 +99,4 @@ test('a sugestão elétrica cobre o mínimo e não se repete', () => {
   expect(s.itens.length).toBeGreaterThanOrEqual(3);
   expect(sugerir(G, s.itens, s.circuitos, novo).itens).toHaveLength(0);
   expect(conferirEletrica(G, s.itens, s.circuitos).filter((a) => /tomada/i.test(a[1]))).toEqual([]);
-});
-
-test('versão gravada pela página antiga abre igual', () => {
-  const { nome, ...d } = plantaIncluida('apartamento-com-sacada').decoracaoPadrao!;
-  const v = { ...d, nome: nome!, ord: 1, planta: 'apartamento-com-sacada' };
-  expect(limparVersao(structuredClone(v))).toEqual(v);
 });

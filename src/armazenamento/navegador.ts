@@ -1,8 +1,8 @@
 import type { Colecao } from '../modelo/tipos';
-import { COLECOES, type Armazenamento, type DadosBrutos } from './tipos';
+import { LIDAS, type Armazenamento, type DadosBrutos } from './tipos';
 
 const CHAVE = 'estudio';
-type Guardado = Partial<Record<Colecao, Record<string, unknown>>>;
+type Guardado = Partial<Record<keyof DadosBrutos, Record<string, unknown>>>;
 
 /** Guarda no próprio navegador. Usado fora do Claude e quando a conexão falha. */
 export class ArmazenamentoNavegador implements Armazenamento {
@@ -20,7 +20,7 @@ export class ArmazenamentoNavegador implements Armazenamento {
   }
   ouvir(chegou: (d: DadosBrutos) => void): void {
     const d = this.ler();
-    chegou(Object.fromEntries(COLECOES.map((c) => [c, Object.entries(d[c] ?? {})])) as DadosBrutos);
+    chegou(Object.fromEntries(LIDAS.map((c) => [c, Object.entries(d[c] ?? {})])) as DadosBrutos);
   }
   async gravar(c: Colecao, id: string, valor: unknown): Promise<void> {
     const d = this.ler();

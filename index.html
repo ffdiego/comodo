@@ -6,7 +6,7 @@
     <title>Cômodo</title>
     <meta
       name="claude:search"
-      content="Cômodo, editor simples de planta em módulos, um BIM residencial simplificado. A pessoa importa a planta de um arquivo ou desenha a sua, parte de uma decoração padrão, coloca móveis de um catálogo por classe com modelos 3D, planeja luminárias e marca tomadas, interruptores e circuitos, com a planta em 2D e a vista 3D iluminada lado a lado. Fundo azul-cobalto com painéis claros. Também: planejador de móveis, room planner, floor plan, projeto elétrico e luminotécnico."
+      content="Cômodo, editor simples de planta em módulos, um BIM residencial simplificado. A pessoa importa a planta de um arquivo ou desenha a sua, escolhe uma decoração pronta para cada cômodo, coloca móveis de um catálogo por classe com modelos 3D, planeja luminárias e marca tomadas, interruptores e circuitos, com a planta em 2D e a vista 3D iluminada lado a lado. Fundo azul-cobalto com painéis claros. Também: planejador de móveis, room planner, floor plan, projeto elétrico e luminotécnico."
     />
     <link
       rel="stylesheet"
@@ -16,8 +16,11 @@
   <body>
     <header id="topo">
       <h1 id="titulo">Cômodo</h1>
-      <select id="versao" aria-label="Versão"></select>
-      <button id="menu" aria-haspopup="true" aria-expanded="false">Plantas e versões</button>
+      <label class="casa"
+        ><span>Casa toda</span
+        ><select id="estilo" aria-label="Decoração da casa toda"></select
+      ></label>
+      <button id="menu" aria-haspopup="true" aria-expanded="false">Plantas</button>
       <span class="vaz"></span>
       <span id="save" role="status">Abrindo…</span>
       <button id="editar" hidden aria-pressed="false">Editar</button>
@@ -42,6 +45,7 @@
         <select id="corte" aria-label="Corte"></select>
         <button id="andar" aria-pressed="false" title="Andar pela casa em primeira pessoa">Andar</button>
         <button id="girar">Girar 3D</button>
+        <button id="pessoa" aria-pressed="false" title="Mostra alguém de 1,75 m, para dar escala">Pessoa</button>
         <button id="muros" aria-pressed="false">Paredes inteiras</button>
         <button id="medir" aria-pressed="false">Medir</button>
       </div>
@@ -60,6 +64,7 @@
           <p id="sem3d" hidden>Este navegador não abre a vista 3D. A planta continua funcionando.</p>
         </div>
       </div>
+      <div id="trava" role="status" hidden></div>
       <div id="avisos"></div>
     </main>
     <section id="insp" aria-label="Propriedades" hidden></section>

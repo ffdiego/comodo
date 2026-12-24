@@ -2,19 +2,25 @@ import { base, derivar, type Faixa, type Geometria } from '../geometria';
 import { T } from '../catalogo';
 import type {
   Aviso,
+  Casa,
   Corte,
   Dados,
+  DecoracaoComodo,
   Item,
+  Minha,
   Modulo,
+  Montagem,
   Peca,
   PecaFixa,
   Planta,
   Ponto,
+  Pronta,
   TipoAbertura,
-  Versao,
 } from '../modelo/tipos';
-import { decoracaoVazia } from '../modelo/validacao';
-import { PLANTA_INICIAL, estilosIncluidos, plantaIncluida } from '../plantas';
+import { juntar, type Parte } from '../modelo/comodos';
+import { copia } from '../modelo/texto';
+import { PLANTA_INICIAL, plantaIncluida } from '../plantas';
+import { colecaoDe, type Colecao } from '../prontas';
 
 export type Vista = '2d' | 'duplo' | '3d';
 export type Ferramenta = 'parede' | 'comodo' | 'corte' | TipoAbertura;
@@ -24,8 +30,16 @@ export const LISTAS: ListaPlanta[] = ['paredes', 'aberturas', 'comodos', 'blocos
 /** Estado da tela. O que é salvo fica em `dados`; o resto é só desta sessão. */
 interface Estado {
   dados: Dados;
-  /** versão aberta */
-  atual: string;
+  /** planta aberta */
+  planta: string;
+  /** a casa montada, com a decoração de cada cômodo. É nela que as edições mexem */
+  casa: Casa;
+  /** cômodo de cada peça da casa montada */
+  dono: Map<string, string>;
+  /** cômodo que a pessoa tentou mudar e que está com uma decoração pronta */
+  trava: string | null;
+  /** mostra uma pessoa, para dar escala */
+  pessoa: boolean;
   modo: Modulo;
   vista: Vista;
   noite: boolean;
@@ -57,30 +71,22 @@ interface Estado {
   G: Geometria;
 }
 
-/** Dados de quem abre pela primeira vez: a planta incluída, com a decoração padrão e os outros estilos dela. */
-export function dadosIniciais(): Dados {
-  const planta = plantaIncluida(PLANTA_INICIAL);
-  const estilos = estilosIncluidos(PLANTA_INICIAL).map((d, k): [string, Versao] => [
-    `estilo-${k + 1}`,
-    { ...d, nome: d.nome ?? `Estilo ${k + 1}`, ord: k + 1, planta: PLANTA_INICIAL },
-  ]);
-  return {
-    plantas: { [PLANTA_INICIAL]: planta },
-    versoes: { inicial: versaoPadrao(PLANTA_INICIAL, planta, 0), ...Object.fromEntries(estilos) },
-    catalogo: {},
-  };
-}
-/** Versão nova a partir da decoração padrão da planta, ou vazia se ela não tiver uma. */
-export function versaoPadrao(id: string, planta: Planta, ord = Date.now()): Versao {
-  const { nome, ...d } = structuredClone(planta.decoracaoPadrao) ?? { nome: 'Sem móveis', ...decoracaoVazia() };
-  return { ...d, nome: nome ?? 'Decoração padrão', ord, planta: id };
-}
-
+/** Dados de quem abre pela primeira vez: só a planta incluída. As decorações prontas dela já vêm no aplicativo. */
+export const dadosIniciais = (): Dados => ({
+  plantas: { [PLANTA_INICIAL]: plantaIncluida(PLANTA_INICIAL) },
+  montagens: {},
+  decoracoes: {},
+  catalogo: {},
+});
 const dados = dadosIniciais();
 export const e: Estado = {
   dados,
-  atual: 'inicial',
-  modo: 'moveis',
+  planta: PLANTA_INICIAL,
+  casa: { piso: {}, acab: {}, itens: [], circuitos: [] },
+  dono: new Map(),
+  trava: null,
+  pessoa: false,
+  modo: 'estilo',
   vista: '3d',
   noite: true,
   inteiras: false,
@@ -103,15 +109,60 @@ export const e: Estado = {
   G: derivar(dados.plantas[PLANTA_INICIAL]!),
 };
 
-export const versao = (): Versao => e.dados.versoes[e.atual]!;
-export const planta = (): Planta => e.dados.plantas[versao().planta]!;
-export const itens = (): Item[] => versao().itens;
+export const planta = (): Planta => e.dados.plantas[e.planta]!;
+export const casa = (): Casa => e.casa;
+export const itens = (): Item[] => e.casa.itens;
+
+// ---------- decoração de cada cômodo ----------
+let guardada: { chave: unknown[]; c: Colecao } | null = null;
+/** Decorações prontas da planta aberta. */
+export function colecao(): Colecao {
+  const p = planta();
+  const chave = [e.planta, p.colecao, p.decoracaoPadrao, p.comodos.map((c) => c.id).join()];
+  if (!guardada || chave.some((v, k) => v !== guardada!.chave[k])) guardada = { chave, c: colecaoDe(e.planta, p) };
+  return guardada.c;
+}
+export const montagem = (): Montagem => e.dados.montagens[e.planta] ?? { comodos: {}, circuitos: [] };
+/** Id da decoração do que fica fora dos cômodos. Ela é sempre da pessoa. */
+export const idFora = (): string => `fora-${e.planta}`;
+export const prontasDo = (comodo: string): Pronta[] => colecao().prontas.filter((p) => p.comodo === comodo);
+export const minhasDo = (comodo: string): [string, Minha][] =>
+  Object.entries(e.dados.decoracoes)
+    .filter(([, m]) => m.planta === e.planta && m.comodo === comodo)
+    .sort((a, b) => a[1].ord - b[1].ord);
+/** Decoração montada em um cômodo. Sem escolha, ou se a escolhida sumiu, vale a primeira pronta. */
+export function decoracaoDo(comodo: string): { id: string; d: DecoracaoComodo; minha: boolean } {
+  const id = comodo ? montagem().comodos[comodo] : idFora();
+  const m = id ? e.dados.decoracoes[id] : undefined;
+  if (m && m.planta === e.planta && m.comodo === comodo) return { id: id!, d: m, minha: true };
+  if (!comodo) return { id: idFora(), d: { nome: 'Fora', comodo, piso: 'c', acab: {}, itens: [] }, minha: true };
+  const L = prontasDo(comodo);
+  const p = L.find((q) => q.id === id) ?? L[0]!;
+  return { id: p.id, d: p, minha: false };
+}
+/** O cômodo está com uma decoração da pessoa, que pode mudar? */
+export const livre = (comodo: string): boolean => decoracaoDo(comodo).minha;
+export const donoDe = (i: Item): string => e.dono.get(i.id) ?? '';
+/** A peça pode ser mexida agora? */
+export const mexivel = (i: Item | undefined): boolean => !!i && e.edita && livre(donoDe(i));
+
+/** Refaz a casa a partir da decoração de cada cômodo. */
+export function montar(): void {
+  const partes: Record<string, Parte> = {};
+  for (const c of ['', ...planta().comodos.map((c) => c.id)]) partes[c] = decoracaoDo(c).d;
+  const { casa: nova, dono } = juntar(partes);
+  // os circuitos são da casa: entram os que ela já tem e os que as peças pedem
+  const circuitos = copia(montagem().circuitos);
+  for (const { ci } of nova.itens)
+    if (ci && !circuitos.some((c) => c.id === ci))
+      circuitos.push({ ...(colecao().circuitos.find((c) => c.id === ci) ?? { id: ci, n: 'Circuito', v: 127 }) });
+  e.casa = { ...nova, circuitos };
+  e.dono = dono;
+}
 export const acharItem = (id: string | null): Item | undefined => itens().find((i) => i.id === id);
 export const acharFixo = (id: string | null): PecaFixa | undefined => planta().fixos.find((i) => i.id === id);
 export const cortes = (): Corte[] => planta().cortes ?? [];
 export const acharCorte = (id: string | null): Corte | undefined => cortes().find((c) => c.id === id);
-export const versoesEmOrdem = (): [string, Versao][] =>
-  Object.entries(e.dados.versoes).sort((a, b) => a[1].ord - b[1].ord);
 export const recalcular = (): void => {
   e.G = derivar(planta());
 };
@@ -141,3 +192,5 @@ export const limparFerramentas = (): void => {
 const ouvintes = new Set<() => void>();
 export const aoMudar = (f: () => void): void => void ouvintes.add(f);
 export const atualizar = (): void => ouvintes.forEach((f) => f());
+
+montar();

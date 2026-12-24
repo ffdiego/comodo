@@ -63,7 +63,7 @@ describe('tintas', () => {
 
 test('a cena só oferece para pintar a parte da parede que aparece', () => {
   const c = new CameraIsometrica();
-  const E: EstadoCena = { G, itens: [], noite: false, piso: 'c', paredes: 'cortadas' };
+  const E: EstadoCena = { G, itens: [], noite: false, piso: {}, paredes: 'cortadas' };
   const m = construir(E, { NL: 36, NB: 40 }, (x, y) => c.longe(x, y));
   expect(m.faces.some((f) => f.z1 === 42)).toBe(true);
   expect(m.faces.some((f) => f.z1 === 250)).toBe(true);

@@ -3,7 +3,8 @@
 ## Desenhos do projeto
 
 Feitos em vetor para este projeto, os seis primeiros no estilo dos cartazes soviéticos dos anos 1920 a 1960. Nenhum é
-reprodução de foto ou digitalização, e os de tema retrogamer não usam personagem, logotipo ou tela de jogo que exista.
+reprodução de foto ou digitalização, e os de tema retrogamer não usam personagem, logotipo ou tela de jogo que exista. Os
+de filme e de show são de obras inventadas.
 
 | Arquivo              | Texto                      | Origem                                                                                                                                                    |
 | -------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -19,8 +20,14 @@ reprodução de foto ou digitalização, e os de tema retrogamer não usam perso
 | `atomo.svg`          | sem texto                  | Composição original                                                                                                                                       |
 | `arcos.svg`          | sem texto                  | Composição original                                                                                                                                       |
 | `folhagem.svg`       | sem texto                  | Composição original                                                                                                                                       |
+| `thrash.svg` | "Noite do Thrash" | Composição original |
+| `volume.svg` | "Volume 11" | Composição original |
+| `riff.svg` | "Riff" | Composição original |
+| `bug.svg` | cartaz de filme inventado | Composição original |
+| `meia-noite.svg` | cartaz de filme inventado | Composição original |
+| `rolo.svg` | sem texto | Composição original |
 
-As letras vêm das fontes Russo One, Oswald e JetBrains Mono (SIL Open Font License), convertidas em contornos.
+As letras vêm das fontes Russo One, Oswald, JetBrains Mono, Metal Mania e Anton (SIL Open Font License), convertidas em contornos.
 
 ## Cartazes históricos
 
@@ -37,8 +44,8 @@ arquivos. Os três autores morreram há mais de 70 anos, então as obras são li
 ## Incluir outra imagem
 
 1. Salve o arquivo aqui, em `.svg`, `.jpg`, `.png` ou `.webp`.
-2. Acrescente uma linha em `src/catalogo/obras.ts`, com o mesmo id do arquivo. As 16 casas do atlas estão ocupadas:
-   para a próxima, mude `LINHAS` de 4 para 8 no mesmo arquivo.
+2. Acrescente uma linha em `src/catalogo/obras.ts`, com o mesmo id do arquivo. O atlas tem 32
+   casas, e 22 estão ocupadas.
 3. Anote a origem em uma das tabelas acima.
 
 No Brasil, os direitos duram 70 anos contados de 1º de janeiro do ano seguinte à morte do autor

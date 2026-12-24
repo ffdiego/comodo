@@ -1,6 +1,6 @@
 import { nomeDaTinta, pintarFace, tintaDaFace } from '../catalogo';
 import { editar } from '../estado/historico';
-import { atualizar, e, planta, versao } from '../estado/loja';
+import { atualizar, e, casa, planta } from '../estado/loja';
 import { faces, type Face } from '../geometria';
 
 const nomeDoLado = (f: Pick<Face, 'dono' | 'comodo'>): string => {
@@ -12,10 +12,10 @@ const nomeDoLado = (f: Pick<Face, 'dono' | 'comodo'>): string => {
 /** Pinta as faces dadas e diz no painel o que mudou. */
 function pintar(L: Pick<Face, 'dono' | 'comodo'>[], quem: string): void {
   if (!e.edita) return;
-  const { acab } = versao();
+  const { acab } = casa();
   e.pintado = `${quem}: ${nomeDaTinta(e.tinta).toLowerCase()}.`;
   if (L.every((f) => tintaDaFace(acab, f.dono, f.comodo) === e.tinta)) return atualizar();
-  editar(() => L.forEach((f) => pintarFace(versao().acab, f.dono, f.comodo, e.tinta)));
+  editar(() => L.forEach((f) => pintarFace(casa().acab, f.dono, f.comodo, e.tinta)));
 }
 /** Pinta todas as paredes de um cômodo, só do lado dele. '' = o lado de fora da casa. */
 export function pintarComodo(id: string): void {

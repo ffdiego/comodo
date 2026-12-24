@@ -1,8 +1,8 @@
 import { TINTAS, corDaTinta, nomeDaTinta, tintaDaFace } from '../../catalogo';
-import { e, versao } from '../../estado/loja';
+import { casa, e } from '../../estado/loja';
 import { faces } from '../../geometria';
 import { esc } from '../../modelo/texto';
-import { soVer, titulo } from './partes';
+import { soVer, titulo, travaDoFoco } from './partes';
 
 const PISOS = [
   ['p', 'Porcelanato claro'],
@@ -10,17 +10,17 @@ const PISOS = [
   ['n', 'Madeira escura'],
   ['q', 'Cimento queimado'],
 ];
-/** Módulo Pintura: tintas das paredes e piso. É decoração, muda de versão para versão. */
+/** Módulo Pintura: tintas das paredes e piso. É decoração, muda de cômodo para cômodo. */
 export function painelPintura(): string {
   const { tinta, ambito, edita, pintado } = e;
-  const { acab, piso } = versao();
+  const { acab, piso } = casa();
   const F = faces(e.G);
   const usadas = (id: string) => [
     ...new Set(F.filter((f) => f.comodo === id).map((f) => tintaDaFace(acab, f.dono, f.comodo))),
   ];
   return (
     titulo('Pintura', edita ? 'Escolha a tinta e clique na parede, no 3D ou na planta.' : '') +
-    (edita ? '' : soVer) +
+    (edita ? travaDoFoco() : soVer) +
     `<div class="ed"><div class="sw">${TINTAS.map(
       ([v, n]) =>
         `<button data-tinta="${v}" aria-label="${n}" title="${n}" aria-pressed="${v === tinta}" class="${v === 'k' ? 'cimento' : ''}" style="background-color:${corDaTinta(v)}"></button>`,
@@ -38,8 +38,14 @@ export function painelPintura(): string {
         return `<div class="li"><span>${esc(c.nome)}</span><span class="tintas">${cores}<button class="ed" data-pinta="${esc(c.id)}" aria-label="Pintar ${esc(c.nome)}">Pintar</button></span></div>`;
       })
       .join('')}` +
-    `<h3>Piso</h3><label>Quartos, sala e circulação<select id="piso" ${edita ? '' : 'disabled'}>${PISOS.map(
-      ([k, n]) => `<option value="${k}" ${piso === k ? 'selected' : ''}>${n}</option>`,
-    ).join('')}</select></label>`
+    `<h3>Piso</h3>${e.G.comodos
+      .filter((c) => !['banheiro', 'cozinha', 'varanda', 'servico'].includes(c.tipo))
+      .map(
+        (c) =>
+          `<label>${esc(c.nome)}<select data-piso="${esc(c.id)}" ${edita ? '' : 'disabled'}>${PISOS.map(
+            ([k, n]) => `<option value="${k}" ${piso[c.id] === k ? 'selected' : ''}>${n}</option>`,
+          ).join('')}</select></label>`,
+      )
+      .join('')}`
   );
 }

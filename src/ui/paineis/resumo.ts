@@ -1,5 +1,5 @@
 import { T, divisoes, ehArmario, lmBase, moduloDe, rodape, wattsBase, type ModuloPeca } from '../../catalogo';
-import { e, itens, planta, versao } from '../../estado/loja';
+import { e, itens, casa, planta } from '../../estado/loja';
 import { base } from '../../geometria';
 import { descreverArmario } from '../../modelo/marcenaria';
 import { dec, esc, num } from '../../modelo/texto';
@@ -61,7 +61,7 @@ export const linhas = (): string[][] => [
   ...itens().map((i) => {
     const q = T[i.t]!,
       z = base(i, itens(), planta().fixos),
-      c = versao().circuitos.find((c) => c.id === i.ci);
+      c = casa().circuitos.find((c) => c.id === i.ci);
     return [
       { moveis: 'Móvel', luz: 'Luminária', eletrica: 'Elétrica' }[q.mod as 'moveis' | 'luz' | 'eletrica'],
       e.G.comodo(i.x, i.y)?.nome || '',

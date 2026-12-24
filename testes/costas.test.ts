@@ -5,7 +5,7 @@ import { derivar } from '../src/geometria';
 import { plantaIncluida } from '../src/plantas';
 
 const G = derivar(plantaIncluida('apartamento-com-sacada'));
-const E: EstadoCena = { G, itens: [], noite: false, piso: 'c' };
+const E: EstadoCena = { G, itens: [], noite: false, piso: {} };
 /** câmera ao sul: o que olha para o norte aparece de costas */
 const longe = (_: number, y: number) => y < -0.02;
 

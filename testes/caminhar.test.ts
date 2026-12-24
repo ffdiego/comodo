@@ -3,9 +3,10 @@ import { CameraPessoa } from '../src/cena/camera';
 import { CORPO, andar, derivar, distancia, entrada, obstaculos } from '../src/geometria';
 import type { Ponto, Ponto3 } from '../src/modelo/tipos';
 import { plantaIncluida } from '../src/plantas';
+import { itensDoEstilo } from './exemplo';
 
 const planta = plantaIncluida('apartamento-com-sacada');
-const itens = planta.decoracaoPadrao!.itens;
+const itens = itensDoEstilo('industrial');
 const G = derivar(planta);
 const vazia = obstaculos(G, []);
 const ir = (p: Ponto, dx: number, dy: number) => andar(p, dx, dy, vazia);

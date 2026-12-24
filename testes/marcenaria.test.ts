@@ -19,6 +19,7 @@ import {
 import { limparDecoracao } from '../src/modelo/validacao';
 import type { Item, Peca } from '../src/modelo/tipos';
 import { plantaIncluida } from '../src/plantas';
+import { itensDoEstilo } from './exemplo';
 
 const soma = (L: number[]) => L.reduce((a, b) => a + b, 0);
 
@@ -74,7 +75,7 @@ describe('divisórias do armário', () => {
 describe('cozinha da decoração padrão', () => {
   const p = plantaIncluida('apartamento-com-sacada');
   const G = derivar(p);
-  const itens = p.decoracaoPadrao!.itens;
+  const itens = itensDoEstilo('industrial');
   const faixa =
     (L: Item[]) =>
     (i: Peca): Faixa => {

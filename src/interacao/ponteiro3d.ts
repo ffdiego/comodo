@@ -1,7 +1,8 @@
 import { editavel, encaixar, temAltura } from '../acoes/pecas';
+import { focar } from '../acoes/decoracoes';
 import { pintarClique } from '../acoes/pintura';
 import { fotografar, guardar, mudou, type Foto } from '../estado/historico';
-import { atualizar, e, faixa, limiteDeAltura } from '../estado/loja';
+import { atualizar, e, faixa, limiteDeAltura, mexivel } from '../estado/loja';
 import type { Item, Ponto, Ponto3 } from '../modelo/tipos';
 import { conferirTudo } from '../ui/tela';
 import { camera as isometrica, cameraCorte, cena, cv, desenharVistas, naTela, pararVoo } from '../ui/vistas';
@@ -74,7 +75,7 @@ export function ligarPonteiro3d(): void {
     const desliza = !!corte || ev.shiftKey || ev.button > 0;
     const { clientX: x, clientY: y } = ev;
     // só arrasta a peça já selecionada; as outras deixam girar a câmera
-    if (i && i.id === e.sel && e.edita && !naPlanta && !ev.shiftKey && ev.button === 0) {
+    if (i && i.id === e.sel && mexivel(i as Item) && !naPlanta && !ev.shiftKey && ev.button === 0) {
       if (corte) {
         const [z] = faixa(i);
         gesto = { tipo: 'peca', x, y, peca: i as Item, z, dx: i.x, dy: i.y, foto: fotografar(), mexeu: false };
@@ -152,6 +153,7 @@ export function ligarPonteiro3d(): void {
         c.pedir(false);
         return pintarClique(face, chao);
       }
+      if (e.modo === 'estilo' && !e.foco && !naTela().corte) return focar(e.G.em(...c.noPlano(ev, 0))?.id ?? '');
       // clicar de novo na peça selecionada tira a seleção
       e.sel = g.tipo === 'camera' && g.id !== e.sel ? g.id : null;
       return atualizar();

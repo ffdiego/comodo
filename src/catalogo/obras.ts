@@ -22,9 +22,16 @@ export const OBRAS: Obra[] = [
   { id: 'esqui', nome: 'Salto de esqui (1931)', prop: 498 / 346 },
   { id: 'primeiro-de-maio', nome: '1º de Maio (1919)', prop: 481 / 644 },
   { id: 'uni-vos', nome: 'Proletários, uni-vos (1919)', prop: 498 / 314 },
+  { id: 'thrash', nome: 'Noite do thrash', prop: 3 / 4 },
+  { id: 'volume', nome: 'Volume 11', prop: 1 },
+  { id: 'riff', nome: 'Riff', prop: 3 / 4 },
+  { id: 'bug', nome: 'O ataque do bug gigante', prop: 2 / 3 },
+  { id: 'meia-noite', nome: 'Sessão da meia-noite', prop: 2 / 3 },
+  { id: 'rolo', nome: 'Rolo de filme', prop: 1 },
 ];
 /** O atlas é uma textura só, dividida em casas quadradas. */
-export const COLUNAS = 4;
+// 8 por 4: a textura precisa ter lados que sejam potência de 2
+export const COLUNAS = 8;
 export const LINHAS = 4;
 
 /** Parte do atlas [u0, v0, u1, v1] que preenche um quadro com esta proporção, sem esticar a imagem. */

@@ -141,7 +141,56 @@ export const luminarias: Record<string, Modelo> = {
     const u = Math.min((2 * w) / 12, h / 11);
     blocos(b, XICARA, { x: c, v: '#fff1d6' }, [-6 * u, 0], u, [-d + 1, d], 5);
   },
+  neonr: (b, w, d, h, c) => {
+    const u = Math.min((2 * w) / 7, h / 11);
+    blocos(b, RAIO, { x: c }, [-3.5 * u, 0], u, [-d + 1, d], 5);
+  },
+  marq: (b, w, d, h, c) => {
+    // caixa de luz de cinema, com lâmpadas na borda
+    b.cx(-w, w, -d, d - 1, 0, h, c);
+    b.cx(-w + 3, w - 3, d - 1, d - 0.6, 3, h - 3, '#fff0cf', 4);
+    const u = Math.min((2 * w - 12) / 17, (h - 9) / 5);
+    blocos(b, CINE, { x: '#b3261e' }, [-8.5 * u, (h - 5 * u) / 2], u, [d - 0.6, d], 5);
+    const n = Math.round(w / 3.5);
+    for (let k = 0; k <= n; k++)
+      for (const z of [1.5, h - 1.5])
+        b.cx(-w + 1 + ((2 * w - 3) * k) / n, -w + 2 + ((2 * w - 3) * k) / n, d - 1, d, z - 0.6, z + 0.6, '#ffc777', 4);
+  },
+  refl: (b, w, d, h, c) => {
+    // refletor de estúdio, com abas, em um tripé de madeira
+    for (const a of [90, 210, 330]) {
+      const [x, y] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
+      for (const s of [-1, 1])
+        b.qd(
+          [x * w * 0.95 - y * 1.6, y * d * 0.95 + x * 1.6, 0],
+          [x * w * 0.95 + y * 1.6, y * d * 0.95 - x * 1.6, 0],
+          [y * 1.6, -x * 1.6, h * 0.76],
+          [-y * 1.6, x * 1.6, h * 0.76],
+          [x * s, y * s, 0.3],
+          '#7d5236',
+        );
+    }
+    b.ci(0, 0, h * 0.7, h * 0.82, 2, 2, K);
+    b.cx(-11, 11, -9, 10, h * 0.82, h, c);
+    b.cx(-9, 9, 10, 10.6, h * 0.835, h * 0.985, '#ffd9a0', 4);
+    for (const s of [-1, 1]) b.cx(s * 13 - 0.6, s * 13 + 0.6, 9, 19, h * 0.83, h * 0.99, K);
+    b.cx(-12, 12, 9, 18, h, h + 1, K);
+  },
 };
+const RAIO = [
+  '...xxx.',
+  '..xxx..',
+  '..xx...',
+  '.xxx...',
+  '.xxxxx.',
+  '...xxx.',
+  '...xx..',
+  '..xx...',
+  '..x....',
+  '.xx....',
+  '.x.....',
+];
+const CINE = ['xxx.xxx.x...x.xxx', 'x....x..xx..x.x..', 'x....x..x.x.x.xx.', 'x....x..x..xx.x..', 'xxx.xxx.x...x.xxx'];
 /** Letreiro com os sinais </> em blocos. */
 const CODIGO = [
   '...x......x.x....',

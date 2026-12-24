@@ -1,4 +1,4 @@
-import { PISO, T, cor, corDaTinta, temSinal, tintaDaFace } from '../catalogo';
+import { PISO, PISOS, T, cor, corDaTinta, temSinal, tintaDaFace } from '../catalogo';
 import { bb, faces, folgas, pontas, poly, trocadas, type Geometria } from '../geometria';
 import { esc } from '../modelo/texto';
 import { retaDoCorte } from '../geometria';
@@ -12,7 +12,8 @@ export interface Estado2D {
   sel: string | null;
   modo: Modulo;
   noite: boolean;
-  piso: Piso;
+  /** piso de cada cômodo */
+  piso: Record<string, Piso>;
   acab?: Record<string, string>;
   /** peças com aviso */
   alerta?: Set<string>;
@@ -30,17 +31,20 @@ export interface Estado2D {
 /** Conteúdo do SVG da planta. k = cm por pixel, para textos e linhas manterem o tamanho na tela. */
 export function desenhar(E: Estado2D, k: number): string {
   const { G, itens, sel, modo, noite, piso, acab = {}, alerta, medida, rascunho, cortes = [], corte, puxar } = E,
-    P = G.P,
-    f = PISO[piso] || PISO.p!,
-    [fw, fh] = piso === 'p' || !piso ? [60, 60] : piso === 'q' ? [400, 400] : [120, 18];
+    P = G.P;
+  const padraoPiso = (p: string) => {
+    const f = PISO[p]!;
+    const [l, a] = p === 'p' ? [60, 60] : p === 'q' ? [400, 400] : [120, 18];
+    return `<pattern id="fl-${p}" width="${l}" height="${a * 2}" patternUnits="userSpaceOnUse"><rect width="${l}" height="${a * 2}" fill="${f[0]}"/><path d="M0 0H${l}M0 ${a}H${l}M0 0V${a}M${l / 2} ${a}V${a * 2}" stroke="${f[1]}" fill="none"/></pattern>`;
+  };
   const pol = (p: Poligono, a: string) =>
       `<polygon points="${p.map((q) => q.map((v) => +v.toFixed(1)).join()).join(' ')}" ${a}/>`,
     tx = (x: number, y: number, s: string, z: number, a = '') =>
       `<text x="${x}" y="${y}" font-size="${z * k}" text-anchor="middle" dominant-baseline="middle" ${a}>${esc(s)}</text>`;
   const marca = (id: string) => (id === sel ? ` data-sel="1"` : '');
-  let s = `<defs><pattern id="fl" width="${fw}" height="${fh * 2}" patternUnits="userSpaceOnUse"><rect width="${fw}" height="${fh * 2}" fill="${f[0]}"/><path d="M0 0H${fw}M0 ${fh}H${fw}M0 0V${fh}M${fw / 2} ${fh}V${fh * 2}" stroke="${f[1]}" fill="none"/></pattern><pattern id="ti" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#eef1f8"/><path d="M0 0H30M0 0V30" stroke="#d3d9e8" fill="none"/></pattern><pattern id="ha" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#2447c6" stroke-opacity=".5" stroke-width="1.6"/></pattern><pattern id="gr" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 0H50M0 0V50" stroke="#fff" stroke-opacity=".13" fill="none" vector-effect="non-scaling-stroke"/></pattern></defs><rect x="-3000" y="-3000" width="7000" height="7000" fill="url(#gr)"/>`;
+  let s = `<defs>${PISOS.map(padraoPiso).join('')}<pattern id="ti" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#eef1f8"/><path d="M0 0H30M0 0V30" stroke="#d3d9e8" fill="none"/></pattern><pattern id="ha" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#2447c6" stroke-opacity=".5" stroke-width="1.6"/></pattern><pattern id="gr" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 0H50M0 0V50" stroke="#fff" stroke-opacity=".13" fill="none" vector-effect="non-scaling-stroke"/></pattern></defs><rect x="-3000" y="-3000" width="7000" height="7000" fill="url(#gr)"/>`;
   for (const r of G.comodos) {
-    const u = ['banheiro', 'cozinha', 'varanda', 'servico'].includes(r.tipo) ? 'ti' : 'fl';
+    const u = ['banheiro', 'cozinha', 'varanda', 'servico'].includes(r.tipo) ? 'ti' : `fl-${piso[r.id] ?? 'p'}`;
     s +=
       `<g data-el="${esc(r.id)}"${marca(r.id)}>` +
       r.areas

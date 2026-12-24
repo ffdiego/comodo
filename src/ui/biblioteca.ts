@@ -1,20 +1,15 @@
 import {
   abrirPlanta,
   adicionarPlanta,
-  definirPadrao,
-  duplicarVersao,
   excluirPlanta,
-  excluirVersao,
   importarArquivo,
   importarTexto,
-  novaDaPadrao,
   plantaVazia,
   podeExcluirPlanta,
-  tirarPadrao,
-} from '../acoes/versoes';
+} from '../acoes/plantas';
+import { estiloAtual, estilosDaCasa } from '../acoes/decoracoes';
 import { baixar } from '../armazenamento/baixar';
-import { editar } from '../estado/historico';
-import { atualizar, e, planta, versao, versoesEmOrdem } from '../estado/loja';
+import { atualizar, casa, e, planta } from '../estado/loja';
 import { comDecoracaoPadrao, escreverPlanta, nomeDoArquivo, type Leitura } from '../modelo/arquivo';
 import { esc } from '../modelo/texto';
 import { $, alvo, confirmar, html, recado } from './dom';
@@ -23,15 +18,11 @@ const caixa = $('menucx');
 const contar = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 function conteudo(): string {
-  const v = versao();
-  const p = planta();
-  const todas = versoesEmOrdem();
-  const padrao = p.decoracaoPadrao;
   const plantas = Object.entries(e.dados.plantas)
     .map(([id, q]) => {
-      const n = todas.filter(([, x]) => x.planta === id).length;
-      const nota = `${contar(n, 'versão', 'versões')}${q.decoracaoPadrao ? ', com decoração padrão' : ''}`;
-      return `<div class="li"><button class="n" data-planta="${esc(id)}" aria-current="${id === v.planta}">${esc(q.nome)}<small>${nota}</small></button><span>${id === v.planta ? 'Aberta' : ''}</span></div>`;
+      const n = Object.values(e.dados.decoracoes).filter((m) => m.planta === id && m.comodo).length;
+      const nota = `${contar(q.comodos.length, 'cômodo', 'cômodos')}${n ? `, ${contar(n, 'decoração sua', 'decorações suas')}` : ''}`;
+      return `<div class="li"><button class="n" data-planta="${esc(id)}" aria-current="${id === e.planta}">${esc(q.nome)}<small>${nota}</small></button><span>${id === e.planta ? 'Aberta' : ''}</span></div>`;
     })
     .join('');
   const exportar =
@@ -40,15 +31,7 @@ function conteudo(): string {
   if (!e.edita)
     return `<h2>Plantas</h2><div class="lib">${plantas}</div>${exportar}<p class="nota">Toque em Editar para importar ou mudar.</p>`;
   return (
-    `<h2>Versão aberta</h2><p class="nota">Cada versão é uma decoração em cima da mesma planta.</p>` +
-    `<label>Nome<input id="vn" maxlength="60" value="${esc(v.nome)}"></label>` +
-    `<div class="bt"><button id="vdup" class="forte">Duplicar</button><button id="vdel" class="risco" ${todas.length < 2 ? 'disabled' : ''}>Excluir versão</button></div>` +
-    `<h3>Decoração padrão</h3><p class="nota">${
-      padrao
-        ? `Toda versão nova desta planta começa com “${esc(padrao.nome ?? 'Decoração padrão')}”: ${contar(padrao.itens.length, 'item', 'itens')}.`
-        : 'Esta planta ainda não tem. Versões novas começam sem móveis.'
-    }</p><div class="bt"><button id="dusar">Usar a versão aberta como padrão</button><button id="dnova">${padrao ? 'Nova versão a partir da padrão' : 'Nova versão sem móveis'}</button>${padrao ? '<button id="dtira" class="risco">Tirar a padrão</button>' : ''}</div>` +
-    `<h3>Plantas</h3><div class="lib">${plantas}</div>` +
+    `<h2>Plantas</h2><div class="lib">${plantas}</div>` +
     `<div class="bt"><button id="pimporta" class="forte">Importar planta de um arquivo</button><button id="pnova">Desenhar uma nova</button>${podeExcluirPlanta() ? '<button id="pdel" class="risco">Excluir a planta aberta</button>' : ''}</div>` +
     `<p class="nota">Você também pode arrastar o arquivo para a tela.</p><p class="erro" id="perro" role="alert"></p>` +
     `<details id="dcola"><summary>Colar a planta em texto</summary><textarea id="pcola" rows="5" aria-label="Planta em JSON"></textarea><div class="bt"><button id="pcolar">Importar o texto</button></div></details>` +
@@ -77,8 +60,10 @@ function resultado(r: Leitura): void {
 const receber = async (f: File) => resultado(await importarArquivo(f));
 
 async function exportar(b: HTMLElement, comDecoracao: boolean): Promise<void> {
-  const { decoracaoPadrao: _, ...base } = planta();
-  const p = comDecoracao ? comDecoracaoPadrao(base, versao(), versao().nome) : base;
+  // a coleção é deste aplicativo; o arquivo leva a decoração inteira dentro dele
+  const { decoracaoPadrao: _, colecao: __, ...base } = planta();
+  const nome = estilosDaCasa().find(([s]) => s === estiloAtual())?.[1] ?? 'Minha decoração';
+  const p = comDecoracao ? comDecoracaoPadrao(base, casa(), nome) : base;
   if (!(await baixar(nomeDoArquivo(p), escreverPlanta(p), 'application/json'))) recado(b, 'Não consegui baixar');
 }
 function desenharNova(): void {
@@ -94,17 +79,10 @@ const fecharE = (f: () => void) => () => {
   abrirMenu(false);
 };
 const BOTOES: Record<string, (b: HTMLButtonElement) => void> = {
-  vdup: fecharE(duplicarVersao),
-  vdel: (b) => {
-    if (confirmar(b, 'Clique de novo para excluir')) fecharE(excluirVersao)();
-  },
-  dusar: definirPadrao,
-  dnova: fecharE(novaDaPadrao),
-  dtira: tirarPadrao,
   pimporta: () => $('arquivo').click(),
   pnova: desenharNova,
   pdel: (b) => {
-    if (confirmar(b, 'Exclui também as versões dela. Clique de novo')) fecharE(excluirPlanta)();
+    if (confirmar(b, 'Exclui também as decorações dela. Clique de novo')) fecharE(excluirPlanta)();
   },
   pcolar: () => resultado(importarTexto($<HTMLTextAreaElement>('pcola').value)),
 };
@@ -120,10 +98,6 @@ export function ligarBiblioteca(): void {
     if (b.dataset.planta) fecharE(() => abrirPlanta(b.dataset.planta!))();
     else if (b.dataset.exp) void exportar(b, b.dataset.exp === 'tudo');
     else BOTOES[b.id]?.(b);
-  });
-  caixa.addEventListener('input', (ev) => {
-    const t = ev.target as HTMLInputElement;
-    if (t.id === 'vn' && t.value.trim()) editar(() => (versao().nome = t.value), 'vn');
   });
   const arquivo = $<HTMLInputElement>('arquivo');
   arquivo.addEventListener('change', () => {

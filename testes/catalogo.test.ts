@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { COLUNAS } from '../src/catalogo/obras';
 import { CLASSES, M, OBRAS, T, recorteDaObra } from '../src/catalogo';
 import type { Pincel } from '../src/catalogo/modelos';
 import { criar } from '../src/acoes/criar';
@@ -34,8 +35,8 @@ test('o recorte fica dentro da casa da obra no atlas', () => {
   for (const [k, o] of OBRAS.entries())
     for (const p of [0.3, 1, 3]) {
       const [a, b, c, d] = recorteDaObra(o.id, p);
-      expect(a).toBeGreaterThanOrEqual((k % 4) / 4);
-      expect(c).toBeLessThanOrEqual(((k % 4) + 1) / 4);
+      expect(a).toBeGreaterThanOrEqual((k % COLUNAS) / COLUNAS);
+      expect(c).toBeLessThanOrEqual(((k % COLUNAS) + 1) / COLUNAS);
       expect(b).toBeLessThan(d);
       expect(a).toBeLessThan(c);
     }

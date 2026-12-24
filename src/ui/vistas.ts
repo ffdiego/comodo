@@ -1,13 +1,15 @@
 import { CameraCorte, CameraIsometrica, CameraPessoa } from '../cena/camera';
 import { Cena } from '../cena/cena';
 import { T } from '../catalogo';
-import { acharCorte, acharItem, cortes, e, faixa, itens, versao } from '../estado/loja';
+import { acharCorte, acharItem, cortes, e, faixa, casa, itens, mexivel } from '../estado/loja';
 import { editavel } from '../acoes/pecas';
 import { cortar, isolar, type Visao } from '../geometria';
+import { figura } from '../geometria';
 import type { Caixa, Ponto, Ponto3 } from '../modelo/tipos';
 import { desenharCorte } from '../planta2d/corte';
 import { desenhar } from '../planta2d/desenhar';
 import { $ } from './dom';
+import { giroDe } from './giro';
 
 export const svg = document.getElementById('svg') as unknown as SVGSVGElement;
 export const cv = $<HTMLCanvasElement>('iso');
@@ -23,7 +25,10 @@ export const visao2d = (): Visao => isolar(e.G, itens(), e.foco, e.sel);
 export function visao3d(): Visao {
   if (e.andando) return { G: e.G, itens: itens(), soLuz: [] };
   const c = acharCorte(e.corte);
-  return c ? cortar(e.G, itens(), c) : visao2d();
+  const v = c ? cortar(e.G, itens(), c) : visao2d();
+  if (!e.pessoa) return v;
+  const quem = figura(v.G, v.itens);
+  return quem ? { ...v, itens: [...v.itens, quem] } : v;
 }
 /** Última vista desenhada, para o que é clicado nela. */
 let mostrada: Visao = { G: e.G, itens: [], soLuz: [] };
@@ -80,7 +85,7 @@ export const centro2d = (): Ponto => [janela.v[0] + janela.v[2] / 2, janela.v[1]
 /** Redesenha as duas vistas. refaz = algo além da câmera mudou. */
 export function desenharVistas(refaz = true): void {
   const { sel, modo, noite, vista } = e;
-  const { piso, acab } = versao();
+  const { piso, acab } = casa();
   if (vista !== '3d') {
     const v = visao2d();
     svg.setAttribute('viewBox', janela.v.join(' '));
@@ -98,7 +103,7 @@ export function desenharVistas(refaz = true): void {
           acab,
           alerta: new Set(e.avisos.map((a) => a[0])),
           medida: e.medida,
-          puxar: e.edita && editavel(acharItem(sel)),
+          puxar: mexivel(acharItem(sel)) && editavel(acharItem(sel)),
           rascunho: e.rascunho && { t: e.ferramenta, p: e.rascunho },
         },
         1 / escala2d(),
@@ -153,10 +158,14 @@ export function enquadrar(jaNoLugar = true): void {
   const w = k[2] - k[0];
   const h = k[3] - k[1];
   janela.v = [k[0] - 25, k[1] - 25, w + 50, h + 50];
-  const ct: Ponto3 = [(k[0] + k[2]) / 2, (k[1] + k[3]) / 2, c ? 90 : 115];
-  const span = Math.max(300, (w + h) * (c ? 0.86 : 0.735));
-  if (jaNoLugar) Object.assign(camera, { ct, span });
-  else voar(camera.az, camera.el, ct, span);
+  const ct: Ponto3 = [(k[0] + k[2]) / 2, (k[1] + k[3]) / 2, c ? e.G.H / 2 - 6 : 115];
+  // o cômodo inteiro, com as paredes do fundo
+  const alto = (w + h) * 0.41 + e.G.H * 0.82 + 25;
+  const span = c ? Math.max((w + h) * 0.72 + 30, alto / camera.proporcao) : (w + h) * 0.735;
+  if (jaNoLugar) return void Object.assign(camera, { ct, span });
+  // pelo caminho mais curto até o lado de onde o cômodo aparece melhor
+  const falta = ((((giroDe(e.foco) - camera.az) % 360) + 540) % 360) - 180;
+  voar(camera.az + falta, camera.el, ct, span);
 }
 export const girar = (): void =>
   voar((Math.round((camera.az - 45) / 90) + 1) * 90 + 45, camera.el, [...camera.ct], camera.span);

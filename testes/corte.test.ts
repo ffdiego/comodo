@@ -3,9 +3,10 @@ import { cortar, derivar, isolar } from '../src/geometria';
 import { escreverPlanta, lerPlanta } from '../src/modelo/arquivo';
 import type { Corte } from '../src/modelo/tipos';
 import { plantaIncluida } from '../src/plantas';
+import { itensDoEstilo } from './exemplo';
 
 const planta = plantaIncluida('apartamento-com-sacada');
-const itens = planta.decoracaoPadrao!.itens;
+const itens = itensDoEstilo('industrial');
 const G = derivar(planta);
 const sala = G.comodos.find((c) => c.nome === 'Sala')!;
 const corte = (x1: number, y1: number, x2: number, y2: number, lado = 1): Corte => ({

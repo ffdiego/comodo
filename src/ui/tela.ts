@@ -4,11 +4,12 @@ import { comodoDaPeca, conferir } from '../geometria';
 import { editavel } from '../acoes/pecas';
 import { escolherCorte } from '../acoes/cortes';
 import { pegarFerramenta } from '../acoes/ferramentas';
-import { abrirVersao } from '../acoes/versoes';
+import { aplicarEstilo, editarCopia, estiloAtual, estilosDaCasa, focar } from '../acoes/decoracoes';
 import { desfazer, podeDesfazer, podeRefazer, refazer } from '../estado/historico';
 import {
   acharCorte,
   acharItem,
+  casa,
   cortes,
   atualizar,
   e,
@@ -16,14 +17,13 @@ import {
   itens,
   limparFerramentas,
   planta,
-  versao,
-  versoesEmOrdem,
   type Vista,
 } from '../estado/loja';
 import { esc } from '../modelo/texto';
 import type { Aviso, Modulo } from '../modelo/tipos';
 import { atualizarMenu } from './biblioteca';
 import { $, alvo, html } from './dom';
+import { recadoTrava } from './trava';
 import { mostrarInspetor } from './inspetor';
 import { mostrarPainel } from './paineis';
 import { DICAS, MODULOS } from './rotulos';
@@ -41,7 +41,7 @@ export function conferirTudo(): void {
       .map((c) => ['', c.nome + ' está sem luminária (mostro uma luz provisória)']);
   e.avisos =
     modo === 'eletrica'
-      ? conferirEletrica(G, itens(), versao().circuitos)
+      ? conferirEletrica(G, itens(), casa().circuitos)
       : modo === 'luz'
         ? semLuz()
         : modo === 'moveis'
@@ -79,15 +79,9 @@ export function tela(): void {
   document.body.classList.toggle('ver', !e.edita);
   // barra do alto
   $('titulo').textContent = planta().nome || 'Planta';
-  const repetidas = Object.keys(e.dados.plantas).length > 1;
-  escolha(
-    'versao',
-    versoesEmOrdem().map(([k, v]) => [
-      k,
-      repetidas ? `${v.nome} (${e.dados.plantas[v.planta]?.nome ?? 'planta'})` : v.nome,
-    ]),
-    e.atual,
-  );
+  const estilo = estiloAtual();
+  const opcoes = estilosDaCasa();
+  escolha('estilo', estilo ? opcoes : [['', 'Misturada'], ...opcoes], estilo);
   $<HTMLButtonElement>('undo').disabled = !podeDesfazer();
   $<HTMLButtonElement>('redo').disabled = !podeRefazer();
   $('editar').hidden = !pequeno.matches;
@@ -105,6 +99,8 @@ export function tela(): void {
     b.setAttribute('aria-pressed', String(b.dataset.v === vista));
   apertado('noite', e.noite);
   apertado('muros', e.inteiras);
+  apertado('pessoa', e.pessoa);
+  $('pessoa').hidden = vista === '2d' || e.andando;
   apertado('medir', !!e.medida);
   apertado('andar', e.andando);
   $('andar').textContent = e.andando ? 'Sair do passeio' : 'Andar';
@@ -127,6 +123,9 @@ export function tela(): void {
   $('fechacorte').hidden = !corte;
   $('fechacorte').textContent = corte ? `${corte.nome}  ✕` : '';
   // vistas
+  const travado = e.G.comodos.find((c) => c.id === e.trava);
+  $('trava').hidden = !travado;
+  html($('trava'), travado ? recadoTrava(travado.id) : '');
   svg.classList.toggle('mira', !!(e.ferramenta || e.medida) || (modo === 'pintura' && e.edita));
   $('iso').classList.toggle('mira', modo === 'pintura' && e.edita);
   $('dica').textContent = e.medida ? 'Clique em dois pontos para medir.' : e.ferramenta ? DICAS[e.ferramenta] : '';
@@ -144,6 +143,7 @@ export function ligarTela(): void {
     if (!b) return;
     e.modo = b.dataset.m as Modulo;
     e.sel = null;
+    e.trava = null;
     limparFerramentas();
     if (e.modo === 'planta' && pequeno.matches && e.vista === '3d') e.vista = '2d';
     atualizar();
@@ -197,9 +197,7 @@ export function ligarTela(): void {
     atualizar();
   });
   $('foco').addEventListener('change', (ev) => {
-    e.foco = (ev.target as HTMLSelectElement).value;
-    enquadrar(false);
-    atualizar();
+    focar((ev.target as HTMLSelectElement).value);
   });
   $('corte').addEventListener('change', (ev) => {
     const v = (ev.target as HTMLSelectElement).value;
@@ -207,7 +205,20 @@ export function ligarTela(): void {
     else escolherCorte(v);
   });
   clique('fechacorte', () => escolherCorte(''));
-  $('versao').addEventListener('change', (ev) => abrirVersao((ev.target as HTMLSelectElement).value));
+  $('estilo').addEventListener('change', (ev) => aplicarEstilo((ev.target as HTMLSelectElement).value));
+  // o botão de criar uma cópia aparece em mais de um lugar
+  document.addEventListener('click', (ev) => {
+    const b = alvo(ev, '[data-copiar],[data-destrava]');
+    if (b?.dataset.copiar) editarCopia(b.dataset.copiar);
+    else if (b) {
+      e.trava = null;
+      atualizar();
+    }
+  });
+  clique('pessoa', () => {
+    e.pessoa = !e.pessoa;
+    atualizar();
+  });
   pequeno.addEventListener('change', () => {
     e.edita = !pequeno.matches;
     if (pequeno.matches) {

@@ -40,7 +40,7 @@ export class CameraIsometrica implements Camera {
   span = 1115;
   avanco: Ponto = [0.01, 0];
   /** proporção usada para caber na altura */
-  constructor(private proporcao = 0.76) {}
+  constructor(readonly proporcao = 0.76) {}
 
   eixos() {
     return eixos(this.az, this.el);

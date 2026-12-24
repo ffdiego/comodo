@@ -3,7 +3,7 @@ import { RAD, bb, naParede, poly } from '../geometria';
 import { criar } from './criar';
 import { copia, novoId } from '../modelo/texto';
 import type { Caixa, Item, Peca, Ponto } from '../modelo/tipos';
-import { LISTAS, acharCorte, acharItem, acharParte, e, itens, planta, versao } from '../estado/loja';
+import { LISTAS, acharCorte, acharItem, acharParte, e, casa, itens, livre, planta } from '../estado/loja';
 import { editar } from '../estado/historico';
 import { excluirCorte } from './cortes';
 
@@ -78,7 +78,7 @@ export function esticar(i: Item, lado: 1 | -1, fixa: Ponto, p: Ponto): void {
 }
 
 function circuitoSugerido(i: Item): string {
-  const existe = (id: string) => (versao().circuitos.some((c) => c.id === id) ? id : '');
+  const existe = (id: string) => (casa().circuitos.some((c) => c.id === id) ? id : '');
   if (ehInterruptor(i)) return existe('c1');
   const c = e.G.comodo(i.x, i.y);
   if (!c) return '';
@@ -89,7 +89,7 @@ export function colocar(t: string, proprio = '', x?: number, y?: number): void {
   const m = e.dados.catalogo[proprio];
   const mod = moduloDe(t);
   if (x == null || y == null) {
-    const c = e.G.comodos.find((r) => r.id === e.foco) ?? e.G.comodos[0];
+    const c = e.G.comodos.find((r) => r.id === e.foco) ?? e.G.comodos.find((r) => livre(r.id)) ?? e.G.comodos[0];
     const k = e.G.caixa;
     [x, y] = c ? c.centro : [(k[0] + k[2]) / 2, (k[1] + k[3]) / 2];
   }
@@ -132,7 +132,7 @@ export function remover(): void {
   if (id && acharCorte(id)) return excluirCorte(id);
   if (acharItem(id))
     editar(() => {
-      versao().itens = itens().filter((i) => i.id !== id);
+      casa().itens = itens().filter((i) => i.id !== id);
       for (const i of itens()) if (i.cmd) i.cmd = i.cmd.filter((q) => q !== id);
       e.sel = null;
     });

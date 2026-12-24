@@ -95,9 +95,11 @@ export interface Planta {
   comodos: Comodo[];
   blocos: Bloco[];
   fixos: PecaFixa[];
-  /** vistas guardadas, valem para todas as versões */
+  /** vistas guardadas, valem para todas as decorações */
   cortes?: Corte[];
-  /** usada em toda versão nova desta planta */
+  /** pasta de decorações prontas do aplicativo que servem para esta planta */
+  colecao?: string;
+  /** decoração que veio junto com o arquivo */
   decoracaoPadrao?: DecoracaoPadrao;
 }
 export const FORMATO_PLANTA = 'planta-simples/1';
@@ -145,7 +147,8 @@ export interface Circuito {
 }
 export type Piso = 'p' | 'c' | 'n' | 'q';
 export interface Decoracao {
-  piso: Piso;
+  /** um piso para a casa toda, ou um por cômodo */
+  piso: Piso | Record<string, Piso>;
   /**
    * Pintura: 'k' (cimento queimado) ou #rrggbb. A chave é `parede@comodo`, o lado da parede que dá para o cômodo
    * (`parede@` é o lado de fora), ou só o id da parede, que vale para os dois lados.
@@ -157,7 +160,39 @@ export interface Decoracao {
 export interface DecoracaoPadrao extends Decoracao {
   nome?: string;
 }
-/** Uma decoração salva, ligada a uma planta base. */
+
+/** Decoração de um cômodo só. Na pintura, as chaves são sempre `parede@comodo`. */
+export interface DecoracaoComodo {
+  nome: string;
+  /** uma frase sobre o que ela tem de diferente */
+  nota?: string;
+  comodo: string;
+  piso: Piso;
+  acab: Record<string, string>;
+  itens: Item[];
+}
+/** Vem com a planta e não muda. O mesmo `estilo` em todos os cômodos vira uma opção para a casa toda. */
+export interface Pronta extends DecoracaoComodo {
+  id: string;
+  estilo: string;
+}
+/** Criada pela pessoa a partir de uma pronta. */
+export interface Minha extends DecoracaoComodo {
+  planta: string;
+  ord: number;
+  /** decoração de que ela partiu */
+  de?: string;
+}
+/** O que está montado em uma planta: a decoração de cada cômodo e os circuitos, que são da casa toda. */
+export interface Montagem {
+  comodos: Record<string, string>;
+  circuitos: Circuito[];
+}
+/** A casa inteira, juntando a decoração de cada cômodo. */
+export interface Casa extends Decoracao {
+  piso: Record<string, Piso>;
+}
+/** Formato antigo: uma decoração salva para a casa toda. Só é lida, para virar decorações por cômodo. */
 export interface Versao extends Decoracao {
   nome: string;
   ord: number;
@@ -175,11 +210,13 @@ export interface MovelProprio {
 }
 export interface Dados {
   plantas: Record<string, Planta>;
-  versoes: Record<string, Versao>;
+  /** por planta */
+  montagens: Record<string, Montagem>;
+  decoracoes: Record<string, Minha>;
   catalogo: Record<string, MovelProprio>;
 }
 export type Colecao = keyof Dados;
 
-export type Modulo = 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'resumo';
+export type Modulo = 'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'resumo';
 /** [id da peça, texto, id da abertura] */
 export type Aviso = [string, string, string?];

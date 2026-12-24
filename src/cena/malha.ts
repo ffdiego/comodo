@@ -1,4 +1,4 @@
-import { BRANCA, M, T, cor, corDaTinta, lmBase, recorteDaObra, spots, tintaDaFace } from '../catalogo';
+import { BRANCA, M, PISOS, T, cor, corDaTinta, lmBase, recorteDaObra, spots, tintaDaFace } from '../catalogo';
 import type { Pincel } from '../catalogo/modelos';
 import {
   FOLGA_BLOCO,
@@ -21,7 +21,8 @@ export interface EstadoCena {
   /** luminárias que clareiam mas não aparecem */
   soLuz?: Item[];
   noite: boolean;
-  piso: Piso;
+  /** piso de cada cômodo */
+  piso: Record<string, Piso>;
   sel?: string | null;
   acab?: Record<string, string>;
   modo?: Modulo;
@@ -190,7 +191,8 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
   if (G) {
     const H = G.H;
     zero();
-    // pisos
+    // pisos: no material 1 a cor leva qual é o piso
+    const pisoDe = (c: string) => [PISOS.indexOf(E.piso[c] ?? 'p'), 0, 0];
     for (const r of G.comodos) {
       const m = ['banheiro', 'cozinha', 'varanda', 'servico'].includes(r.tipo) ? 2 : 1;
       for (const a of r.areas) {
@@ -200,7 +202,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
           [a.x + a.l, a.y + a.p, 0],
           [a.x, a.y + a.p, 0],
           [0, 0, 1],
-          rgb('#e6e9f0'),
+          m === 1 ? pisoDe(r.id) : rgb('#e6e9f0'),
           m,
         );
         cx(a.x - 10, a.x + a.l + 10, a.y - 10, a.y + a.p + 10, -14, -0.6, '#8d92a8');
@@ -209,7 +211,14 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     for (const v of G.vaos)
       if (!['janela', 'guarda'].includes(v.ab.tipo)) {
         const [q0, q1, q2, q3] = v.poly.map((q): Ponto3 => [q[0], q[1], 0.05]) as [Ponto3, Ponto3, Ponto3, Ponto3];
-        face(q0, q1, q2, q3, [0, 0, 1], rgb('#cfc8bd'), v.ab.tipo === 'vao' ? 1 : 0);
+        face(
+          q0,
+          q1,
+          q2,
+          q3,
+          [0, 0, 1],
+          ...((v.ab.tipo === 'vao' ? [pisoDe(comodoEm(G, v.c, 20)), 1] : [rgb('#cfc8bd'), 0]) as [number[], number]),
+        );
       }
     const inteiras = paredes === 'inteiras' || paredes === 'dentro';
     const cheia = (p: Trecho) => inteiras || (p.fora && longe(...p.fora));
@@ -392,6 +401,16 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
         'vdiv',
         'boxv',
         'ripa',
+        'telap',
+        'guit',
+        'guitp',
+        'arara',
+        'escd',
+        'bici',
+        'rede',
+        'barm',
+        'carr',
+        'pegb',
       ].includes(i.t) &&
       i.w * i.d > 300;
     if (solido && OB.length / 4 < NB) {
@@ -443,11 +462,12 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
       luz(0, 0, i.t === 'palha' ? 6 : -3, i.t === 'palha' ? 0.4 : 1.5, 13000);
     } else if (i.t === 'sput') luz(0, 0, 4, 1.7, 14000);
     else if (i.t === 'arco') luz(w - 16, 0, h * 0.5, 2.6, 9500, [0, 0, -1], 0.12);
-    else if (i.t === 'neon' || i.t === 'neonc') {
+    else if (/^(neon|marq)/.test(i.t)) {
       luz(0, d + 8, h / 2, 0.55, 5000);
       brilho.length -= 4; // o halo esconderia o desenho
     } else if (i.t === 'plaf') luz(0, 0, -4, 1.7, 14000);
     else if (i.t === 'spot') luz(0, 0, -2, 4, 17000, [0, 0, -1], 0.74);
+    else if (i.t === 'refl') luz(0, 12, h - 12, 3, 10000, [0, 0.55, -0.83], 0.35);
     else if (i.t === 'stand') luz(0, 0, h - 8, 1.7, 11000);
     else if (i.t === 'lamp') luz(0, 0, h + 6, 1.05, 6500);
     else if (i.t === 'arand') {

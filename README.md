@@ -16,15 +16,22 @@ npm run build    # confere os tipos e gera a pasta dist/
 
 A pasta `dist/` é um site estático: serve em qualquer hospedagem.
 
-## Planta base, decoração e versão
+## Planta base e decorações
 
 - **Planta base**: o que não muda (paredes, aberturas, cômodos, shafts, louças). Vem de um arquivo `.planta.json`.
-- **Decoração**: piso, pintura, móveis, luminárias, pontos elétricos e circuitos.
-- **Versão**: uma decoração salva em cima de uma planta. Cada planta pode ter várias.
-- **Decoração padrão**: opcional, vai dentro do arquivo da planta. Toda versão nova daquela planta começa por ela.
+- **Decoração**: o que se põe em um cômodo: piso, pintura, móveis, luminárias e pontos elétricos.
+- **Pronta**: decoração que vem no aplicativo. Não muda. **Editar** cria uma cópia dela, que é da pessoa, só para aquele
+  cômodo.
+- **Montagem**: a decoração escolhida para cada cômodo. Cada planta tem uma.
+- **Estilo**: decorações prontas que combinam. Quando um estilo tem todos os cômodos, a barra de cima aplica na casa
+  toda de uma vez.
 
-No aplicativo, tudo isso fica em **Plantas e versões**: importar (escolhendo ou arrastando o arquivo), exportar só a
-planta ou a planta com a decoração aberta, desenhar uma do zero e escolher a decoração padrão.
+O módulo **Decoração** mostra as opções de cada cômodo. Em **Plantas** dá para importar (escolhendo ou arrastando o
+arquivo), exportar só a planta ou a planta com a decoração aberta e desenhar uma do zero. A decoração que vem dentro do
+arquivo de uma planta (`decoracaoPadrao`) aparece como mais um estilo dela.
+
+Quem usou o aplicativo quando as versões eram da casa toda não perde nada: elas são divididas por cômodo na primeira
+abertura (`src/modelo/migrar.ts`).
 
 ## O arquivo da planta
 
@@ -51,6 +58,8 @@ Medidas em centímetros, `x` para a direita e `y` para baixo. O exemplo completo
   "fixos": [{ "id": "f", "t": "fxlav", "n": "Lavatório", "x": 40, "y": 30, "r": 0, "w": 60, "d": 41 }],
   // opcional: vistas de frente, a partir de uma linha. "lado": -1 olha para o outro lado
   "cortes": [{ "id": "k", "nome": "Parede da TV", "x1": 0, "y1": 130, "x2": 300, "y2": 130, "lado": 1 }],
+  // opcional: nome do arquivo de decorações prontas que servem nesta planta
+  "colecao": "minha-casa",
   // opcional
   "decoracaoPadrao": { "nome": "Básica", "piso": "c", "acab": {}, "itens": [], "circuitos": [] },
 }
@@ -63,12 +72,12 @@ O arquivo é conferido na importação, e o que estiver errado aparece em portug
 
 Escolher um cômodo na barra mostra só ele, na planta e no 3D. Um corte é uma linha com nome: ela abre, no lugar do 3D,
 a vista de frente do que está entre a linha e a parede do fundo, nos cômodos que atravessa. Fora da casa, mostra a
-fachada. Os cortes ficam na planta base, então valem para todas as versões. Quem faz as duas coisas é
+fachada. Os cortes ficam na planta base, então valem para todas as decorações. Quem faz as duas coisas é
 [`src/geometria/recorte.ts`](src/geometria/recorte.ts), que devolve uma geometria menor para as mesmas vistas.
 
 ## Pintura
 
-O módulo **Pintura** é da decoração: cada versão tem a sua. Escolha a tinta e clique na parede, no 3D ou na planta, ou
+O módulo **Pintura** é da decoração de cada cômodo. Escolha a tinta e clique na parede, no 3D ou na planta, ou
 pinte o cômodo todo de uma vez. Cada lado da parede tem a sua cor, e uma parede que passa por vários cômodos muda de cor
 em cada um. Em `acab`, a chave é `parede@comodo` (`parede@` é o lado de fora); uma chave só com o id da parede vale para
 os dois lados. As tintas estão em [`src/catalogo/tintas.ts`](src/catalogo/tintas.ts).
@@ -80,6 +89,11 @@ janelas, portas fechadas, guarda-corpo e móveis com mais de 1,20 m barram; os b
 Com o módulo Pintura aberto, o clique pinta a parede da mira. No celular, arraste para olhar e use o círculo para andar.
 O movimento está em [`src/geometria/caminhar.ts`](src/geometria/caminhar.ts), e os controles, em
 [`src/interacao/andar.ts`](src/interacao/andar.ts).
+
+## Pessoa
+
+O botão **Pessoa** põe uma figura de 1,75 m na cena, para dar noção de tamanho. Ela senta na cadeira ou no sofá do cômodo
+aberto, ou fica em pé no lugar mais livre. É só para ver: não entra na decoração nem atrapalha os avisos.
 
 ## Marcenaria, pedra e vidro
 
@@ -97,7 +111,7 @@ Não são módulos à parte: são classes do catálogo de móveis, para não hav
 ## Estrutura
 
 ```
-plantas/            plantas base que já vêm no aplicativo
+plantas/            plantas base que já vêm no aplicativo, e as decorações prontas delas
 src/
   modelo/           tipos, validação e leitura dos arquivos. Não conhece a tela
   geometria/        paredes, cômodos, alcance da luz, encaixe, folgas e conflitos
@@ -107,7 +121,7 @@ src/
   planta2d/         planta em SVG
   estado/           dados abertos, histórico (desfazer) e gravação
   armazenamento/    onde os dados ficam: banco do Claude ou navegador
-  acoes/            o que a pessoa faz: colocar peça, abrir versão, importar planta
+  acoes/            o que a pessoa faz: colocar peça, aplicar decoração, importar planta
   interacao/        mouse, toque e teclado
   ui/               barra, painéis dos módulos, propriedades e biblioteca de plantas
   main.ts           liga tudo
@@ -120,9 +134,9 @@ testes/
 
 - **Incluir outra planta no aplicativo**: salve o arquivo em `plantas/nome.planta.json`. Os testes conferem se ela é
   válida. A que abre na primeira visita é `PLANTA_INICIAL`, em `src/plantas.ts`.
-- **Trazer mais estilos prontos**: ponha uma lista de decorações em `plantas/nome.estilos.json`, com o mesmo nome da
-  planta. Cada uma vira uma versão na primeira visita. O formato é o de `decoracaoPadrao`, e os testes conferem se tudo
-  cabe e se há tomada por perto.
+- **Trazer mais decorações prontas**: acrescente em `plantas/nome.decoracoes.json`, com o mesmo nome da planta. Cada uma
+  é de um cômodo e de um estilo; nas peças, o que faltar vale o do catálogo. Os testes conferem se tudo cabe, se há
+  tomada por perto e se dá para chegar à cadeira e à cama. O formato está em `src/prontas.ts`.
 - **Criar um móvel**: acrescente uma linha em `src/catalogo/pecas.ts` (tipo, nome, medidas) e o modelo 3D em
   `src/catalogo/modelos/`. Os modelos são funções que se ajustam às medidas.
 - **Criar um quadro**: ponha a imagem em `arte/` e siga o [arte/README.md](arte/README.md), que também guarda a origem de
