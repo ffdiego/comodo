@@ -67,6 +67,17 @@ const LOW = 42,
   ESQ = '#15171d';
 export const rgb = (h: string) => [1, 3, 5].map((k) => Math.pow(parseInt(h.slice(k, k + 2), 16) / 255, 2.2));
 
+/**
+ * Quadro, espelho ou letreiro visto por trás. A parede dele está baixa, então ele taparia o cômodo vizinho.
+ * A peça selecionada continua aparecendo.
+ */
+export function deCostas(E: EstadoCena, i: Item, longe: Longe): boolean {
+  const t = T[i.t];
+  if (!E.G || E.paredes === 'inteiras' || E.paredes === 'dentro' || i.id === E.sel) return false;
+  if (!t || !['moveis', 'luz'].includes(t.mod) || !t.f.includes('w') || i.d > 12) return false;
+  return (i.z ?? t.z) + (i.h || t.h) > LOW && longe(-Math.sin(i.r * RAD), Math.cos(i.r * RAD));
+}
+
 /** Monta os triângulos, as luzes e as caixas de sombra de uma cena. */
 export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha {
   const { G, itens, soLuz = [], sel, acab = {}, modo, paredes } = E,
@@ -393,7 +404,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     if (!k) k = 100 + (i.id === sel ? 1 : 0);
     if (i.id === sel) selId = k;
     lugar(i.x, i.y, z, i.r, k);
-    if (!oculta) M[i.t]!(b, w, d, h, cor(i.c ?? t.c), i);
+    if (!oculta && !deCostas(E, i, longe)) M[i.t]!(b, w, d, h, cor(i.c ?? t.c), i);
     if (t.mod === 'eletrica' && modo === 'eletrica') {
       // destaque do módulo elétrico
       const s = i.st === 'existe' ? '#37c978' : i.st === 'ok' ? '#ffd24a' : '#ff9d4d';
