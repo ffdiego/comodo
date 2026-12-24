@@ -4,7 +4,7 @@ import { sugerir, conferirEletrica } from '../src/eletrica';
 import { derivar } from '../src/geometria';
 import { comDecoracaoPadrao, escreverPlanta, lerPlanta, nomeDoArquivo } from '../src/modelo/arquivo';
 import type { Item, Planta } from '../src/modelo/tipos';
-import { PLANTAS_INCLUIDAS, plantaIncluida } from '../src/plantas';
+import { PLANTAS_INCLUIDAS, plantaIncluida, plantasQueFaltam } from '../src/plantas';
 
 const casa = (): Planta => ({
   formato: 'planta-simples/1',
@@ -99,4 +99,11 @@ test('a sugestão elétrica cobre o mínimo e não se repete', () => {
   expect(s.itens.length).toBeGreaterThanOrEqual(3);
   expect(sugerir(G, s.itens, s.circuitos, novo).itens).toHaveLength(0);
   expect(conferirEletrica(G, s.itens, s.circuitos).filter((a) => /tomada/i.test(a[1]))).toEqual([]);
+});
+test('a biblioteca oferece só as plantas do aplicativo que a pessoa não tem', () => {
+  const com = plantaIncluida('apartamento-com-sacada');
+  const ids = (tem: Record<string, Planta>) => plantasQueFaltam(tem).map(([id]) => id);
+  expect(ids({ casa: casa() })).toEqual(['apartamento-com-sacada', 'apartamento-sem-sacada']);
+  expect(ids({ 'apartamento-com-sacada': com })).toEqual(['apartamento-sem-sacada']);
+  expect(ids({ 'outro-nome': com })).toEqual(['apartamento-sem-sacada']); // cópia com outro id
 });

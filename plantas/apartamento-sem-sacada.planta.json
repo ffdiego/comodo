@@ -1,0 +1,70 @@
+{
+  "formato": "planta-simples/1",
+  "nome": "Apartamento sem sacada",
+  "colecao": "apartamento-sem-sacada",
+  "peDireito": 250,
+  "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições. O vão da sala é uma porta de vidro; sem área externa, pode ser janela.",
+  "paredes": [
+    {"id":"n2","nome":"Parede comprida da sala","x1":-80,"y1":-5,"x2":539,"y2":-5,"e":10},
+    {"id":"l1","nome":"Parede da entrada","x1":544,"y1":-10,"x2":544,"y2":589,"e":10},
+    {"id":"s1","nome":"Fachada das janelas","x1":-390,"y1":584,"x2":539,"y2":584,"e":10},
+    {"id":"o1","nome":"Lateral da suíte","x1":-385,"y1":280,"x2":-385,"y2":579,"e":10},
+    {"id":"n3","nome":"Fundo do guarda-roupa","x1":-390,"y1":275,"x2":-150,"y2":275,"e":10},
+    {"id":"n4","nome":"Suíte e sala","x1":-150,"y1":275,"x2":-10,"y2":275,"e":10},
+    {"id":"o2","nome":"Fachada da sala","x1":-145,"y1":40,"x2":-145,"y2":270,"e":10},
+    {"id":"i1","nome":"Circulação, suíte e banheiros","x1":-5,"y1":270,"x2":-5,"y2":579,"e":10},
+    {"id":"i2","nome":"Suíte e banheiro","x1":-135,"y1":379,"x2":-135,"y2":579,"e":10},
+    {"id":"i3","nome":"Entrada do banheiro da suíte","x1":-140,"y1":374.5,"x2":-10,"y2":374.5,"e":9},
+    {"id":"i4","nome":"Entrada do banheiro social","x1":0,"y1":374.5,"x2":120,"y2":374.5,"e":9},
+    {"id":"i5","nome":"Circulação e quarto 2","x1":125,"y1":270,"x2":125,"y2":579,"e":10},
+    {"id":"i6","nome":"Sala e quarto 2","x1":130,"y1":275,"x2":370,"y2":275,"e":10},
+    {"id":"i7","nome":"Quarto 2 e cozinha","x1":374.5,"y1":205,"x2":374.5,"y2":579,"e":9},
+    {"id":"i8","nome":"Hall e cozinha","x1":459,"y1":130,"x2":539,"y2":130,"e":10}
+  ],
+  "aberturas": [
+    {"id":"p1","tipo":"porta","nome":"Porta de entrada","parede":"l1","pos":20,"l":81,"h":212,"dobradica":"inicio","lado":1,"fechada":true},
+    {"id":"p2","tipo":"porta","nome":"Porta da suíte","parede":"i1","pos":21,"l":70,"h":212,"dobradica":"inicio","lado":1},
+    {"id":"p3","tipo":"porta","nome":"Porta do quarto 2","parede":"i5","pos":21,"l":70,"h":212,"dobradica":"inicio","lado":-1},
+    {"id":"p4","tipo":"porta","nome":"Porta do banheiro da suíte","parede":"i3","pos":20,"l":61,"h":212,"dobradica":"inicio","lado":1},
+    {"id":"p5","tipo":"porta","nome":"Porta do banheiro social","parede":"i4","pos":49,"l":61,"h":212,"dobradica":"fim","lado":1},
+    {"id":"v1","tipo":"vidro","nome":"Porta de vidro da sala","parede":"o2","pos":35,"l":150,"h":212},
+    {"id":"j1","tipo":"janela","nome":"Janela da suíte","parede":"s1","pos":110,"l":120,"peitoril":110,"h":105},
+    {"id":"j2","tipo":"janela","nome":"Janela do banheiro da suíte","parede":"s1","pos":273,"l":74,"peitoril":160,"h":55},
+    {"id":"j3","tipo":"janela","nome":"Janela do banheiro social","parede":"s1","pos":423,"l":74,"peitoril":160,"h":55},
+    {"id":"j4","tipo":"janela","nome":"Janela do quarto 2","parede":"s1","pos":620,"l":119,"peitoril":110,"h":105},
+    {"id":"j5","tipo":"janela","nome":"Janela da área de serviço","parede":"s1","pos":800,"l":99,"peitoril":110,"h":105}
+  ],
+  "comodos": [
+    {"id":"sala","nome":"Sala","tipo":"sala","areas":[{"x":-80,"y":0,"l":459,"p":270},{"x":-140,"y":40,"l":60,"p":230},{"x":379,"y":0,"l":160,"p":125}]},
+    {"id":"circ","nome":"Circulação","tipo":"circulacao","areas":[{"x":0,"y":270,"l":120,"p":100}]},
+    {"id":"coz","nome":"Cozinha e serviço","tipo":"cozinha","areas":[{"x":379,"y":125,"l":160,"p":454}]},
+    {"id":"suite","nome":"Suíte","tipo":"quarto","areas":[{"x":-380,"y":280,"l":240,"p":299},{"x":-140,"y":280,"l":130,"p":90}]},
+    {"id":"bs","nome":"Banheiro da suíte","tipo":"banheiro","areas":[{"x":-130,"y":379,"l":120,"p":200}]},
+    {"id":"bc","nome":"Banheiro social","tipo":"banheiro","areas":[{"x":0,"y":379,"l":120,"p":200}]},
+    {"id":"q2","nome":"Quarto 2","tipo":"quarto","areas":[{"x":130,"y":280,"l":240,"p":299}]}
+  ],
+  "blocos": [
+    {"id":"b1","tipo":"shaft","nome":"Shaft da sala","x":-150,"y":-10,"l":70,"p":50},
+    {"id":"b2","tipo":"shaft","nome":"Shaft menor da sala","x":-140,"y":40,"l":23,"p":23},
+    {"id":"b3","tipo":"shaft","nome":"Shaft dos banheiros","x":-20,"y":515,"l":30,"p":64},
+    {"id":"b4","tipo":"shaft","nome":"Shaft da cozinha","x":516,"y":441,"l":23,"p":72},
+    {"id":"k1","tipo":"sanca","nome":"Sanca da cozinha","x":516,"y":280,"l":23,"p":161},
+    {"id":"k2","tipo":"sanca","nome":"Sanca do tanque","x":516,"y":513,"l":23,"p":66},
+    {"id":"k3","tipo":"sanca","nome":"Sanca da sala","x":-117,"y":40,"l":37,"p":23}
+  ],
+  "fixos": [
+    {"id":"f2","t":"fxpia","n":"Pia da cozinha","x":511,"y":297.5,"w":119,"d":56,"r":90},
+    {"id":"f3","t":"fxtan","n":"Tanque","x":517.5,"y":544.5,"w":53,"d":43,"r":90},
+    {"id":"f4","t":"fxlav","n":"Lavatório da suíte","x":-30.5,"y":412.5,"w":61,"d":41,"r":90},
+    {"id":"f5","t":"fxlav","n":"Lavatório social","x":20.5,"y":412.5,"w":61,"d":41,"r":270},
+    {"id":"f6","t":"fxvas","n":"Vaso da suíte","x":-45,"y":474.5,"w":37,"d":70,"r":90},
+    {"id":"f7","t":"fxvas","n":"Vaso social","x":35,"y":474.5,"w":37,"d":70,"r":270},
+    {"id":"f8","t":"fxbox","n":"Box da suíte","x":-75,"y":542.5,"w":110,"d":73,"r":180,"m":1},
+    {"id":"f9","t":"fxbox","n":"Box social","x":65,"y":542.5,"w":110,"d":73,"r":180},
+    {"id":"f10","t":"fxven","n":"Saída de ar (posição suposta)","x":437,"y":577.5,"w":25,"d":3,"r":180,"h":15,"z":12}
+  ],
+  "cortes": [
+    {"id":"corte-sala","nome":"Parede comprida da sala","x1":-130,"y1":130,"x2":370,"y2":130,"lado":1},
+    {"id":"corte-coz","nome":"Parede da cozinha","x1":440,"y1":140,"x2":440,"y2":574,"lado":1}
+  ]
+}

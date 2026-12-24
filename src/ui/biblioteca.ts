@@ -1,5 +1,6 @@
 import {
   abrirPlanta,
+  adicionarIncluida,
   adicionarPlanta,
   excluirPlanta,
   importarArquivo,
@@ -12,6 +13,7 @@ import { baixar } from '../armazenamento/baixar';
 import { atualizar, casa, e, planta } from '../estado/loja';
 import { comDecoracaoPadrao, escreverPlanta, nomeDoArquivo, type Leitura } from '../modelo/arquivo';
 import { esc } from '../modelo/texto';
+import { plantasQueFaltam } from '../plantas';
 import { $, alvo, confirmar, html, recado } from './dom';
 
 const caixa = $('menucx');
@@ -25,6 +27,12 @@ function conteudo(): string {
       return `<div class="li"><button class="n" data-planta="${esc(id)}" aria-current="${id === e.planta}">${esc(q.nome)}<small>${nota}</small></button><span>${id === e.planta ? 'Aberta' : ''}</span></div>`;
     })
     .join('');
+  const faltam = plantasQueFaltam(e.dados.plantas)
+    .map(
+      ([id, q]) =>
+        `<div class="li"><button class="n" data-incluida="${esc(id)}">${esc(q.nome)}<small>${contar(q.comodos.length, 'cômodo', 'cômodos')}</small></button><span>Adicionar</span></div>`,
+    )
+    .join('');
   const exportar =
     '<h3>Exportar esta planta</h3><p class="nota">Gera um arquivo .planta.json com a casa. Serve de cópia de segurança e de modelo para outras plantas.</p>' +
     '<div class="bt"><button data-exp="base">Só a planta</button><button data-exp="tudo">Planta com esta decoração</button></div>';
@@ -32,6 +40,7 @@ function conteudo(): string {
     return `<h2>Plantas</h2><div class="lib">${plantas}</div>${exportar}<p class="nota">Toque em Editar para importar ou mudar.</p>`;
   return (
     `<h2>Plantas</h2><div class="lib">${plantas}</div>` +
+    (faltam ? `<h3>Prontas para adicionar</h3><div class="lib">${faltam}</div>` : '') +
     `<div class="bt"><button id="pimporta" class="forte">Importar planta de um arquivo</button><button id="pnova">Desenhar uma nova</button>${podeExcluirPlanta() ? '<button id="pdel" class="risco">Excluir a planta aberta</button>' : ''}</div>` +
     `<p class="nota">Você também pode arrastar o arquivo para a tela.</p><p class="erro" id="perro" role="alert"></p>` +
     `<details id="dcola"><summary>Colar a planta em texto</summary><textarea id="pcola" rows="5" aria-label="Planta em JSON"></textarea><div class="bt"><button id="pcolar">Importar o texto</button></div></details>` +
@@ -96,6 +105,7 @@ export function ligarBiblioteca(): void {
     const b = alvo(ev, 'button');
     if (!b) return;
     if (b.dataset.planta) fecharE(() => abrirPlanta(b.dataset.planta!))();
+    else if (b.dataset.incluida) fecharE(() => adicionarIncluida(b.dataset.incluida!))();
     else if (b.dataset.exp) void exportar(b, b.dataset.exp === 'tudo');
     else BOTOES[b.id]?.(b);
   });

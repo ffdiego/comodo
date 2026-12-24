@@ -14,3 +14,10 @@ export function plantaIncluida(id: string): Planta {
   if (!r.ok) throw Error(`plantas/${id}.planta.json: ${r.erros.join(' ')}`);
   return r.planta;
 }
+/** Plantas do aplicativo que ainda não estão entre as da pessoa: [id, planta]. A cópia de uma delas também conta. */
+export function plantasQueFaltam(tem: Record<string, Planta>): [string, Planta][] {
+  const usadas = new Set(Object.entries(tem).flatMap(([id, p]) => [id, p.colecao ?? id]));
+  return Object.keys(PLANTAS_INCLUIDAS)
+    .filter((id) => !usadas.has(id))
+    .map((id) => [id, plantaIncluida(id)]);
+}

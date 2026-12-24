@@ -26,6 +26,9 @@ A pasta `dist/` é um site estático: serve em qualquer hospedagem.
 - **Estilo**: decorações prontas que combinam. Quando um estilo tem todos os cômodos, a barra de cima aplica na casa
   toda de uma vez. Os que não têm (hardware e teclados mecânicos) aparecem só nos cômodos em que existem.
 
+O aplicativo vem com duas plantas: **Apartamento com sacada**, que abre na primeira visita, e **Apartamento sem sacada**,
+que se adiciona em **Plantas**. Cada uma tem as suas decorações prontas.
+
 O módulo **Decoração** mostra as opções de cada cômodo. Em **Plantas** dá para importar (escolhendo ou arrastando o
 arquivo), exportar só a planta ou a planta com a decoração aberta e desenhar uma do zero. A decoração que vem dentro do
 arquivo de uma planta (`decoracaoPadrao`) aparece como mais um estilo dela.
@@ -140,7 +143,8 @@ testes/
 ## Como fazer
 
 - **Incluir outra planta no aplicativo**: salve o arquivo em `plantas/nome.planta.json`. Os testes conferem se ela é
-  válida. A que abre na primeira visita é `PLANTA_INICIAL`, em `src/plantas.ts`.
+  válida, e ela aparece em **Plantas**, em "Prontas para adicionar". A que abre na primeira visita é `PLANTA_INICIAL`,
+  em `src/plantas.ts`.
 - **Trazer mais decorações prontas**: acrescente em `plantas/nome.decoracoes.json`, com o mesmo nome da planta. Cada uma
   é de um cômodo e de um estilo; nas peças, o que faltar vale o do catálogo. Os testes conferem se tudo cabe, se há
   tomada por perto e se dá para chegar à cadeira e à cama. O formato está em `src/prontas.ts`.
