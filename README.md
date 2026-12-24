@@ -26,8 +26,9 @@ A pasta `dist/` é um site estático: serve em qualquer hospedagem.
 - **Estilo**: decorações prontas que combinam. Quando um estilo tem todos os cômodos, a barra de cima aplica na casa
   toda de uma vez. Os que não têm (hardware e teclados mecânicos) aparecem só nos cômodos em que existem.
 
-O aplicativo vem com duas plantas: **Apartamento com sacada**, que abre na primeira visita, e **Apartamento sem sacada**,
-que se adiciona em **Plantas**. Cada uma tem as suas decorações prontas.
+O aplicativo vem com três plantas: **Apartamento com sacada**, que abre na primeira visita, **Apartamento sem sacada** e
+**Apartamento térreo**, que se adicionam em **Plantas**. As três têm os mesmos estilos, cada um com os móveis arrumados
+para o espaço dela.
 
 O módulo **Decoração** mostra as opções de cada cômodo. Em **Plantas** dá para importar (escolhendo ou arrastando o
 arquivo), exportar só a planta ou a planta com a decoração aberta e desenhar uma do zero. A decoração que vem dentro do
@@ -148,6 +149,7 @@ testes/
 - **Trazer mais decorações prontas**: acrescente em `plantas/nome.decoracoes.json`, com o mesmo nome da planta. Cada uma
   é de um cômodo e de um estilo; nas peças, o que faltar vale o do catálogo. Os testes conferem se tudo cabe, se há
   tomada por perto e se dá para chegar à cadeira e à cama. O formato está em `src/prontas.ts`.
+  Quando um cômodo é igual ao de outra planta, `herda` usa as decorações dela sem copiar, como o térreo faz.
 - **Criar um móvel**: acrescente uma linha em `src/catalogo/pecas.ts` (tipo, nome, medidas) e o modelo 3D em
   `src/catalogo/modelos/`. Os modelos são funções que se ajustam às medidas.
 - **Criar um quadro**: ponha a imagem em `arte/` e siga o [arte/README.md](arte/README.md), que também guarda a origem de

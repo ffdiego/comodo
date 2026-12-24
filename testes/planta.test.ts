@@ -4,6 +4,7 @@ import { sugerir, conferirEletrica } from '../src/eletrica';
 import { derivar } from '../src/geometria';
 import { comDecoracaoPadrao, escreverPlanta, lerPlanta, nomeDoArquivo } from '../src/modelo/arquivo';
 import type { Item, Planta } from '../src/modelo/tipos';
+import { limparPlanta } from '../src/modelo/validacao';
 import { PLANTAS_INCLUIDAS, plantaIncluida, plantasQueFaltam } from '../src/plantas';
 
 const casa = (): Planta => ({
@@ -102,8 +103,20 @@ test('a sugestão elétrica cobre o mínimo e não se repete', () => {
 });
 test('a biblioteca oferece só as plantas do aplicativo que a pessoa não tem', () => {
   const com = plantaIncluida('apartamento-com-sacada');
+  const outras = ['apartamento-sem-varanda', 'apartamento-terreo'];
   const ids = (tem: Record<string, Planta>) => plantasQueFaltam(tem).map(([id]) => id);
-  expect(ids({ casa: casa() })).toEqual(['apartamento-com-sacada', 'apartamento-sem-sacada']);
-  expect(ids({ 'apartamento-com-sacada': com })).toEqual(['apartamento-sem-sacada']);
-  expect(ids({ 'outro-nome': com })).toEqual(['apartamento-sem-sacada']); // cópia com outro id
+  expect(ids({ casa: casa() })).toEqual(['apartamento-com-sacada', ...outras]);
+  expect(ids({ 'apartamento-com-sacada': com })).toEqual(outras);
+  expect(ids({ 'outro-nome': com })).toEqual(outras); // cópia com outro id
+});
+test('a planta do térreo salva com o nome antigo continua com as decorações dela', () => {
+  const antiga = {
+    ...plantaIncluida('apartamento-terreo'),
+    nome: 'Apartamento sem sacada',
+    colecao: 'apartamento-sem-sacada',
+  };
+  const p = limparPlanta(antiga);
+  expect(p).toMatchObject({ nome: 'Apartamento térreo', colecao: 'apartamento-terreo' });
+  expect(plantasQueFaltam({ 'apartamento-sem-sacada': p }).map(([id]) => id)).not.toContain('apartamento-terreo');
+  expect(limparPlanta({ ...antiga, nome: 'Casa da praia' }).nome).toBe('Casa da praia');
 });
