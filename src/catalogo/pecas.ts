@@ -48,6 +48,7 @@ export const CLASSES = [
   'Banheiro',
   'Escritório',
   'Computador',
+  'Retrogamer',
   'Área de serviço',
   'Varanda',
   'Decoração',
@@ -82,6 +83,9 @@ add('moveis', 'Sala', [
   ['table4', 'Mesa de jantar 4 lugares', 120, 80, 76, 1, { f: 'm' }],
   ['round', 'Mesa redonda', 60, 60, 76, 1, { f: 'm' }],
   ['chair', 'Cadeira', 44, 46, 86, 6, { f: 'c' }],
+  ['rackp', 'Rack pé palito', 140, 40, 50, 8],
+  ['armp', 'Poltrona de madeira', 70, 76, 80, 3],
+  ['puff', 'Pufe', 50, 50, 40, 6],
 ]);
 add('moveis', 'Cozinha', [
   ['fridge', 'Geladeira', 62, 70, 175, 0, { tom: { a: 10, va: 500, z: 110 } }],
@@ -94,6 +98,9 @@ add('moveis', 'Cozinha', [
   ['torre', 'Torre quente', 60, 60, 210, 2, { tom: { a: 20, va: 3000, z: 110, ex: 1 } }],
   ['micro', 'Micro-ondas', 46, 36, 28, 12, { f: 's', tom: { a: 20, va: 1500, z: 110, ex: 1 } }],
   ['airf', 'Air fryer', 30, 34, 32, 12, { f: 's', tom: { a: 20, va: 1500, z: 110, ex: 1 } }],
+  ['espr', 'Máquina de espresso', 28, 32, 34, 11, { f: 's', tom: { a: 20, va: 1400, z: 110, ex: 1 } }],
+  ['moed', 'Moedor de café', 14, 22, 36, 12, { f: 's', tom: { a: 10, va: 150, z: 110 } }],
+  ['xica', 'Xícaras e pote de grãos', 32, 18, 14, 0, { f: 's' }],
   ['lavl', 'Lava-louças', 60, 60, 85, 11, { tom: { a: 20, va: 1800, z: 60, ex: 1 } }],
   ['stool', 'Banqueta', 36, 36, 68, 12, { f: 'c' }],
   ['prat', 'Prateleira', 80, 22, 4, 8, { z: 150, f: 'we' }],
@@ -102,6 +109,7 @@ add('moveis', 'Quarto', [
   ['bed', 'Cama de casal', 138, 188, 100, 5],
   ['queen', 'Cama queen', 158, 198, 100, 5],
   ['single', 'Cama de solteiro', 88, 188, 100, 5],
+  ['cbai', 'Cama baixa de madeira', 146, 198, 80, 1],
   ['night', 'Mesa de cabeceira', 40, 40, 52, 1, { tom: { a: 10, va: 100, z: 60 } }],
   ['ward', 'Guarda-roupa', 200, 60, 225, 1],
   ['dress', 'Cômoda', 100, 45, 85, 1],
@@ -134,6 +142,13 @@ add('moveis', 'Computador', [
   ['rote', 'Roteador', 24, 16, 18, 12, { f: 's', tom: { a: 10, va: 30, z: 30 } }],
   ['minipc', 'Mini PC', 13, 13, 5, 11, { f: 's', tom: { a: 10, va: 90, z: 30 } }],
 ]);
+add('moveis', 'Retrogamer', [
+  ['flip', 'Fliperama', 58, 72, 168, 2, { tom: { a: 10, va: 150, z: 30 } }],
+  ['flipm', 'Fliperama de mesa', 44, 42, 56, 2, { f: 's', tom: { a: 10, va: 80, z: 30 } }],
+  ['crt', 'TV de tubo', 50, 44, 42, 2, { f: 's', tom: { a: 10, va: 100, z: 30 } }],
+  ['vgame', 'Videogame antigo', 34, 24, 9, 11, { f: 's', tom: { a: 10, va: 30, z: 30 } }],
+  ['cart', 'Cartuchos', 28, 10, 12, 11, { f: 's' }],
+]);
 add('moveis', 'Área de serviço', [
   ['wash', 'Máquina de lavar', 60, 64, 88, 0, { tom: { a: 10, va: 1000, z: 110 } }],
   ['lava2', 'Lava e seca', 60, 60, 85, 11, { tom: { a: 20, va: 2200, z: 110, ex: 1 } }],
@@ -149,6 +164,9 @@ add('moveis', 'Varanda', [
 ]);
 add('moveis', 'Decoração', [
   ['rug', 'Tapete', 200, 140, 2, 3, { f: 'p' }],
+  ['rugr', 'Tapete redondo', 160, 160, 2, 3, { f: 'p' }],
+  ['ripa', 'Painel ripado', 160, 4, 250, 1, { f: 'wer' }],
+  ['jibo', 'Planta pendente', 34, 34, 120, 7, { z: 130, f: 'x' }],
   ['plant', 'Planta', 35, 35, 110, 7],
   ['quadro', 'Quadro', 70, 3, 50, 12, { z: 130, f: 'w' }],
   ['qcunha', 'Quadro Cunha vermelha', 80, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'cunha-vermelha' } }],
@@ -157,6 +175,12 @@ add('moveis', 'Decoração', [
   ['qcosmos', 'Quadro Cosmos', 50, 3, 50, 12, { z: 130, f: 'w', o: { arte: 'cosmos' } }],
   ['qtrem', 'Quadro Avante', 120, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'trem' } }],
   ['qformas', 'Quadro Formas', 40, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'formas' } }],
+  ['qnave', 'Quadro Nave', 50, 3, 50, 12, { z: 130, f: 'w', o: { arte: 'nave' } }],
+  ['qcodigo', 'Quadro Olá, mundo', 60, 3, 40, 12, { z: 135, f: 'w', o: { arte: 'codigo' } }],
+  ['qcafe', 'Quadro Espresso', 45, 3, 60, 12, { z: 125, f: 'w', o: { arte: 'cafe' } }],
+  ['qatomo', 'Quadro Átomo', 60, 3, 80, 12, { z: 115, f: 'w', o: { arte: 'atomo' } }],
+  ['qarcos', 'Quadro Arcos', 60, 3, 80, 1, { z: 115, f: 'w', o: { arte: 'arcos' } }],
+  ['qfolha', 'Quadro Folhagem', 60, 3, 80, 1, { z: 115, f: 'w', o: { arte: 'folhagem' } }],
   ['cort', 'Cortina', 160, 12, 235, 3, { z: 5, f: 'gxe' }],
   ['espc', 'Espelho de corpo', 50, 4, 160, 12, { z: 20, f: 'w' }],
   ['ar', 'Ar-condicionado split', 80, 22, 29, 0, { z: 205, f: 'w', tom: { a: 20, va: 1100, z: 220, ex: 1 } }],
@@ -205,6 +229,7 @@ add('moveis', 'Marcenaria', [
 ]);
 add('moveis', 'Pedra e vidro', [
   ['pedra', 'Bancada de pedra', 180, 60, 3, 12, { z: 87, f: 'e' }],
+  ['tampo', 'Tampo de madeira', 120, 45, 3, 8, { z: 87, f: 'e' }],
   ['vdiv', 'Vidro divisório', 60, 1, 210, 12, { f: 'e' }],
   ['boxv', 'Box de vidro de correr', 120, 5, 190, 12, { f: 'e' }],
 ]);
@@ -215,15 +240,22 @@ add('luz', 'Trilhos e teto', [
   ['plaf', 'Plafon', 36, 36, 9, 0, { z: 241, f: 'x', o: { lm: 1500, k: 3000, pw: 18 } }],
   ['spot', 'Spot de teto', 10, 10, 12, 12, { z: 238, f: 'x', o: { lm: 450, k: 2700, pw: 6 } }],
   ['cord', 'Varal de luzes', 190, 4, 8, 12, { z: 204, f: 'xe', o: { lm: 500, k: 2200, pw: 10 } }],
+  ['globo', 'Pendente globo', 28, 28, 100, 9, { z: 150, f: 'x', o: { lm: 800, k: 2700, pw: 9 } }],
+  ['papel', 'Pendente de papel', 48, 48, 90, 3, { z: 160, f: 'x', o: { lm: 1000, k: 2700, pw: 11 } }],
+  ['palha', 'Pendente de palha', 42, 42, 90, 1, { z: 160, f: 'x', o: { lm: 800, k: 2700, pw: 9 } }],
+  ['sput', 'Lustre de globos', 70, 70, 48, 9, { z: 202, f: 'x', o: { lm: 1500, k: 2700, pw: 18 } }],
 ]);
 add('luz', 'Parede e fitas', [
   ['arand', 'Arandela', 14, 14, 24, 12, { z: 160, f: 'wx', o: { lm: 500, k: 2700, pw: 6 } }],
   ['led', 'Fita de LED', 130, 3, 3, 9, { z: 98, f: 'xe', o: { lm: 600, k: 2700, pw: 12 } }],
   ['ledb', 'Perfil de LED da bancada', 90, 3, 3, 0, { z: 143, f: 'xe', o: { lm: 900, k: 3000, pw: 12 } }],
+  ['neon', 'Letreiro </>', 60, 4, 28, 6, { z: 150, f: 'wx', o: { lm: 200, k: 2700, pw: 10 } }],
+  ['neonc', 'Letreiro de café', 36, 4, 33, 6, { z: 150, f: 'wx', o: { lm: 200, k: 2700, pw: 10 } }],
 ]);
 add('luz', 'Piso e mesa', [
   ['stand', 'Luminária de piso', 30, 30, 158, 12, { o: { lm: 800, k: 2700, pw: 9 }, tom: { a: 10, va: 100, z: 30 } }],
   ['lamp', 'Abajur', 20, 20, 38, 12, { f: 'sx', o: { lm: 450, k: 2700, pw: 6 } }],
+  ['arco', 'Luminária de arco', 120, 32, 195, 9, { o: { lm: 900, k: 2700, pw: 10 }, tom: { a: 10, va: 100, z: 30 } }],
 ]);
 // elétrica: sm = símbolo na planta, va = potência prevista
 add('eletrica', 'Tomadas', [

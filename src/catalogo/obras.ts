@@ -12,6 +12,12 @@ export const OBRAS: Obra[] = [
   { id: 'cosmos', nome: 'Cosmos', prop: 1 },
   { id: 'trem', nome: 'Avante', prop: 2 },
   { id: 'formas', nome: 'Formas', prop: 2 / 3 },
+  { id: 'nave', nome: 'Nave', prop: 1 },
+  { id: 'codigo', nome: 'Olá, mundo', prop: 3 / 2 },
+  { id: 'cafe', nome: 'Espresso', prop: 3 / 4 },
+  { id: 'atomo', nome: 'Átomo', prop: 3 / 4 },
+  { id: 'arcos', nome: 'Arcos', prop: 3 / 4 },
+  { id: 'folhagem', nome: 'Folhagem', prop: 3 / 4 },
 ];
 /** O atlas é uma textura só, dividida em casas quadradas. */
 export const COLUNAS = 4;

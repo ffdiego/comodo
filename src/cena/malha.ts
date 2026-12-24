@@ -67,6 +67,17 @@ const LOW = 42,
   ESQ = '#15171d';
 export const rgb = (h: string) => [1, 3, 5].map((k) => Math.pow(parseInt(h.slice(k, k + 2), 16) / 255, 2.2));
 
+/**
+ * Quadro, espelho ou letreiro visto por trás. A parede dele está baixa, então ele taparia o cômodo vizinho.
+ * A peça selecionada continua aparecendo.
+ */
+export function deCostas(E: EstadoCena, i: Item, longe: Longe): boolean {
+  const t = T[i.t];
+  if (!E.G || E.paredes === 'inteiras' || E.paredes === 'dentro' || i.id === E.sel) return false;
+  if (!t || !['moveis', 'luz'].includes(t.mod) || !t.f.includes('w') || i.d > 12) return false;
+  return (i.z ?? t.z) + (i.h || t.h) > LOW && longe(-Math.sin(i.r * RAD), Math.cos(i.r * RAD));
+}
+
 /** Monta os triângulos, as luzes e as caixas de sombra de uma cena. */
 export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha {
   const { G, itens, soLuz = [], sel, acab = {}, modo, paredes } = E,
@@ -380,6 +391,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
         'espc',
         'vdiv',
         'boxv',
+        'ripa',
       ].includes(i.t) &&
       i.w * i.d > 300;
     if (solido && OB.length / 4 < NB) {
@@ -392,7 +404,7 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     if (!k) k = 100 + (i.id === sel ? 1 : 0);
     if (i.id === sel) selId = k;
     lugar(i.x, i.y, z, i.r, k);
-    if (!oculta) M[i.t]!(b, w, d, h, cor(i.c ?? t.c), i);
+    if (!oculta && !deCostas(E, i, longe)) M[i.t]!(b, w, d, h, cor(i.c ?? t.c), i);
     if (t.mod === 'eletrica' && modo === 'eletrica') {
       // destaque do módulo elétrico
       const s = i.st === 'existe' ? '#37c978' : i.st === 'ok' ? '#ffd24a' : '#ff9d4d';
@@ -425,6 +437,15 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     } else if (i.t === 'pend') {
       luz(0, 0, -4, 2.6, 9500, [0, 0, -1], 0.12);
       luz(0, 0, 2, 0.35, 16000);
+    } else if (['globo', 'papel', 'palha'].includes(i.t)) {
+      // o globo e o papel espalham para todo lado; a palha joga quase tudo para baixo
+      if (i.t === 'palha') luz(0, 0, -2, 2.4, 9500, [0, 0, -1], 0.1);
+      luz(0, 0, i.t === 'palha' ? 6 : -3, i.t === 'palha' ? 0.4 : 1.5, 13000);
+    } else if (i.t === 'sput') luz(0, 0, 4, 1.7, 14000);
+    else if (i.t === 'arco') luz(w - 16, 0, h * 0.5, 2.6, 9500, [0, 0, -1], 0.12);
+    else if (i.t === 'neon' || i.t === 'neonc') {
+      luz(0, d + 8, h / 2, 0.55, 5000);
+      brilho.length -= 4; // o halo esconderia o desenho
     } else if (i.t === 'plaf') luz(0, 0, -4, 1.7, 14000);
     else if (i.t === 'spot') luz(0, 0, -2, 4, 17000, [0, 0, -1], 0.74);
     else if (i.t === 'stand') luz(0, 0, h - 8, 1.7, 11000);

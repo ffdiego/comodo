@@ -1,9 +1,9 @@
 import { PISO, temSinal, T } from '../catalogo';
 import { RAD, base, type Geometria } from '../geometria';
-import type { Peca, Ponto } from '../modelo/tipos';
+import type { Item, Peca, Ponto } from '../modelo/tipos';
 import { atlas, atlasPronto } from './atlas';
 import type { Camera, Raio } from './camera';
-import { construir, rgb, type EstadoCena, type FacePintavel, type Limites, type Malha } from './malha';
+import { construir, deCostas, rgb, type EstadoCena, type FacePintavel, type Limites, type Malha } from './malha';
 import { FG, FS, VG, VS } from './shaders';
 
 interface Programa {
@@ -381,6 +381,7 @@ export class Cena {
     let melhor: X | null = null;
     let perto = -1e9;
     for (const i of lista) {
+      if (this.E && deCostas(this.E, i as Item, (x, y) => this.camera.longe(x, y))) continue;
       const [w, d, z0, z1] = this.caixa(i);
       const co = Math.cos(i.r * RAD);
       const si = Math.sin(i.r * RAD);

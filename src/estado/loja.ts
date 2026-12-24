@@ -14,7 +14,7 @@ import type {
   Versao,
 } from '../modelo/tipos';
 import { decoracaoVazia } from '../modelo/validacao';
-import { PLANTA_INICIAL, plantaIncluida } from '../plantas';
+import { PLANTA_INICIAL, estilosIncluidos, plantaIncluida } from '../plantas';
 
 export type Vista = '2d' | 'duplo' | '3d';
 export type Ferramenta = 'parede' | 'comodo' | 'corte' | TipoAbertura;
@@ -57,12 +57,16 @@ interface Estado {
   G: Geometria;
 }
 
-/** Dados de quem abre pela primeira vez: a planta incluída, com a decoração padrão dela. */
+/** Dados de quem abre pela primeira vez: a planta incluída, com a decoração padrão e os outros estilos dela. */
 export function dadosIniciais(): Dados {
   const planta = plantaIncluida(PLANTA_INICIAL);
+  const estilos = estilosIncluidos(PLANTA_INICIAL).map((d, k): [string, Versao] => [
+    `estilo-${k + 1}`,
+    { ...d, nome: d.nome ?? `Estilo ${k + 1}`, ord: k + 1, planta: PLANTA_INICIAL },
+  ]);
   return {
     plantas: { [PLANTA_INICIAL]: planta },
-    versoes: { inicial: versaoPadrao(PLANTA_INICIAL, planta, 0) },
+    versoes: { inicial: versaoPadrao(PLANTA_INICIAL, planta, 0), ...Object.fromEntries(estilos) },
     catalogo: {},
   };
 }

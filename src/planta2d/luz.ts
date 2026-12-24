@@ -14,6 +14,10 @@ function focos(i: Item): Foco[] {
   if (i.off) return o;
   if (i.t === 'track') for (const q of spots(i)) at(q, i.m ? 0 : 32, (i.m ? 85 : 95) * f);
   else if (i.t === 'pend') at(0, 0, 120 * f);
+  else if (['globo', 'papel', 'palha'].includes(i.t)) at(0, 0, 130 * f);
+  else if (i.t === 'sput') at(0, 0, 180 * f);
+  else if (i.t === 'arco') at(i.w / 2 - 16, 0, 125 * f);
+  else if (i.t === 'neon' || i.t === 'neonc') at(0, 10, 70 * f);
   else if (i.t === 'plaf') at(0, 0, 190 * f);
   else if (i.t === 'spot') at(0, 0, 80 * f);
   else if (i.t === 'lamp') at(0, 0, 90 * f);
