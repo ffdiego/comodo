@@ -17,6 +17,7 @@ import type {
   Pronta,
   TipoAbertura,
 } from '../modelo/tipos';
+import { AJUSTES, type Ajustes, type Estacao } from '../conforto';
 import { juntar, type Parte } from '../modelo/comodos';
 import { copia } from '../modelo/texto';
 import { PLANTA_INICIAL, plantaIncluida } from '../plantas';
@@ -74,6 +75,8 @@ interface Estado {
   pintado: string;
   /** andando em primeira pessoa */
   andando: boolean;
+  /** o que o módulo de conforto simula */
+  conforto: Ajustes & { estacao: Estacao };
   G: Geometria;
 }
 
@@ -83,6 +86,7 @@ export const dadosIniciais = (): Dados => ({
   montagens: {},
   decoracoes: {},
   catalogo: {},
+  precos: {},
 });
 /** Data de hoje no relógio da pessoa. */
 const hoje = (): string => {
@@ -120,6 +124,7 @@ export const e: Estado = {
   ambito: 'parede',
   pintado: '',
   andando: false,
+  conforto: { ...AJUSTES, estacao: 'verao' },
   G: derivar(dados.plantas[PLANTA_INICIAL]!),
 };
 

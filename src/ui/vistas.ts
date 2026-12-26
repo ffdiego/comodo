@@ -12,6 +12,7 @@ import { desenhar } from '../planta2d/desenhar';
 import { $ } from './dom';
 import { giroDe } from './giro';
 import { bussola2d, bussola3d, solAgora, solDaCena } from './sol';
+import { roboEscolhido } from '../estado/robo';
 
 export const svg = document.getElementById('svg') as unknown as SVGSVGElement;
 export const cv = $<HTMLCanvasElement>('iso');
@@ -108,6 +109,7 @@ export function desenharVistas(refaz = true): void {
           alerta: new Set(e.avisos.map((a) => a[0])),
           medida: e.medida,
           puxar: mexivel(acharItem(sel)) && editavel(acharItem(sel)),
+          robo: roboEscolhido(),
           rascunho: e.rascunho && { t: e.ferramenta, p: e.rascunho },
         },
         1 / escala2d(),

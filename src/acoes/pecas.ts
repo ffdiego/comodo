@@ -1,5 +1,5 @@
 import { T, ehInterruptor, moduloDe, temSinal } from '../catalogo';
-import { RAD, bb, naParede, poly } from '../geometria';
+import { RAD, bb, faces, hit, naParede, poly } from '../geometria';
 import { criar } from './criar';
 import { copia, novoId } from '../modelo/texto';
 import type { Caixa, Item, Peca, Ponto } from '../modelo/tipos';
@@ -7,8 +7,11 @@ import { LISTAS, acharCorte, acharItem, acharParte, e, casa, itens, livre, plant
 import { editar } from '../estado/historico';
 import { excluirCorte } from './cortes';
 
+/** Peça que muda a temperatura: ar-condicionado, cortina ou persiana. */
+const ehClima = (t: string) => t === 'ar' || T[t]?.sol != null;
 /** Cada módulo só mexe nas peças dele. */
-export const editavel = (i: Peca | undefined): boolean => !!i && moduloDe(i.t) === e.modo;
+export const editavel = (i: Peca | undefined): boolean =>
+  !!i && (moduloDe(i.t) === e.modo || (e.modo === 'conforto' && ehClima(i.t)));
 /** Peça que pode ficar em qualquer altura: de parede, de teto ou apoiada. */
 export const temAltura = (i: Peca): boolean => moduloDe(i.t) === 'luz' || /[wse]/.test(T[i.t]!.f);
 const ocupaPiso = (i: Peca) => ['moveis', 'fixo'].includes(moduloDe(i.t)!) && !/[px]/.test(T[i.t]!.f);
@@ -113,6 +116,52 @@ export function colocar(t: string, proprio = '', x?: number, y?: number): void {
     '',
     mod === 'fixo' ? 'p' : 'v',
   );
+}
+/** Põe um ar-condicionado no cômodo aberto. */
+export function colocarAr(btu: number): void {
+  const c = e.G.comodos.find((r) => r.id === e.foco);
+  if (!c || !livre(c.id)) return;
+  const i = criar('ar', { x: c.centro[0], y: c.centro[1], btu });
+  const alto = (z: number, h: number) => z + h > T.ar!.z;
+  const cheio = [
+    ...e.G.vaos.map((v) => v.poly),
+    ...itens()
+      .filter((j) => alto(j.z ?? T[j.t]!.z, j.h || T[j.t]!.h))
+      .map(poly),
+  ];
+  // no meio de um pedaço livre de parede, de preferência na de fora, perto de onde vai a outra unidade
+  const lugares = faces(e.G)
+    .filter((f) => f.comodo === c.id && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) >= i.w + 10)
+    .map((f) => {
+      const k = i.d / 2;
+      const x = (f.a[0] + f.b[0]) / 2 + f.n[0] * k;
+      const y = (f.a[1] + f.b[1]) / 2 + f.n[1] * k;
+      const p = { x, y, r: (Math.round(Math.atan2(-f.n[0], f.n[1]) / RAD) + 360) % 360 };
+      const fora = e.G.pecas.some((t) => t.parede.id === f.dono && t.fora);
+      return { p, nota: (cheio.some((q) => hit(q, poly({ ...i, ...p }))) ? 0 : 2) + (fora ? 1 : 0) };
+    })
+    .sort((a, b) => b.nota - a.nota);
+  Object.assign(i, lugares[0]?.p ?? naParede(e.G, i.x, i.y, i.d) ?? {});
+  // sem selecionar: as propriedades cobririam o painel, e é nele que o efeito aparece
+  editar(() => itens().push(i));
+}
+/** Põe uma cortina em cada vidro do cômodo aberto que ainda não tem. */
+export function colocarCortinas(t: string, vidros: string[]): void {
+  const c = e.G.comodos.find((r) => r.id === e.foco);
+  if (!c || !livre(c.id)) return;
+  const novas = e.G.vaos
+    .filter((v) => vidros.includes(v.ab.id))
+    .map((v) => {
+      // para dentro do cômodo aberto, e virada para ele
+      const o = v.e / 2 + 10;
+      const m = e.G.em(v.c[0] + v.n[0] * o, v.c[1] + v.n[1] * o)?.id === c.id ? 1 : -1;
+      const n: Ponto = [v.n[0] * m, v.n[1] * m];
+      const k = v.e / 2 + T[t]!.d / 2 + 1;
+      const r = (Math.round(Math.atan2(-n[0], n[1]) / RAD) + 360) % 360;
+      return criar(t, { x: v.c[0] + n[0] * k, y: v.c[1] + n[1] * k, r, w: Math.round(v.L + 20) });
+    });
+  if (!novas.length) return;
+  editar(() => itens().push(...novas));
 }
 export function duplicar(i: Item): void {
   const n: Item = { ...copia(i), id: novoId(), x: i.x + 25, y: i.y + 25 };

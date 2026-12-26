@@ -124,6 +124,17 @@ estiverem em `vizinhos`; árvores e nuvens não entram.
 O botão **Pessoa** põe uma figura de 1,75 m na cena, para dar noção de tamanho. Ela senta na cadeira ou no sofá do cômodo
 aberto, ou fica em pé no lugar mais livre. É só para ver: não entra na decoração nem atrapalha os avisos.
 
+## Robô aspirador
+
+O robô é um móvel do catálogo (Área de serviço), com a base simples ou com a que esvazia o pó. Com ele selecionado, as
+propriedades mostram quanto do piso ele limpa, em quanto tempo, embaixo de que móveis ele não entra e a comparação entre
+modelos. Na planta, verde é o que ele limpa e vermelho é piso livre em que ele não chega.
+
+A conta está em [`src/geometria/robo.ts`](src/geometria/robo.ts): divide o piso em quadradinhos de 2 cm, tira o que o
+modelo 3D de cada peça tem abaixo da altura do robô (pés, bases) e segue da base até onde o diâmetro dele passa. O tempo
+é a área limpa vezes 1,2 a 1,6 minuto por m² nos que têm mapa, faixa dos testes do Vacuum Wars. Nos que não têm, vale 2,8
+a 4,3, que é uma estimativa. Os modelos e as medidas deles estão em [`src/catalogo/robos.ts`](src/catalogo/robos.ts).
+
 ## Marcenaria, pedra e vidro
 
 Não são módulos à parte: são classes do catálogo de móveis, para não haver mais uma tela para aprender.
@@ -137,6 +148,31 @@ Não são módulos à parte: são classes do catálogo de móveis, para não hav
 - Clicar de novo em uma peça já selecionada passa para a que está embaixo dela.
 - **Saída de ar** é uma peça fixa da planta, e um móvel a menos de 30 cm da frente dela gera aviso.
 
+## Conforto térmico
+
+O módulo **Conforto** estima a temperatura de cada cômodo por estação, com e sem ar-condicionado, o tamanho do aparelho
+em BTU/h e quanto ajudam cortina, película e janela aberta. A conta está em [`src/conforto/`](src/conforto) e repete um
+dia típico, de 15 em 15 minutos, até a casa entrar no ritmo:
+
+- **Clima** (`clima.ts`): médias mensais de máxima, mínima e horas de sol. Por enquanto há uma cidade; outra é mais uma
+  entrada em `CLIMAS`, e enquanto ela não existe vale a mais perto, com aviso na tela.
+- **Casa** (`modelo.ts`): paredes, vidros, cortinas, portas e vãos entre cômodos. A varanda conta como rua.
+- **Materiais** (`materiais.ts`): em **Planta**, em Construção, ou no arquivo, em `construcao`
+  (`externas`, `internas`, `cor`, `vidro`, `acima`, `abaixo`). Uma parede pode ter o seu `mat`, e `"divisa": "vizinho"`
+  diz que do outro lado há outro apartamento ou corredor. O que faltar é suposto, e a tela diz que é.
+
+Serve para comparar opções. Os fatores de cortina, película e vento são valores usuais, e ninguém mediu a casa.
+
+## Orçamento
+
+O **Resumo** soma o preço dos móveis, eletros e luminárias, na casa toda e por cômodo, e cada decoração mostra o total
+dela. Os preços são estimados e ficam em [`src/catalogo/precos.ts`](src/catalogo/precos.ts): os que vieram de loja ou
+tabela estão separados dos palpites, que aparecem marcados na tela. Por peça, por metro ou por m², conforme o caso.
+
+A pessoa pode trocar o preço de uma peça, no Resumo ou nas propriedades dela, mesmo em decoração pronta. O preço anotado
+vale para a mesma peça com as mesmas medidas, em qualquer decoração, e a setinha ↺ volta ao estimado. Ele é salvo à parte,
+em `precos`, e entra no botão **Salvar** como o resto.
+
 ## Estrutura
 
 ```
@@ -146,6 +182,7 @@ src/
   geometria/        paredes, cômodos, alcance da luz, encaixe, folgas e conflitos
   catalogo/         peças por classe, com medidas; modelos 3D em modelos/
   sol/              posição do sol, cidades e entrada de luz pelas aberturas
+  conforto/         clima, materiais e temperatura dos cômodos
   eletrica/         regras e sugestão de pontos
   cena/             vista 3D em WebGL: malha, sombras e câmera
   planta2d/         planta em SVG
@@ -178,4 +215,4 @@ testes/
 
 ## Limites
 
-As sugestões elétricas e as contas de luz são para planejar, e não substituem um projeto elétrico.
+As sugestões elétricas e as contas de luz e de calor são para planejar, e não substituem um projeto elétrico.

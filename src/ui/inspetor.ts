@@ -1,4 +1,18 @@
-import { CORES, NOMES, OBRAS, T, cor, ehArmario, ehInterruptor, lmBase, moduloDe, wattsBase } from '../catalogo';
+import {
+  CORES,
+  NOMES,
+  OBRAS,
+  T,
+  cor,
+  ehArmario,
+  ehInterruptor,
+  ehRobo,
+  lmBase,
+  moduloDe,
+  temPreco,
+  wattsBase,
+} from '../catalogo';
+import { PAREDES, TAMANHOS } from '../conforto';
 import { base } from '../geometria';
 import {
   acharCorte,
@@ -30,6 +44,8 @@ import { escolherCorte, inverterCorte } from '../acoes/cortes';
 import { duplicar, remover, temAltura } from '../acoes/pecas';
 import { $, alvo, esquecerHtml, html } from './dom';
 import { cliqueArmario, digitarArmario, fichaArmario, frenteDoArmario } from './marcenaria';
+import { campoPreco, ligarPrecos, notaPreco } from './precos';
+import { fichaRobo } from './robo';
 import { oferta } from './trava';
 import { ABERTURAS, COMODOS, ESTADOS } from './rotulos';
 import { atualizar } from '../estado/loja';
@@ -107,6 +123,12 @@ function fichaItem(i: Item): string {
       : '') +
     `<div class="f">${campo('p_r', 'Ângulo', i.r, 'step="15"')}${temAltura(i) ? campo('p_z', 'Do piso', decimal(z)) : ''}</div>` +
     (ehArmario(i) ? fichaArmario(i, mexivel(i)) : '') +
+    (i.t === 'ar'
+      ? `<label>Capacidade<select id="p_btu">${opcoes(
+          TAMANHOS.map((v): [number, string] => [v, `${v.toLocaleString('pt-BR')} BTU/h`]),
+          i.btu ?? q.o!.btu,
+        )}</select></label>`
+      : '') +
     (q.mod === 'luz' ? camposLuz(i) : '') +
     (i.arte
       ? `<label>Imagem<select id="p_arte">${opcoes(
@@ -119,8 +141,9 @@ function fichaItem(i: Item): string {
   const nota = q.tom
     ? `<p class="nota">Pede tomada de ${q.tom.a} A${q.tom.ex ? ', em circuito só dela' : ''}.</p>`
     : '';
+  const preco = temPreco(i) ? `<div class="li"><span>Preço${notaPreco(i)}</span>${campoPreco(i, 'v_preco')}</div>` : '';
   const presa = e.edita && !mexivel(i) ? oferta(donoDe(i)) : '';
-  return `${cabecalho(q.n)}${presa}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${nota}`;
+  return `${cabecalho(q.n)}${presa}${ehRobo(i) ? fichaRobo(i) : ''}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${preco}${nota}`;
 }
 
 // ---------- partes da planta ----------
@@ -128,7 +151,13 @@ type Parte = NonNullable<ReturnType<typeof acharParte>>['parte'];
 const FICHAS: Record<ListaPlanta, (o: never) => { titulo: string; campos: string }> = {
   paredes: (w: Parede) => ({
     titulo: 'Parede',
-    campos: `<div class="f d2">${campo('e_x1', 'Começo x', w.x1)}${campo('e_y1', 'Começo y', w.y1)}${campo('e_x2', 'Fim x', w.x2)}${campo('e_y2', 'Fim y', w.y2)}${campo('e_L', 'Comprimento', decimal(comprimento(w)))}${campo('e_e', 'Espessura', w.e)}</div>`,
+    campos: `<div class="f d2">${campo('e_x1', 'Começo x', w.x1)}${campo('e_y1', 'Começo y', w.y1)}${campo('e_x2', 'Fim x', w.x2)}${campo('e_y2', 'Fim y', w.y2)}${campo('e_L', 'Comprimento', decimal(comprimento(w)))}${campo('e_e', 'Espessura', w.e)}</div><div class="f d2"><label>Material<select id="e_mat">${opcoes([['', 'O da construção'], ...Object.entries(PAREDES).map(([k, m]): [string, string] => [k, m.n])], w.mat ?? '')}</select></label><label>Se não for cômodo<select id="e_divisa">${opcoes(
+      [
+        ['', 'Rua'],
+        ['vizinho', 'Vizinho ou corredor'],
+      ],
+      w.divisa === 'vizinho' ? 'vizinho' : '',
+    )}</select></label></div>`,
   }),
   aberturas: (a: Abertura) => ({
     titulo: ABERTURAS[a.tipo],
@@ -228,6 +257,7 @@ const LIMITES: Record<string, [number, number]> = {
   k: [1800, 7000],
   m: [0, 1],
   va: [0, 15000],
+  btu: [5000, 60000],
 };
 function mudarItem(i: Item, k: string, el: HTMLInputElement): void {
   const v = el.value;
@@ -257,6 +287,8 @@ function mudarParte(o: Parte, id: string, v: string): void {
     return;
   }
   if (k === 'tipo') return editar(() => ((o as Comodo).tipo = v as TipoComodo), '', 'p');
+  if (k === 'mat' || k === 'divisa')
+    return editar(() => Object.assign(o, { [k]: v || (k === 'divisa' ? 'rua' : undefined) }), '', 'p');
   const n = parseFloat(v);
   if (!Number.isFinite(n) || Math.abs(n) > 5000) return;
   if (id.startsWith('a_')) {
@@ -279,6 +311,7 @@ function mudarParte(o: Parte, id: string, v: string): void {
 }
 
 export function ligarInspetor(): void {
+  ligarPrecos(painel);
   painel.addEventListener('input', (ev) => {
     const el = ev.target as HTMLInputElement;
     const { id, value } = el;
@@ -331,6 +364,11 @@ export function ligarInspetor(): void {
     }
     const i = acharItem(sel);
     if (i) {
+      if (a === 'rplanta') {
+        e.vista = '2d';
+        return atualizar();
+      }
+      if (b.dataset.robo) return editar(() => (i.rob = b.dataset.robo));
       if (b.dataset.arm) return cliqueArmario(i, b.dataset.arm, b.dataset.v ?? '');
       if (c) editar(() => (i.c = +c));
       else if (z) editar(() => (i.z = +z));

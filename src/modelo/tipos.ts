@@ -15,6 +15,22 @@ export interface Parede {
   x2: number;
   y2: number;
   e: number;
+  /** de que ela é feita. Sem ele vale o material da construção */
+  mat?: MaterialParede;
+  /** o que há do outro lado, quando não é um cômodo da planta. Sem ele é a rua */
+  divisa?: 'rua' | 'vizinho';
+}
+export type MaterialParede = 'concreto' | 'ceramico' | 'bloco' | 'tijolo' | 'drywall';
+export type TipoVidro = 'comum' | 'laminado' | 'fume' | 'pelicula' | 'duplo';
+/** De que a casa é feita, para as contas de calor. O que faltar é suposto. */
+export interface Construcao {
+  externas?: MaterialParede;
+  internas?: MaterialParede;
+  /** cor da pintura de fora */
+  cor?: 'clara' | 'media' | 'escura';
+  vidro?: TipoVidro;
+  acima?: 'vizinho' | 'cobertura';
+  abaixo?: 'vizinho' | 'solo';
 }
 export type TipoAbertura = 'porta' | 'janela' | 'vidro' | 'guarda' | 'vao';
 /** `pos` é a distância do começo da parede até o começo da abertura. */
@@ -99,6 +115,7 @@ export interface Planta {
    * z e h = base e topo, a partir do piso da casa. Sem eles, vem de baixo e passa do alcance da sombra.
    */
   vizinhos?: (Area & { z?: number; h?: number })[];
+  construcao?: Construcao;
   paredes: Parede[];
   aberturas: Abertura[];
   comodos: Comodo[];
@@ -132,6 +149,8 @@ export interface Item extends Peca {
   arte?: string;
   /** divisões do armário sob medida, da esquerda para a direita de quem olha de frente */
   arm?: Coluna[];
+  /** modelo do robô aspirador */
+  rob?: string;
   // iluminação
   /** número de spots */
   s?: number;
@@ -147,6 +166,8 @@ export interface Item extends Peca {
   st?: EstadoPonto;
   /** ids das luminárias que o interruptor comanda */
   cmd?: string[];
+  /** capacidade do ar-condicionado, em BTU/h */
+  btu?: number;
 }
 export interface Circuito {
   id: string;
@@ -217,15 +238,21 @@ export interface MovelProprio {
   h: number;
   c?: number | string;
 }
+export interface PrecoAnotado {
+  /** reais por peça. Zero quer dizer que a pessoa já tem */
+  v: number;
+}
 export interface Dados {
   plantas: Record<string, Planta>;
   /** por planta */
   montagens: Record<string, Montagem>;
   decoracoes: Record<string, Minha>;
   catalogo: Record<string, MovelProprio>;
+  /** preços que a pessoa anotou, no lugar dos estimados. A chave é a peça com as medidas */
+  precos: Record<string, PrecoAnotado>;
 }
 export type Colecao = keyof Dados;
 
-export type Modulo = 'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'resumo';
+export type Modulo = 'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'conforto' | 'resumo';
 /** [id da peça, texto, id da abertura] */
 export type Aviso = [string, string, string?];
