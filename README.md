@@ -143,7 +143,7 @@ O módulo **Conforto** estima a temperatura de cada cômodo por estação, com e
 em BTU/h e quanto ajudam cortina, película e janela aberta. A conta está em [`src/conforto/`](src/conforto) e repete um
 dia típico, de 15 em 15 minutos, até a casa entrar no ritmo:
 
-- **Clima** (`clima.ts`): médias mensais de máxima, mínima e horas de sol. Só há Campo Grande; outra cidade é mais uma
+- **Clima** (`clima.ts`): médias mensais de máxima, mínima e horas de sol. Por enquanto há uma cidade; outra é mais uma
   entrada em `CLIMAS`, e enquanto ela não existe vale a mais perto, com aviso na tela.
 - **Casa** (`modelo.ts`): paredes, vidros, cortinas, portas e vãos entre cômodos. A varanda conta como rua.
 - **Materiais** (`materiais.ts`): em **Planta**, em Construção, ou no arquivo, em `construcao`
