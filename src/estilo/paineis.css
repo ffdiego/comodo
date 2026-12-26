@@ -387,6 +387,9 @@ fieldset[disabled] #armf [data-vao] {
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
+.temp + .nota {
+  margin-top: 10px;
+}
 .temp th {
   font-size: 13px;
   font-weight: 400;

@@ -18,14 +18,14 @@ const CAMPOS: [keyof Construcao, string, Record<string, string>][] = [
 ];
 /** De que a casa é feita. O que ninguém informou aparece como suposição. */
 const construcao = (k: Construcao = {}) =>
-  `<h3>Construção</h3><p class="nota">Vale para as contas de Conforto. Uma parede diferente das outras se muda nas medidas dela.</p><div class="f d2">${CAMPOS.map(
+  `<h3>Construção</h3><p class="nota">Vale para as contas de Conforto. Uma parede diferente das outras se muda nas medidas dela.</p>${CAMPOS.map(
     ([c, n, L]) =>
       `<label>${n}<select data-cons="${c}" ${e.edita ? '' : 'disabled'}><option value="">Suposto: ${esc(L[SUPOSTA[c]]!)}</option>${Object.entries(
         L,
       )
         .map(([v, t]) => `<option value="${v}" ${k[c] === v ? 'selected' : ''}>${esc(t)}</option>`)
         .join('')}</select></label>`,
-  ).join('')}</div>`;
+  ).join('')}`;
 
 /** Módulo Planta: partes fixas, cortes e desenho. */
 export function painelPlanta(): string {

@@ -1,3 +1,4 @@
+import type { Planta } from '../modelo/tipos';
 import type { Lugar } from './posicao';
 
 export type Cidade = Lugar & { nome: string };
@@ -33,3 +34,26 @@ export const CIDADES: Cidade[] = (
     ['Vitória', -20.32, -40.34, -3],
   ] as [string, number, number, number][]
 ).map(([nome, lat, lon, fuso]) => ({ nome, lat, lon, fuso }));
+
+/** Fusos que apontam para uma cidade. O Windows não separa os dois Mato Grosso: diz Cuiabá para os dois. */
+const DO_FUSO: Record<string, string> = {
+  Araguaina: 'Palmas',
+  Bahia: 'Salvador',
+  Belem: 'Belém',
+  Boa_Vista: 'Boa Vista',
+  Campo_Grande: 'Campo Grande',
+  Cuiaba: 'Campo Grande',
+  Fortaleza: 'Fortaleza',
+  Maceio: 'Maceió',
+  Manaus: 'Manaus',
+  Porto_Velho: 'Porto Velho',
+  Recife: 'Recife',
+  Rio_Branco: 'Rio Branco',
+};
+/** Cidade provável de quem está usando, pelo fuso do aparelho. Sem pista, Brasília. */
+export function cidadeProvavel(fuso = Intl.DateTimeFormat().resolvedOptions().timeZone): Cidade {
+  const nome = DO_FUSO[fuso.replace('America/', '')] ?? 'Brasília';
+  return CIDADES.find((c) => c.nome === nome)!;
+}
+/** Onde fica a casa: o que a planta diz ou, sem isso, a cidade provável. */
+export const lugarDa = (p: Planta): Cidade => p.lugar ?? cidadeProvavel();

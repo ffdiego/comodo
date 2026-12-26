@@ -14,10 +14,12 @@ export function plantaIncluida(id: string): Planta {
   if (!r.ok) throw Error(`plantas/${id}.planta.json: ${r.erros.join(' ')}`);
   return r.planta;
 }
-/** Completa uma cópia antiga de planta do aplicativo com o que ela ganhou depois: vizinhos de parede e construção. */
+/** Completa uma cópia antiga de planta do aplicativo com o que ela ganhou depois: norte, vizinhos e construção. */
 export function completar(p: Planta): Planta {
   if (!p.colecao || !(p.colecao in PLANTAS_INCLUIDAS)) return p;
   const base = plantaIncluida(p.colecao);
+  p.norte ??= base.norte;
+  p.vizinhos ??= base.vizinhos;
   if (base.construcao) p.construcao = { ...base.construcao, ...p.construcao };
   for (const w of p.paredes) {
     const b = base.paredes.find((q) => q.id === w.id);

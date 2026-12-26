@@ -80,6 +80,20 @@
   #barra > * {
     flex: none;
   }
+  #faixasol {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  #faixasol > * {
+    flex: none;
+  }
+  #hora {
+    width: 46vw;
+  }
+  .rosa {
+    width: 64px;
+    height: 64px;
+  }
   #barra [data-v='duplo'] {
     display: none;
   }

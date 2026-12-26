@@ -18,6 +18,8 @@ import {
   dimensionar,
   distancia,
   faixaDe,
+  picoCom,
+  TAMANHOS,
   preparar,
   simular,
   valendo,
@@ -31,6 +33,7 @@ import {
 import { atualizar, e, itens, livre } from '../../estado/loja';
 import { comodoDaPeca, type Geometria } from '../../geometria';
 import { dec, esc } from '../../modelo/texto';
+import { lugarDa } from '../../sol/cidades';
 import type { Construcao } from '../../modelo/tipos';
 import { soVer, titulo, travaDoFoco } from './partes';
 
@@ -132,11 +135,12 @@ function base(c: Casa): string {
   const k = construcaoDe(e.G.P);
   const li = (campo: keyof Construcao, nome: string, valor: string) =>
     `<div class="li"><span>${nome}</span><span class="nota">${esc(valor)}${dito[campo] ? '' : ', suposto'}</span></div>`;
-  const { lugar, norte } = e.G.P;
-  const longe = lugar ? distancia(lugar, c.clima) > 150 : false;
+  const { norte } = e.G.P;
+  const lugar = lugarDa(e.G.P);
+  const longe = distancia(lugar, c.clima) > 150;
   return (
     (longe
-      ? `<p class="nota erro">Ainda não tenho o clima de ${esc(lugar!.nome)}. Usei o de ${esc(c.clima.nome)}.</p>`
+      ? `<p class="nota erro">Ainda não tenho o clima de ${esc(lugar.nome)}. Usei o de ${esc(c.clima.nome)}.</p>`
       : '') +
     `<details id="dconf"><summary>Em que a conta se baseia</summary>` +
     `<div class="li"><span>Clima</span><span class="nota">${esc(c.clima.nome)}, médias de 1991 a 2020</span></div>` +
@@ -244,6 +248,9 @@ function doComodo(c: Casa, id: string): string {
   const sem = sim(c, estacao);
   const com = ar ? comAr(c, estacao, id) : null;
   const m2 = areaAberta(c, id);
+  // um tamanho abaixo sai mais barato, e às vezes quase dá conta
+  const menor = a && TAMANHOS.filter((t) => t < a.pede).at(-1);
+  const quase = menor ? lembrada(['p', id, menor, ajustes()], () => picoCom(c, id, menor, ajustes())) : 0;
   const falta = a && z.btu > 0 && z.btu < a.pede;
   const semCortina = z.vidros.filter((v) => v.cortina > 0.95).map((v) => v.id);
   const pode = e.edita && livre(id);
@@ -261,7 +268,7 @@ function doComodo(c: Casa, id: string): string {
     ).join('')}</tbody></table>` +
     grafico(sem.rua, sem.ar[id]!, com && com.ar[id]!) +
     (a
-      ? `<h3>Ar-condicionado</h3><p><b>${tamanho(a)} BTU/h</b></p><p class="nota">A conta pede ${btu(Math.round(a.pede / 100) * 100)} para manter ${e.conforto.ajuste}° em um dia de calor forte.${m2 > z.piso + 0.5 ? ` O ar escapa para os cômodos abertos ao lado, então são ${dec(m2, 1)} m² para esfriar.` : ''} A regra de loja, 600 por m², daria ${btu(Math.round((m2 * BTU_POR_M2) / 100) * 100)}.</p>` +
+      ? `<h3>Ar-condicionado</h3><p><b>${tamanho(a)} BTU/h</b></p><p class="nota">A conta pede ${btu(Math.round(a.pede / 100) * 100)} para manter ${e.conforto.ajuste}° em um dia de calor forte.${m2 > z.piso + 0.5 ? ` O ar escapa para os cômodos abertos ao lado, então são ${dec(m2, 1)} m² para esfriar.` : ''} A regra de loja, 600 por m², daria ${btu(Math.round((m2 * BTU_POR_M2) / 100) * 100)}.</p>${menor ? `<p class="nota">Com ${btu(menor)}, esse dia chegaria a ${dec(quase, 1)}°.</p>` : ''}` +
         (z.btu
           ? `<p class="${falta ? 'erro' : 'bom'}">O que está no cômodo tem ${btu(z.btu)}${falta ? ': fica pequeno nos dias mais quentes.' : ' e dá conta.'}</p>`
           : '')

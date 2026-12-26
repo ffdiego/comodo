@@ -1,5 +1,5 @@
 import { T, ehInterruptor, moduloDe, temSinal } from '../catalogo';
-import { RAD, bb, naParede, poly } from '../geometria';
+import { RAD, bb, faces, hit, naParede, poly } from '../geometria';
 import { criar } from './criar';
 import { copia, novoId } from '../modelo/texto';
 import type { Caixa, Item, Peca, Ponto } from '../modelo/tipos';
@@ -122,11 +122,28 @@ export function colocarAr(btu: number): void {
   const c = e.G.comodos.find((r) => r.id === e.foco);
   if (!c || !livre(c.id)) return;
   const i = criar('ar', { x: c.centro[0], y: c.centro[1], btu });
-  Object.assign(i, naParede(e.G, i.x, i.y, i.d) ?? {});
-  editar(() => {
-    itens().push(i);
-    e.sel = i.id;
-  });
+  const alto = (z: number, h: number) => z + h > T.ar!.z;
+  const cheio = [
+    ...e.G.vaos.map((v) => v.poly),
+    ...itens()
+      .filter((j) => alto(j.z ?? T[j.t]!.z, j.h || T[j.t]!.h))
+      .map(poly),
+  ];
+  // no meio de um pedaço livre de parede, de preferência na de fora, perto de onde vai a outra unidade
+  const lugares = faces(e.G)
+    .filter((f) => f.comodo === c.id && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) >= i.w + 10)
+    .map((f) => {
+      const k = i.d / 2;
+      const x = (f.a[0] + f.b[0]) / 2 + f.n[0] * k;
+      const y = (f.a[1] + f.b[1]) / 2 + f.n[1] * k;
+      const p = { x, y, r: (Math.round(Math.atan2(-f.n[0], f.n[1]) / RAD) + 360) % 360 };
+      const fora = e.G.pecas.some((t) => t.parede.id === f.dono && t.fora);
+      return { p, nota: (cheio.some((q) => hit(q, poly({ ...i, ...p }))) ? 0 : 2) + (fora ? 1 : 0) };
+    })
+    .sort((a, b) => b.nota - a.nota);
+  Object.assign(i, lugares[0]?.p ?? naParede(e.G, i.x, i.y, i.d) ?? {});
+  // sem selecionar: as propriedades cobririam o painel, e é nele que o efeito aparece
+  editar(() => itens().push(i));
 }
 /** Põe uma cortina em cada vidro do cômodo aberto que ainda não tem. */
 export function colocarCortinas(t: string, vidros: string[]): void {
@@ -144,10 +161,7 @@ export function colocarCortinas(t: string, vidros: string[]): void {
       return criar(t, { x: v.c[0] + n[0] * k, y: v.c[1] + n[1] * k, r, w: Math.round(v.L + 20) });
     });
   if (!novas.length) return;
-  editar(() => {
-    itens().push(...novas);
-    e.sel = novas[0]!.id;
-  });
+  editar(() => itens().push(...novas));
 }
 export function duplicar(i: Item): void {
   const n: Item = { ...copia(i), id: novoId(), x: i.x + 25, y: i.y + 25 };

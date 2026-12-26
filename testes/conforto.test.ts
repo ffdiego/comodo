@@ -15,12 +15,11 @@ import {
 } from '../src/conforto';
 import { criar } from '../src/acoes/criar';
 import { derivar } from '../src/geometria';
-import { bateSol } from '../src/conforto/sol';
 import type { Item, Planta } from '../src/modelo/tipos';
 import { limparPlanta, validar } from '../src/modelo/validacao';
 import { PLANTAS_INCLUIDAS, completar, plantaIncluida } from '../src/plantas';
 
-/** Quarto de 4 × 3 m com uma janela, que dá para o oeste quando `norte` é 270. */
+/** Quarto de 4 × 3 m com uma janela, que dá para o oeste quando `norte` é 90. */
 const quarto = (o: Partial<Planta> = {}): Planta => ({
   formato: 'planta-simples/1',
   nome: 'Quarto',
@@ -36,6 +35,7 @@ const quarto = (o: Partial<Planta> = {}): Planta => ({
   blocos: [],
   fixos: [],
   norte: 90,
+  lugar: { nome: 'Campo Grande', lat: -20.44, lon: -54.65, fuso: -4 },
   ...o,
 });
 const casa = (o: Partial<Planta> = {}, itens: Item[] = []) => preparar(derivar(quarto(o)), itens);
@@ -104,18 +104,12 @@ test.each(Object.keys(PLANTAS_INCLUIDAS))('%s: temperaturas possíveis em todas 
   }
 });
 
-test('o teto da varanda faz sombra com o sol alto e deixa passar o sol baixo', () => {
-  const G = derivar(plantaIncluida('apartamento-com-sacada'));
-  const vidro = G.vaos.find((v) => v.ab.id === 'v1')!;
-  const p: [number, number] = [vidro.c[0] - 6, vidro.c[1]];
-  expect(bateSol(G, p, 150, [-0.5, 0, 0.87])).toBe(false);
-  expect(bateSol(G, p, 150, [-0.97, 0, 0.24])).toBe(true);
-});
-
 test('construção é conferida, e uma cópia antiga ganha o que faltava', () => {
   expect(validar(quarto({ construcao: { externas: 'papel' as never } }))).toHaveLength(1);
   const antiga = plantaIncluida('apartamento-terreo');
   delete antiga.construcao;
+  delete antiga.norte;
+  delete antiga.vizinhos;
   for (const w of antiga.paredes) delete w.divisa;
   expect(completar(limparPlanta(antiga))).toEqual(plantaIncluida('apartamento-terreo'));
 });

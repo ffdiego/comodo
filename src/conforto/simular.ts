@@ -1,10 +1,12 @@
 import type { Geometria } from '../geometria';
 import type { Item } from '../modelo/tipos';
+import { lugarDa } from '../sol/cidades';
+import { bateSol } from '../sol/incidencia';
 import { norteDa } from '../sol/posicao';
 import { CALOR_FORTE, climaDe, diaTipo, naRua, type Clima, type DiaTipo, type Estacao } from './clima';
 import { COBERTURA, construcaoDe } from './materiais';
 import { aceitaAr, absorve, fatorDoVidro, zonas, type Exposta, type Zona } from './modelo';
-import { bateSol, solDoDia, type Instante } from './sol';
+import { solDoDia, type Instante } from './sol';
 
 export type Janelas = 'abertas' | 'frescor' | 'fechadas';
 export type UsoDoAr = 'sempre' | 'noite' | 'dia';
@@ -43,7 +45,7 @@ export interface Casa {
   clima: Clima;
 }
 export function preparar(G: Geometria, itens: Item[]): Casa {
-  const clima = climaDe(G.P.lugar ?? { lat: -20.44, lon: -54.65 });
+  const clima = climaDe(lugarDa(G.P));
   return { G, Z: zonas(G, itens), clima };
 }
 export function diaDe({ clima }: Casa, e: Estacao, forte: boolean): DiaTipo {
@@ -58,7 +60,7 @@ function noPlano(G: Geometria, s: Exposta, q: Instante): number {
   const cos = q.v[0] * s.n[0] + q.v[1] * s.n[1];
   let direto = 0;
   if (cos > 0.02)
-    direto = q.direto * cos * (s.pontos.filter(([p, z]) => bateSol(G, p, z, q.v!)).length / s.pontos.length);
+    direto = q.direto * cos * (s.pontos.filter(([p, z]) => bateSol(G, [...p, z], q.v!)).length / s.pontos.length);
   return direto + (q.difuso * 0.5 + q.global * 0.2 * 0.5) * (s.coberta ? 0.4 : 1);
 }
 interface Sol {
@@ -70,7 +72,7 @@ interface Sol {
 const guardado = new WeakMap<Geometria, Map<string, Sol>>();
 /** Sol de cada cômodo em cada passo. É a parte cara da conta, por isso fica guardada. */
 function solDaCasa(casa: Casa, d: DiaTipo): Sol {
-  const { G, Z, clima } = casa;
+  const { G, Z } = casa;
   if (!guardado.has(G)) guardado.set(G, new Map());
   const cache = guardado.get(G)!;
   const chave = `${d.dia}/${d.sol}`;
@@ -78,7 +80,7 @@ function solDaCasa(casa: Casa, d: DiaTipo): Sol {
   if (pronto) return pronto;
   const { g } = fatorDoVidro(G);
   const a = absorve(G);
-  const dia = solDoDia(d, G.P.lugar ?? clima, norteDa(G.P), PASSOS);
+  const dia = solDoDia(d, lugarDa(G.P), norteDa(G.P), PASSOS);
   const serie = (f: (q: Instante) => number) => Float64Array.from(dia, f);
   const novo: Sol = {
     parede: Z.map((z) => serie((q) => z.fachadas.reduce((s, p) => s + p.g * ((a * noPlano(G, p, q)) / 25), 0))),
@@ -228,6 +230,13 @@ export function dimensionar(casa: Casa, comodo: string, a: Ajustes): Aparelho {
   const pede = w / W_POR_BTU / SENSIVEL;
   return { pede, tamanho: TAMANHOS.find((t) => t >= pede) ?? null };
 }
+/** Até quanto o cômodo esquenta com um aparelho, em um dia de calor forte. */
+export const picoCom = (casa: Casa, comodo: string, btu: number, a: Ajustes): number =>
+  Math.max(
+    ...(['verao', 'primavera'] as const).map(
+      (e) => faixaDe(simular(casa, e, { ...a, forte: true, ar: { comodo, btu } }).ar[comodo]!, valendo(a.uso))[1],
+    ),
+  );
 /** Área que o aparelho esfria: o cômodo e os que se abrem para ele, em m². */
 export const areaAberta = ({ Z }: Casa, comodo: string): number =>
   [
