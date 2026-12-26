@@ -16,6 +16,10 @@ npm run build    # confere os tipos e gera a pasta dist/
 
 A pasta `dist/` é um site estático: serve em qualquer hospedagem.
 
+No Netlify, vincule o repositório ao site em **Project configuration > Developer settings > Continuous deployment >
+Repository**. O [`netlify.toml`](netlify.toml) já traz o resto: cada mudança na `main` roda os testes, gera a `dist/` e
+publica.
+
 ## Planta base e decorações
 
 - **Planta base**: o que não muda (paredes, aberturas, cômodos, shafts, louças). Vem de um arquivo `.planta.json`.
