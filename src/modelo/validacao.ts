@@ -94,6 +94,7 @@ function limparItem(v: unknown): Item | null {
   for (const k of NUMEROS) if (i[k] != null && !numero(i[k])) delete i[k];
   if (i.c != null && !numero(i.c) && typeof i.c !== 'string') delete i.c;
   if (i.arte != null && typeof i.arte !== 'string') delete i.arte;
+  if (i.rob != null && typeof i.rob !== 'string') delete i.rob;
   if (i.arm != null) {
     i.arm = limparArmario(i.arm);
     if (!i.arm) delete i.arm;

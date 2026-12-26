@@ -123,6 +123,8 @@ export interface Item extends Peca {
   arte?: string;
   /** divisões do armário sob medida, da esquerda para a direita de quem olha de frente */
   arm?: Coluna[];
+  /** modelo do robô aspirador */
+  rob?: string;
   // iluminação
   /** número de spots */
   s?: number;

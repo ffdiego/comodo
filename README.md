@@ -106,6 +106,17 @@ O movimento está em [`src/geometria/caminhar.ts`](src/geometria/caminhar.ts), e
 O botão **Pessoa** põe uma figura de 1,75 m na cena, para dar noção de tamanho. Ela senta na cadeira ou no sofá do cômodo
 aberto, ou fica em pé no lugar mais livre. É só para ver: não entra na decoração nem atrapalha os avisos.
 
+## Robô aspirador
+
+O robô é um móvel do catálogo (Área de serviço), com a base simples ou com a que esvazia o pó. Com ele selecionado, as
+propriedades mostram quanto do piso ele limpa, em quanto tempo, embaixo de que móveis ele não entra e a comparação entre
+modelos. Na planta, verde é o que ele limpa e vermelho é piso livre em que ele não chega.
+
+A conta está em [`src/geometria/robo.ts`](src/geometria/robo.ts): divide o piso em quadradinhos de 2 cm, tira o que o
+modelo 3D de cada peça tem abaixo da altura do robô (pés, bases) e segue da base até onde o diâmetro dele passa. O tempo
+é a área limpa vezes 1,2 a 1,6 minuto por m² nos que têm mapa, faixa dos testes do Vacuum Wars. Nos que não têm, vale 2,8
+a 4,3, que é uma estimativa. Os modelos e as medidas deles estão em [`src/catalogo/robos.ts`](src/catalogo/robos.ts).
+
 ## Marcenaria, pedra e vidro
 
 Não são módulos à parte: são classes do catálogo de móveis, para não haver mais uma tela para aprender.
