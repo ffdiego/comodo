@@ -14,6 +14,19 @@ export function plantaIncluida(id: string): Planta {
   if (!r.ok) throw Error(`plantas/${id}.planta.json: ${r.erros.join(' ')}`);
   return r.planta;
 }
+/** Completa uma cópia antiga de planta do aplicativo com o que ela ganhou depois: norte, vizinhos e construção. */
+export function completar(p: Planta): Planta {
+  if (!p.colecao || !(p.colecao in PLANTAS_INCLUIDAS)) return p;
+  const base = plantaIncluida(p.colecao);
+  p.norte ??= base.norte;
+  p.vizinhos ??= base.vizinhos;
+  if (base.construcao) p.construcao = { ...base.construcao, ...p.construcao };
+  for (const w of p.paredes) {
+    const b = base.paredes.find((q) => q.id === w.id);
+    if (b?.divisa && !w.divisa && (['x1', 'y1', 'x2', 'y2'] as const).every((k) => b[k] === w[k])) w.divisa = b.divisa;
+  }
+  return p;
+}
 /** Plantas do aplicativo que ainda não estão entre as da pessoa: [id, planta]. A cópia de uma delas também conta. */
 export function plantasQueFaltam(tem: Record<string, Planta>): [string, Planta][] {
   const usadas = new Set(Object.entries(tem).flatMap(([id, p]) => [id, p.colecao ?? id]));

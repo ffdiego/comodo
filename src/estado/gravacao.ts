@@ -6,6 +6,7 @@ import { migrar } from '../modelo/migrar';
 import { emTexto } from '../modelo/texto';
 import type { Colecao, Dados, MovelProprio, Versao } from '../modelo/tipos';
 import { limparMinha, limparMontagem, limparPlanta, limparVersao, validar } from '../modelo/validacao';
+import { completar } from '../plantas';
 import { colecaoDe } from '../prontas';
 import { T } from '../catalogo';
 import { atualizar, dadosIniciais, e, montar, recalcular } from './loja';
@@ -134,7 +135,7 @@ const movelValido = (v: unknown): v is MovelProprio => {
 };
 /** Confere o que veio de fora. undefined = não serve. */
 function limpar(c: Colecao, v: unknown): Dados[Colecao][string] | undefined {
-  if (c === 'plantas') return validar(v).length ? undefined : limparPlanta(v);
+  if (c === 'plantas') return validar(v).length ? undefined : completar(limparPlanta(v));
   if (c === 'montagens') return limparMontagem(v);
   if (c === 'decoracoes') return limparMinha(v) ?? undefined;
   return movelValido(v) ? v : undefined;

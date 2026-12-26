@@ -18,7 +18,27 @@ const objeto = (v: unknown): v is Solto => !!v && typeof v === 'object' && !Arra
 const numero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const LISTAS = ['paredes', 'aberturas', 'comodos', 'blocos', 'fixos'] as const;
 const TIPOS_COMODO = ['sala', 'quarto', 'escritorio', 'cozinha', 'servico', 'banheiro', 'varanda', 'circulacao'];
-const NUMEROS = ['x', 'y', 'r', 'w', 'd', 'h', 'z', 's', 'lm', 'k', 'pw', 'va', 'm'];
+const NUMEROS = ['x', 'y', 'r', 'w', 'd', 'h', 'z', 's', 'lm', 'k', 'pw', 'va', 'm', 'btu'];
+
+const MATERIAIS = ['concreto', 'ceramico', 'bloco', 'tijolo', 'drywall'];
+const CONSTRUCAO = {
+  externas: MATERIAIS,
+  internas: MATERIAIS,
+  cor: ['clara', 'media', 'escura'],
+  vidro: ['comum', 'laminado', 'fume', 'pelicula', 'duplo'],
+  acima: ['vizinho', 'cobertura'],
+  abaixo: ['vizinho', 'solo'],
+};
+
+const lugarValido = (v: unknown): boolean =>
+  objeto(v) &&
+  typeof v.nome === 'string' &&
+  numero(v.lat) &&
+  Math.abs(v.lat) <= 90 &&
+  numero(v.lon) &&
+  Math.abs(v.lon) <= 180 &&
+  numero(v.fuso) &&
+  Math.abs(v.fuso) <= 14;
 
 /** Erros de uma planta que veio de fora, em português. Lista vazia quer dizer que ela pode ser usada. */
 export function validar(v: unknown): string[] {
@@ -28,6 +48,21 @@ export function validar(v: unknown): string[] {
   for (const k of LISTAS) if (!Array.isArray(v[k])) e.push(`Falta a lista "${k}".`);
   if (v.peDireito != null && !(numero(v.peDireito) && v.peDireito >= 180 && v.peDireito <= 1000))
     e.push('O "peDireito" precisa ser um número entre 180 e 1000.');
+  if (v.norte != null && !numero(v.norte)) e.push('O "norte" precisa ser um número, em graus.');
+  if (v.lugar != null && !lugarValido(v.lugar)) e.push('O "lugar" precisa ter nome, "lat", "lon" e "fuso".');
+  if (
+    v.vizinhos != null &&
+    !(
+      Array.isArray(v.vizinhos) &&
+      v.vizinhos.every(
+        (q) =>
+          objeto(q) &&
+          ['x', 'y', 'l', 'p'].every((k) => numero(q[k])) &&
+          ['z', 'h'].every((k) => q[k] == null || numero(q[k])),
+      )
+    )
+  )
+    e.push('Cada um dos "vizinhos" precisa ter x, y, l e p.');
   if (e.length) return e;
 
   const L = v as Record<(typeof LISTAS)[number], Solto[]>;
@@ -47,7 +82,19 @@ export function validar(v: unknown): string[] {
   const talvez = (o: Solto, campos: string[], quem: string) => {
     for (const k of campos) if (o[k] != null && !numero(o[k])) e.push(`${quem}: "${k}" precisa ser número`);
   };
-  L.paredes.forEach((w) => nums(w, ['x1', 'y1', 'x2', 'y2', 'e'], `Parede ${w.id}`));
+  /** campos que podem faltar, mas só aceitam alguns valores */
+  const escolhas = (o: Solto, campos: Record<string, readonly string[]>, quem: string) => {
+    for (const [k, L] of Object.entries(campos))
+      if (o[k] != null && !L.includes(o[k] as string)) e.push(`${quem}: "${k}" precisa ser ${L.join(', ')}`);
+  };
+  L.paredes.forEach((w) => {
+    nums(w, ['x1', 'y1', 'x2', 'y2', 'e'], `Parede ${w.id}`);
+    escolhas(w, { mat: MATERIAIS, divisa: ['rua', 'vizinho'] }, `Parede ${w.id}`);
+  });
+  if (v.construcao != null) {
+    if (!objeto(v.construcao)) e.push('A "construcao" precisa ser um objeto.');
+    else escolhas(v.construcao, CONSTRUCAO, 'Construção');
+  }
   L.aberturas.forEach((a) => {
     nums(a, ['pos', 'l'], `Abertura ${a.id}`);
     talvez(a, ['h', 'peitoril', 'lado'], `Abertura ${a.id}`);
