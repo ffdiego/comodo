@@ -3,6 +3,11 @@ export const esc = (s: unknown): string => String(s ?? '').replace(/[&<>"']/g, (
 export const num = (v: number): string => String(Math.round(v * 10) / 10).replace('.', ',');
 export const dec = (v: number, casas = 2): string =>
   v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+/** Hora do relógio a partir de horas com fração: 14.5 vira 14:30. */
+export const hora = (h: number): string => {
+  const m = Math.round(h * 60);
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+};
 export const semAcento = (s: string): string =>
   s
     .toLowerCase()
