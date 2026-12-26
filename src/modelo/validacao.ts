@@ -43,7 +43,13 @@ export function validar(v: unknown): string[] {
   if (
     v.vizinhos != null &&
     !(
-      Array.isArray(v.vizinhos) && v.vizinhos.every((q) => objeto(q) && ['x', 'y', 'l', 'p'].every((k) => numero(q[k])))
+      Array.isArray(v.vizinhos) &&
+      v.vizinhos.every(
+        (q) =>
+          objeto(q) &&
+          ['x', 'y', 'l', 'p'].every((k) => numero(q[k])) &&
+          ['z', 'h'].every((k) => q[k] == null || numero(q[k])),
+      )
     )
   )
     e.push('Cada um dos "vizinhos" precisa ter x, y, l e p.');

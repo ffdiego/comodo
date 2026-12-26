@@ -88,6 +88,7 @@ describe('sol dentro de casa', () => {
   });
   test('teto e parede barram; a mancha no piso fica perto da janela', () => {
     expect(bateSol(G, [180, 130, 1], [0, 0, 1])).toBe(false);
+    expect(bateSol(G, [-5, 130, 100], [0, 0, 1])).toBe(false); // no vão da porta de vidro
     expect(solNoPiso(G, no('2026-06-21', 12)).length).toBe(0);
     const tarde = solNoPiso(G, no('2026-09-22', 17));
     expect(tarde.length).toBeGreaterThan(0);
@@ -108,4 +109,12 @@ describe('sol dentro de casa', () => {
     expect(validar({ ...p, lugar: { nome: 'X', lat: 200, lon: 0, fuso: 0 } }).length).toBe(1);
     expect(validar({ ...p, vizinhos: [{ x: 1 }] }).length).toBe(1);
   });
+});
+
+test('construção com topo só faz sombra até a altura dela', () => {
+  const p = plantaIncluida('apartamento-com-sacada');
+  const G = derivar({ ...p, vizinhos: [{ x: -3000, y: -500, l: 1000, p: 1500, h: 900 }] });
+  const raio = (altura: number) => paraOSol({ altura, azimute: 270 }, 0);
+  expect(bateSol(G, [-60, 150, 120], raio(10))).toBe(false);
+  expect(bateSol(G, [-60, 150, 120], raio(40))).toBe(true);
 });

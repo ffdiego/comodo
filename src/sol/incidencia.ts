@@ -2,7 +2,7 @@ import type { Geometria, Vao } from '../geometria';
 import type { Ponto, Ponto3 } from '../modelo/tipos';
 import { azimuteDe, nascerEPor, paraOSol, posicaoDoSol, type Lugar } from './posicao';
 
-/** Altura das partes vizinhas do prédio, em cm: mais que isso não muda a sombra de um apartamento. */
+/** Topo dos vizinhos que não dizem a altura, em cm. */
 export const ALTURA_VIZINHOS = 1500;
 /** Barreira em pé, de (x,y) até (x+vx,y+vy), com as faixas de altura que não deixam o sol passar. */
 interface Barreira {
@@ -48,7 +48,7 @@ function barreiras(G: Geometria): Barreira[] {
     linha(d, c, opacas(v, G.H));
   }
   for (const b of G.blocos) caixa(b.x, b.y, b.l, b.p, [0, G.H]);
-  for (const b of G.P.vizinhos ?? []) caixa(b.x, b.y, b.l, b.p, [b.z ?? 0, ALTURA_VIZINHOS]);
+  for (const b of G.P.vizinhos ?? []) caixa(b.x, b.y, b.l, b.p, [b.z ?? -1, b.h ?? ALTURA_VIZINHOS]);
   guardadas.set(G, L);
   return L;
 }
@@ -59,7 +59,7 @@ export function bateSol(G: Geometria, [x, y, z]: Ponto3, s: Ponto3): boolean {
   // onde o raio cruza a altura do teto, ele não pode estar sobre um cômodo
   if (z < G.H) {
     const t = (G.H - z) / s[2];
-    if (G.em(x + s[0] * t, y + s[1] * t)) return false;
+    if (G.em(x + s[0] * t, y + s[1] * t, 10)) return false; // 10: a laje cobre também a parede
   }
   for (const b of barreiras(G)) {
     const q = s[0] * b.vy - s[1] * b.vx;

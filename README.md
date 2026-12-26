@@ -56,7 +56,7 @@ Medidas em centímetros, `x` para a direita e `y` para baixo. O exemplo completo
   "nome": "Minha casa",
   "peDireito": 260,
   // opcional, para o sol: para onde o norte aponta no desenho (0 = para cima, 90 = para a direita), a cidade,
-  // com o fuso em horas do UTC, e as partes do prédio em volta que fazem sombra (z = base, para andares de cima)
+  // com o fuso em horas do UTC, e as partes do prédio em volta que fazem sombra (z = base, para andares de cima; h = topo)
   "norte": 0,
   "lugar": { "nome": "Brasília", "lat": -15.78, "lon": -47.93, "fuso": -3 },
   "vizinhos": [{ "x": 0, "y": -600, "l": 400, "p": 500 }],
@@ -116,7 +116,8 @@ do desenho, e a barra avisa.
 
 A posição do sol está em [`src/sol/posicao.ts`](src/sol/posicao.ts) e a entrada pelas aberturas, em
 [`src/sol/incidencia.ts`](src/sol/incidencia.ts). No 3D, a cena é desenhada antes do ponto de vista do sol
-([`src/cena/sombra.ts`](src/cena/sombra.ts)). Outros prédios, árvores e nuvens não entram na conta.
+([`src/cena/sombra.ts`](src/cena/sombra.ts)). Outros prédios só entram na conta se
+estiverem em `vizinhos`; árvores e nuvens não entram.
 
 ## Pessoa
 

@@ -43,18 +43,18 @@ export function painelSol(): string {
       .join('')}</select></label>` +
     `<label>${f ? esc(nomeDe(f)) + ' olha para' : 'Fachada'}<select id="olha"${trava || fora}>${
       p.norte == null ? '<option value="">Não sei</option>' : ''
-    }${LADOS.map((l, k) => `<option value="${k * 45}"${p.norte != null && l === lado ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>` +
+    }${LADOS.map((l, k) => `<option value="${k * 22.5}"${p.norte != null && l === lado ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>` +
     `<div class="f d2"><label title="0 é o alto do desenho, 90 é a direita">Norte, em graus<input id="norte" type="number" min="0" max="359" value="${norteDa(p)}"${trava}></label></div>` +
     `<h3>Sol direto em ${esc(e.data.split('-').reverse().slice(0, 2).join('/'))}</h3>` +
     doDia()
       .map(
         (s) =>
-          `<div class="li"><span class="n">${esc(s.v.ab.nome || s.comodo)}<small>${esc(s.comodo)}, olha para ${s.azimute === Math.round(s.azimute / 45) * 45 ? '' : 'perto de '}${ladoDo(s.azimute)}</small></span><span class="nota">${
+          `<div class="li"><span class="n">${esc(s.v.ab.nome || s.comodo)}<small>${esc(s.comodo)}, olha para ${ladoDo(s.azimute)}</small></span><span class="nota">${
             s.horas.map(([a, b]) => `${hora(a)} a ${hora(b)}`).join('<br>') || 'Não bate'
           }</span></div>`,
       )
       .join('') +
-    '<p class="nota">Conta o próprio prédio, mas não as outras torres, árvores e nuvens.</p>'
+    '<p class="nota">Conta o prédio e os vizinhos que a planta informa. Árvores e nuvens ficam de fora.</p>'
   );
 }
 export function mudarSol(id: string, v: string): boolean {

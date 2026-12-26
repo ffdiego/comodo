@@ -80,7 +80,23 @@ export function paraOSol(p: PosicaoSol, norte: number): Ponto3 {
   return [x * c, y * c, Math.sin(p.altura * RAD)];
 }
 
-export const LADOS = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'] as const;
-export const ladoDo = (azimute: number): string => LADOS[Math.round(azimute / 45) % 8]!;
-
+export const LADOS = [
+  'norte',
+  'norte-nordeste',
+  'nordeste',
+  'leste-nordeste',
+  'leste',
+  'leste-sudeste',
+  'sudeste',
+  'sul-sudeste',
+  'sul',
+  'sul-sudoeste',
+  'sudoeste',
+  'oeste-sudoeste',
+  'oeste',
+  'oeste-noroeste',
+  'noroeste',
+  'norte-noroeste',
+] as const;
+export const ladoDo = (azimute: number): string => LADOS[Math.round(azimute / 22.5) % 16]!;
 export const norteDa = (p: Planta): number => p.norte ?? 0;
