@@ -74,7 +74,12 @@ export function peca(i: Item): string {
       .join('');
   else if (t === 'wash' || t === 'lava2') s += `<circle cy="4" r="${Math.min(w, d) * 0.33}" fill="${SOM}" ${st}/>`;
   else if (t === 'fridge') s += `<path d="M${x} ${y + d - 7}h${w}M${x + 7} ${y + d - 7}v7" ${st}/>`;
-  else if (t === 'metal') {
+  else if (t === 'robo' || t === 'roboe') {
+    const r = Math.min(w, d) / 2 - 0.5;
+    s =
+      (t === 'robo' ? R(-w * 0.19, y, w * 0.38, 9, c) : R(x, y, w, d * 0.6, c)) +
+      `<circle cy="${-y - r - 0.5}" r="${r}" fill="${c}" ${st}/><circle cy="${-y - r - 0.5}" r="${r * 0.26}" fill="${TIN}"/>`;
+  } else if (t === 'metal') {
     for (let k = 0; k < 4; k++) s += R(x + ((w - 4) * k) / 3, y, 4, d, '#1d1f26', 0);
   } else if (t === 'varal') {
     s = `<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="transparent" ${st}/>`;

@@ -1,5 +1,5 @@
 import { PISO, PISOS, T, cor, corDaTinta, temSinal, tintaDaFace } from '../catalogo';
-import { bb, faces, folgas, pontas, poly, trocadas, type Geometria } from '../geometria';
+import { PASSO, bb, faces, folgas, pontas, poly, trocadas, type Geometria, type Limpeza } from '../geometria';
 import { esc } from '../modelo/texto';
 import { retaDoCorte } from '../geometria';
 import type { Caixa, Corte, Item, Modulo, Piso, Poligono, Ponto } from '../modelo/tipos';
@@ -22,15 +22,37 @@ export interface Estado2D {
   corte?: string;
   /** mostra as pontas de puxar na peça selecionada */
   puxar?: boolean;
+  /** por onde o robô aspirador escolhido passa */
+  robo?: Limpeza | null;
   /** régua: um ou dois pontos */
   medida?: Ponto[] | null;
   /** desenho em andamento de parede ou cômodo */
   rascunho?: { t: string | null; p: Ponto[] } | null;
 }
 
+/** O piso que o robô limpa e o que fica sem limpar, nos cômodos à mostra. */
+function rastro(R: Limpeza, G: Geometria): string {
+  const todos = G.comodos.length === G.casa.length;
+  const visto = new Set(G.casa.flatMap((c, n) => (G.comodos.some((q) => q.id === c.id) ? [n + 1] : [])));
+  const d = ['', '', ''];
+  const valor = (x: number, y: number) => {
+    if (x >= R.nx) return 0;
+    const k = y * R.nx + x;
+    return todos || visto.has(R.onde[k]!) ? R.piso[k]! : 0;
+  };
+  for (let y = 0; y < R.ny; y++)
+    for (let x = 0; x < R.nx;) {
+      const v = valor(x, y);
+      const ini = x++;
+      while (x < R.nx && valor(x, y) === v) x++;
+      if (v) d[v] += `M${R.x0 + ini * PASSO} ${R.y0 + y * PASSO}h${(x - ini) * PASSO}v${PASSO}h${(ini - x) * PASSO}z`;
+    }
+  return `<g pointer-events="none" shape-rendering="crispEdges"><path d="${d[2]}" fill="#0f9f8f" fill-opacity=".42"/><path d="${d[1]}" fill="#e5344a" fill-opacity=".6"/></g>`;
+}
+
 /** Conteúdo do SVG da planta. k = cm por pixel, para textos e linhas manterem o tamanho na tela. */
 export function desenhar(E: Estado2D, k: number): string {
-  const { G, itens, sel, modo, noite, piso, acab = {}, alerta, medida, rascunho, cortes = [], corte, puxar } = E,
+  const { G, itens, sel, modo, noite, piso, acab = {}, alerta, medida, rascunho, cortes = [], corte, puxar, robo } = E,
     P = G.P;
   const padraoPiso = (p: string) => {
     const f = PISO[p]!;
@@ -113,7 +135,7 @@ export function desenhar(E: Estado2D, k: number): string {
   };
   const L = itens.filter((i) => T[i.t]).sort((a, b) => ordem(a) - ordem(b));
   let ja = false;
-  const noturno = noite && modo !== 'eletrica' && modo !== 'planta' && modo !== 'pintura';
+  const noturno = noite && !robo && modo !== 'eletrica' && modo !== 'planta' && modo !== 'pintura';
   for (const i of L) {
     const m = T[i.t]!.mod;
     if (m === 'eletrica' && modo !== 'eletrica') continue;
@@ -134,6 +156,7 @@ export function desenhar(E: Estado2D, k: number): string {
     s += `<g class="it" data-id="${esc(i.id)}" transform="translate(${i.x} ${i.y}) rotate(${i.r})" ${ap < 1 ? `opacity="${ap}"` : ''}>${m === 'eletrica' ? `<g transform="translate(0 ${-i.d / 2}) scale(${Math.min(2, Math.max(1, k * 0.95))}) translate(0 ${i.d / 2})">${peca(i)}</g>` : peca(i)}${e || on ? `<rect x="${-i.w / 2 - 3}" y="${-i.d / 2 - 3}" width="${i.w + 6}" height="${i.d + (m === 'eletrica' ? (i.t === 'qdc' ? 8 : 26) * Math.min(2, Math.max(1, k * 0.95)) : 6)}" fill="${e && !on ? '#e5344a33' : 'none'}" stroke="${e && !on ? '#e5344a' : '#2447c6'}" stroke-width="3" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
   }
   if (noturno && !ja) s += escuro(G, itens);
+  if (robo) s += rastro(robo, G);
   for (const b of G.sancas)
     s += pol(
       b.poly,

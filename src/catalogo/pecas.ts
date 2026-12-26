@@ -226,6 +226,8 @@ add('moveis', 'Área de serviço', [
   ['cabs', 'Armário alto', 50, 45, 200, 0],
   ['varal', 'Varal de teto', 120, 55, 12, 0, { z: 205, f: 'x' }],
   ['tabua', 'Tábua de passar', 120, 35, 88, 5],
+  ['robo', 'Robô aspirador', 35, 45, 10, 0, { f: 'c', tom: { a: 10, va: 60, z: 30 } }],
+  ['roboe', 'Robô com base que esvazia', 35, 50, 52, 12, { f: 'c', tom: { a: 10, va: 1000, z: 30 } }],
 ]);
 add('moveis', 'Varanda', [
   ['lounge', 'Cadeira de varanda', 65, 70, 78, 10, { f: 'c' }],

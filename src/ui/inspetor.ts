@@ -1,4 +1,16 @@
-import { CORES, NOMES, OBRAS, T, cor, ehArmario, ehInterruptor, lmBase, moduloDe, wattsBase } from '../catalogo';
+import {
+  CORES,
+  NOMES,
+  OBRAS,
+  T,
+  cor,
+  ehArmario,
+  ehInterruptor,
+  ehRobo,
+  lmBase,
+  moduloDe,
+  wattsBase,
+} from '../catalogo';
 import { base } from '../geometria';
 import {
   acharCorte,
@@ -30,6 +42,7 @@ import { escolherCorte, inverterCorte } from '../acoes/cortes';
 import { duplicar, remover, temAltura } from '../acoes/pecas';
 import { $, alvo, esquecerHtml, html } from './dom';
 import { cliqueArmario, digitarArmario, fichaArmario, frenteDoArmario } from './marcenaria';
+import { fichaRobo } from './robo';
 import { oferta } from './trava';
 import { ABERTURAS, COMODOS, ESTADOS } from './rotulos';
 import { atualizar } from '../estado/loja';
@@ -120,7 +133,7 @@ function fichaItem(i: Item): string {
     ? `<p class="nota">Pede tomada de ${q.tom.a} A${q.tom.ex ? ', em circuito só dela' : ''}.</p>`
     : '';
   const presa = e.edita && !mexivel(i) ? oferta(donoDe(i)) : '';
-  return `${cabecalho(q.n)}${presa}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${nota}`;
+  return `${cabecalho(q.n)}${presa}${ehRobo(i) ? fichaRobo(i) : ''}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${nota}`;
 }
 
 // ---------- partes da planta ----------
@@ -331,6 +344,11 @@ export function ligarInspetor(): void {
     }
     const i = acharItem(sel);
     if (i) {
+      if (a === 'rplanta') {
+        e.vista = '2d';
+        return atualizar();
+      }
+      if (b.dataset.robo) return editar(() => (i.rob = b.dataset.robo));
       if (b.dataset.arm) return cliqueArmario(i, b.dataset.arm, b.dataset.v ?? '');
       if (c) editar(() => (i.c = +c));
       else if (z) editar(() => (i.z = +z));

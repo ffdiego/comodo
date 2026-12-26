@@ -376,3 +376,25 @@ fieldset[disabled] #armf [data-vao] {
   padding: 10px 16px;
   background: var(--bg);
 }
+.robos {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.robos button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+.robos button > span:last-child {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.robos small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  opacity: 0.8;
+}
