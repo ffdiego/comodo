@@ -1,9 +1,9 @@
 import { T } from '../../catalogo';
-import { ABAIXO, ACIMA, CORES_FORA, PAREDES, SUPOSTA, VIDROS } from '../../conforto';
+import { ABAIXO, ACIMA, CORES_FORA, PAREDES, SUPOSTA, VIDROS, aceitaAr, costumaTerAr } from '../../conforto';
 import { cortes, e, planta } from '../../estado/loja';
 import { escreverPlanta } from '../../modelo/arquivo';
 import { dec, esc, num } from '../../modelo/texto';
-import type { Construcao, Parede } from '../../modelo/tipos';
+import type { Comodo, Construcao, Parede } from '../../modelo/tipos';
 import { grade, soVer, titulo } from './partes';
 
 const nomes = (o: Record<string, string | { n: string }>): Record<string, string> =>
@@ -26,6 +26,18 @@ const construcao = (k: Construcao = {}) =>
         .map(([v, t]) => `<option value="${v}" ${k[c] === v ? 'selected' : ''}>${esc(t)}</option>`)
         .join('')}</select></label>`,
   ).join('')}`;
+
+/** Onde dá para pôr ar-condicionado: nem toda obra deixa circuito e passagem para ele. */
+const ondeVaiAr = (L: Comodo[]) => {
+  const quais = L.filter((c) => c.ar != null || costumaTerAr(c.tipo));
+  if (!quais.length) return '';
+  return `<p>Cômodos que podem ter ar-condicionado</p>${quais
+    .map(
+      (c) =>
+        `<label class="lin"><input type="checkbox" data-poear="${esc(c.id)}" ${aceitaAr(c) ? 'checked' : ''} ${e.edita ? '' : 'disabled'}>${esc(c.nome)}</label>`,
+    )
+    .join('')}`;
+};
 
 /** Módulo Planta: partes fixas, cortes e desenho. */
 export function painelPlanta(): string {
@@ -62,6 +74,7 @@ export function painelPlanta(): string {
         .join('') || '<p class="nota">Vistas de frente, em 2D, a partir de uma linha na planta.</p>'
     }${e.edita ? `<div class="bt"><button data-f="corte" aria-pressed="${e.ferramenta === 'corte'}">Desenhar um corte</button></div>` : ''}` +
     construcao(p.construcao) +
+    ondeVaiAr(p.comodos) +
     `<h3>Cômodos</h3>${e.G.comodos.map((c) => li(c, dec(c.area) + ' m²')).join('')}<h3>Paredes</h3>${p.paredes.map((w) => li(w, L(w) + ' cm')).join('')}<h3>Aberturas</h3>${p.aberturas.map((a) => li(a, `${num(a.l)} × ${num(a.h || 212)} cm`)).join('')}<h3>Louças, shafts e sancas</h3>${p.fixos.map((f) => li(f, `${num(f.w)} × ${num(f.d)} cm`)).join('')}${p.blocos.map((b) => li(b, `${num(b.l)} × ${num(b.p)} cm`)).join('')}` +
     (p.notas ? `<h3>Observações</h3><p class="nota">${esc(p.notas)}</p>` : '') +
     `<details id="dj"><summary>Planta em texto (JSON)</summary><p class="nota">É o mesmo conteúdo do arquivo da planta. Para trocar de planta, use Plantas e versões, no alto.</p><textarea id="pj" rows="9" readonly aria-label="Planta em JSON">${esc(escreverPlanta(p))}</textarea><div class="bt"><button id="pcopia">Copiar</button></div></details>`

@@ -12,9 +12,11 @@ import {
   PAREDES,
   PASSOS,
   VIDROS,
-  aceitaAr,
+  VENTILADOR,
   areaAberta,
+  arPertoDe,
   construcaoDe,
+  costumaTerAr,
   dimensionar,
   distancia,
   faixaDe,
@@ -74,11 +76,12 @@ const sim = (c: Casa, est: Estacao, o: Partial<Opcoes> = {}): Resultado => {
   return lembrada(['s', est, k], () => simular(c, est, k));
 };
 const aparelho = (c: Casa, id: string): Aparelho => lembrada(['d', id, ajustes()], () => dimensionar(c, id, ajustes()));
-/** Com o aparelho que está no cômodo; sem nenhum, com o tamanho sugerido. */
-function comAr(c: Casa, est: Estacao, id: string): Resultado {
-  const btu = c.Z.find((z) => z.id === id)!.btu || (aparelho(c, id).tamanho ?? aparelho(c, id).pede);
-  return sim(c, est, { ar: { comodo: id, btu } });
-}
+/** O aparelho que está no cômodo; sem nenhum, um do tamanho sugerido. */
+const doQuarto = (c: Casa, id: string) => ({
+  comodo: id,
+  btu: c.Z.find((z) => z.id === id)!.btu || (aparelho(c, id).tamanho ?? aparelho(c, id).pede),
+});
+const comAr = (c: Casa, est: Estacao, id: string): Resultado => sim(c, est, { ar: [doQuarto(c, id)] });
 
 // ---------- textos ----------
 const g = (n: number) => dec(n, 0) + '°';
@@ -168,9 +171,9 @@ function daCasa(c: Casa): string {
     `<table class="temp"><thead><tr><th>Cômodo</th><th>Sem ar</th><th>Com ar</th></tr></thead><tbody>` +
     `<tr><td>Na rua</td><td>${faixa(faixaDe(livreDeAr.rua))}</td><td></td></tr>` +
     c.Z.map((z) => {
-      const ar = aceitaAr(z.tipo);
+      const { ar } = z;
       const falta = z.btu > 0 && z.btu < aparelho(c, z.id).pede;
-      return `<tr><td><button class="n" data-conforto="${esc(z.id)}">${esc(z.nome)}${ar ? `<small>${z.btu ? `${btu(z.btu)} BTU/h${falta ? ', pequeno' : ''}` : `pede ${tamanho(aparelho(c, z.id))} BTU/h`}</small>` : ''}</button></td><td>${faixa(faixaDe(livreDeAr.ar[z.id]!))}</td><td>${ar ? g(faixaDe(comAr(c, est, z.id).ar[z.id]!, onde)[1]) : ''}</td></tr>`;
+      return `<tr><td><button class="n" data-conforto="${esc(z.id)}">${esc(z.nome)}${ar ? `<small>${z.btu ? `${btu(z.btu)} BTU/h${falta ? ', pequeno' : ''}` : `pede ${tamanho(aparelho(c, z.id))} BTU/h`}</small>` : costumaTerAr(z.tipo) ? '<small>sem ar próprio</small>' : ''}</button></td><td>${faixa(faixaDe(livreDeAr.ar[z.id]!))}</td><td>${ar ? g(faixaDe(comAr(c, est, z.id).ar[z.id]!, onde)[1]) : ''}</td></tr>`;
     }).join('') +
     `</tbody></table><p class="nota">Sem ar, da hora mais fresca à mais quente do dia. Com ar, o máximo enquanto ele está ligado só naquele cômodo.</p>` +
     base(c)
@@ -207,6 +210,33 @@ function grafico(rua: Float64Array, sem: Float64Array, com: Float64Array | null)
   );
 }
 
+/** O que o ar dos quartos faz por um cômodo sem ar próprio, com as portas abertas. */
+function arDosOutros(c: Casa, id: string): string {
+  const quem = arPertoDe(c, id);
+  if (!quem.length) return '';
+  const { estacao, uso, ajuste } = e.conforto;
+  const onde = valendo(uso);
+  const ar = quem.map((z) => doQuarto(c, z.id));
+  const max = (r: Resultado, q: string) => faixaDe(r.ar[q]!, onde)[1];
+  const soma = (r: Resultado) => r.carga.reduce((t, v) => t + v, 0);
+  const fechadas = sim(c, estacao, { ar });
+  const abertas = sim(c, estacao, { ar, ate: id });
+  const linha = (n: string, r: Resultado) =>
+    `<div class="li"><span>${n}</span><span>até ${dec(max(r, id), 1)}°</span></div>`;
+  const quais = quem.map((z, k) => `${esc(z.nome)} com ${btu(ar[k]!.btu)} BTU/h`).join(' e ');
+  const quentes = quem
+    .filter((z) => max(abertas, z.id) > ajuste + 0.3)
+    .map((z) => `${esc(z.nome)} chegaria a ${dec(max(abertas, z.id), 1)}°`);
+  const mais = Math.round((soma(abertas) / soma(fechadas) - 1) * 100);
+  return (
+    `<h3>Com o ar ligado nos quartos</h3>` +
+    linha('Sem ar em lugar nenhum', sim(c, estacao)) +
+    linha('Portas dos quartos fechadas', fechadas) +
+    linha('Portas abertas, janelas daqui fechadas', abertas) +
+    `<p class="nota">${quais}, ao mesmo tempo. ${mais > 0 ? `De portas abertas, os aparelhos trabalham uns ${mais}% a mais. ` : ''}${quentes.length ? quentes.join(', ') + '. ' : ''}É a parte menos certa da conta: depende de quanto ar passa pelas portas.</p>`
+  );
+}
+
 function ajudas(c: Casa, id: string): string {
   const { estacao } = e.conforto;
   const antes = faixaDe(sim(c, estacao).ar[id]!)[1];
@@ -220,11 +250,12 @@ function ajudas(c: Casa, id: string): string {
       { teste: { comodo: id, vidro: VIDROS.pelicula.g / VIDROS.comum.g } },
     ]);
   if (e.conforto.janelas !== 'frescor') testes.push(['Janelas abertas só quando refresca', { janelas: 'frescor' }]);
-  if (!testes.length) return '';
+  const semAr = costumaTerAr(z.tipo) && !z.ar;
+  if (!testes.length && !semAr) return '';
   const linhas = testes
     .map(([n, o]): [string, number] => [n, antes - faixaDe(sim(c, estacao, o).ar[id]!)[1]])
     .sort((a, b) => b[1] - a[1]);
-  const pouco = linhas.every(([, d]) => d < 0.5);
+  const pouco = linhas.length > 0 && linhas.every(([, d]) => d < 0.5);
   return (
     `<h3>O que baixa o pico, sem ar</h3>` +
     linhas
@@ -233,7 +264,10 @@ function ajudas(c: Casa, id: string): string {
           `<div class="li"><span>${n}</span><span>${d >= 0.05 ? '−' + dec(d, 1) + '°' : d <= -0.05 ? '+' + dec(-d, 1) + '°' : 'nada'}</span></div>`,
       )
       .join('') +
-    (pouco ? '<p class="nota">Aqui nenhuma delas muda muito: o calor vem do ar de fora e das paredes.</p>' : '')
+    (pouco ? '<p class="nota">Aqui nenhuma delas muda muito: o calor vem do ar de fora e das paredes.</p>' : '') +
+    (semAr
+      ? `<div class="li"><span>Ventilador, na pele</span><span>até −${VENTILADOR}°</span></div><p class="nota">O ventilador não esfria o cômodo, só quem está no vento. Perto de 35° ele quase não ajuda mais.</p>`
+      : '')
   );
 }
 
@@ -243,7 +277,7 @@ function doComodo(c: Casa, id: string): string {
   if (!z) return volta + titulo('Conforto', 'Este lugar é aberto: a temperatura é a da rua.');
   const { estacao, uso } = e.conforto;
   const onde = valendo(uso);
-  const ar = aceitaAr(z.tipo);
+  const { ar } = z;
   const a = ar ? aparelho(c, id) : null;
   const sem = sim(c, estacao);
   const com = ar ? comAr(c, estacao, id) : null;
@@ -272,7 +306,9 @@ function doComodo(c: Casa, id: string): string {
         (z.btu
           ? `<p class="${falta ? 'erro' : 'bom'}">O que está no cômodo tem ${btu(z.btu)}${falta ? ': fica pequeno nos dias mais quentes.' : ' e dá conta.'}</p>`
           : '')
-      : '') +
+      : costumaTerAr(z.tipo)
+        ? `<h3>Sem ar próprio</h3><p class="nota">A planta diz que aqui não vai ar-condicionado. Isso se muda em Planta, em Construção.</p>${z.btu ? '<p class="erro">Mas há um colocado neste cômodo.</p>' : ''}${arDosOutros(c, id)}`
+        : '') +
     ajudas(c, id) +
     (mais ? (e.edita ? (pode ? `<div class="bt">${mais}</div>` : travaDoFoco()) : soVer) : '') +
     base(c)

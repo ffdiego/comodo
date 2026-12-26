@@ -107,6 +107,7 @@ export function validar(v: unknown): string[] {
     if (typeof c.nome !== 'string') e.push(`Cômodo ${c.id}: falta "nome"`);
     if (!TIPOS_COMODO.includes(c.tipo as string))
       e.push(`Cômodo ${c.id}: "tipo" precisa ser ${TIPOS_COMODO.join(', ')}`);
+    if (c.ar != null && typeof c.ar !== 'boolean') e.push(`Cômodo ${c.id}: "ar" precisa ser true ou false`);
     if (!Array.isArray(c.areas) || !c.areas.length) e.push(`Cômodo ${c.id}: falta "areas"`);
     else for (const a of c.areas) nums(objeto(a) ? a : {}, ['x', 'y', 'l', 'p'], `Cômodo ${c.id}`);
   });

@@ -194,7 +194,9 @@ export function ligarPaineis(): void {
     if (mudarSol(t.id, v)) return;
     const circuito = casa().circuitos.find((c) => c.id === (t.dataset.cn ?? t.dataset.cv));
     if (mudarConforto(t)) return;
-    if (t.dataset.cons) {
+    const { poear } = t.dataset;
+    if (poear) editar(() => (planta().comodos.find((c) => c.id === poear)!.ar = t.checked), '', 'p');
+    else if (t.dataset.cons) {
       const { cons } = t.dataset;
       editar(
         () => {
