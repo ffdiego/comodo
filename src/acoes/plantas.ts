@@ -6,7 +6,7 @@ import { esquecer } from '../estado/historico';
 import { atualizar, e, limparFerramentas, montar, recalcular } from '../estado/loja';
 import { lembrar } from '../estado/preferencias';
 import { enquadrar } from '../ui/vistas';
-import { PLANTA_INICIAL, plantaIncluida } from '../plantas';
+import { PLANTA_INICIAL, completar, plantaIncluida } from '../plantas';
 
 export function abrirPlanta(id: string): void {
   Object.assign(e, { planta: id, sel: null, foco: '', corte: '', trava: null });
@@ -29,7 +29,7 @@ export function adicionarPlanta(p: Planta, id = novoId('p')): void {
 export const adicionarIncluida = (id: string): void => adicionarPlanta(plantaIncluida(id), id);
 export function importarTexto(texto: string): Leitura {
   const r = lerPlanta(texto);
-  if (r.ok) adicionarPlanta(r.planta);
+  if (r.ok) adicionarPlanta(completar(r.planta));
   return r;
 }
 export async function importarArquivo(f: File): Promise<Leitura> {
