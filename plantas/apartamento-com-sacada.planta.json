@@ -4,7 +4,7 @@
   "colecao": "apartamento-com-sacada",
   "peDireito": 250,
   "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições.",
-  "norte": 0,
+  "norte": 24,
   "vizinhos": [
     {"x":-390,"y":-594,"l":240,"p":304},
     {"x":-150,"y":-594,"l":699,"p":584},

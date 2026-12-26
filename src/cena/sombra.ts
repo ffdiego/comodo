@@ -2,8 +2,8 @@ import type { Caixa, Ponto3 } from '../modelo/tipos';
 
 /** Lado do mapa de sombra, em pontos. */
 export const LADO_SOMBRA = 2048;
-/** Meia distância que o mapa alcança na direção do sol, em cm: cabe o prédio vizinho. */
-const FUNDO = 4000;
+/** Meia distância que o mapa alcança na direção do sol, em cm: cabem os prédios em volta. */
+const FUNDO = 8000;
 
 /** Matriz em colunas que olha a casa a partir do sol. `s` aponta para o sol. */
 export function matrizDoSol(caixa: Caixa, H: number, s: Ponto3): Float32Array {
@@ -22,20 +22,20 @@ export function matrizDoSol(caixa: Caixa, H: number, s: Ponto3): Float32Array {
 }
 /** Só as posições, no mesmo formato dos vértices da malha, das caixas que fazem sombra e não aparecem. */
 export function caixasDeSombra(
-  L: { x: number; y: number; l: number; p: number; z?: number }[],
+  L: { x: number; y: number; l: number; p: number; z?: number; h?: number }[],
   topo: number,
 ): number[] {
   const V: number[] = [];
-  for (const { x, y, l, p, z = -14 } of L) {
+  for (const { x, y, l, p, z = -14, h: alto = topo } of L) {
     const q = (a: Ponto3, b: Ponto3, c: Ponto3, d: Ponto3) => {
       for (const v of [a, b, c, a, c, d]) V.push(...v, 0, 0, 0, 0, 0, 0, 0, 0);
     };
     const [X, Y] = [x + l, y + p];
-    for (const h of [z, topo]) q([x, y, h], [X, y, h], [X, Y, h], [x, Y, h]);
-    q([x, y, z], [X, y, z], [X, y, topo], [x, y, topo]);
-    q([x, Y, z], [X, Y, z], [X, Y, topo], [x, Y, topo]);
-    q([x, y, z], [x, Y, z], [x, Y, topo], [x, y, topo]);
-    q([X, y, z], [X, Y, z], [X, Y, topo], [X, y, topo]);
+    for (const h of [z, alto]) q([x, y, h], [X, y, h], [X, Y, h], [x, Y, h]);
+    q([x, y, z], [X, y, z], [X, y, alto], [x, y, alto]);
+    q([x, Y, z], [X, Y, z], [X, Y, alto], [x, Y, alto]);
+    q([x, y, z], [x, Y, z], [x, Y, alto], [x, y, alto]);
+    q([X, y, z], [X, Y, z], [X, Y, alto], [X, y, alto]);
   }
   return V;
 }
