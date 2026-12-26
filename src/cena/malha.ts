@@ -1,8 +1,10 @@
 import { BRANCA, M, PISOS, T, cor, corDaTinta, lmBase, recorteDaObra, spots, tintaDaFace } from '../catalogo';
 import type { Pincel } from '../catalogo/modelos';
 import {
+  BARRA,
   FOLGA_BLOCO,
   RAD,
+  barrasDaGrade,
   base,
   comodoEm,
   dividirLado,
@@ -67,7 +69,8 @@ export interface Malha {
 
 const LOW = 42,
   CUT = '#1b2147',
-  ESQ = '#15171d';
+  ESQ = '#15171d',
+  GRADE = '#f3f4f6';
 export const rgb = (h: string) => [1, 3, 5].map((k) => Math.pow(parseInt(h.slice(k, k + 2), 16) / 255, 2.2));
 
 /**
@@ -324,11 +327,12 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
         vd(-w, w, 0, 0, s, t);
       } else if (o.tipo === 'guarda') {
         lugar(v.c[0], v.c[1], 0, v.r, 0);
-        cx(-w, w, -3, 3, 0, 6, ESQ);
-        cx(-w, w, -3, 3, h - 4, h, ESQ);
-        const n = Math.max(1, Math.round(v.L / 65));
-        for (let q = 0; q <= n; q++) cx(-w + ((v.L - 4) * q) / n, -w + ((v.L - 4) * q) / n + 4, -3, 3, 0, h - 2, ESQ);
-        vd(-w, w, 0, 0, 6, h - 4);
+        // grade branca: barras em pé entre dois perfis, solta do piso sobre três pés
+        const m = BARRA / 2;
+        cx(-w, w, -2.5, 2.5, h - 5, h, GRADE);
+        cx(-w, w, -2, 2, 10, 14, GRADE);
+        for (const x of barrasDaGrade(v.L)) cx(x - m, x + m, -m, m, 14, h - 5, GRADE);
+        for (const x of [-w + 2.5, 0, w - 2.5]) cx(x - 2.5, x + 2.5, -2, 2, 0, 10, GRADE);
       } else {
         if (f && h < H) trecho(v, h, H);
         const a = f ? h : LOW;
