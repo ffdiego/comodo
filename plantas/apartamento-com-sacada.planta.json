@@ -3,7 +3,8 @@
   "nome": "Apartamento com sacada",
   "colecao": "apartamento-com-sacada",
   "peDireito": 250,
-  "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições.",
+  "construcao": {"externas":"concreto","internas":"concreto","vidro":"comum","acima":"vizinho","abaixo":"vizinho"},
+  "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições. Paredes de concreto e vidro comum vêm do memorial da obra, que não diz a espessura das paredes nem a cor exata da fachada.",
   "norte": 24,
   "vizinhos": [
     {"x":-390,"y":-594,"l":240,"p":304},
