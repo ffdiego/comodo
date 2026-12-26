@@ -90,6 +90,12 @@ export interface Planta {
   nome: string;
   peDireito: number;
   notas?: string;
+  /** para onde o norte aponta no desenho, em graus no sentido horário: 0 é para cima. Sem ele, ninguém informou */
+  norte?: number;
+  /** onde fica a casa, para o caminho do sol. Fuso em horas do UTC */
+  lugar?: { nome: string; lat: number; lon: number; fuso: number };
+  /** partes vizinhas do prédio que fazem sombra na casa. Não aparecem no desenho */
+  vizinhos?: Area[];
   paredes: Parede[];
   aberturas: Abertura[];
   comodos: Comodo[];
