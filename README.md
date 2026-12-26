@@ -117,7 +117,8 @@ do desenho, e a barra avisa.
 A posição do sol está em [`src/sol/posicao.ts`](src/sol/posicao.ts) e a entrada pelas aberturas, em
 [`src/sol/incidencia.ts`](src/sol/incidencia.ts). No 3D, a cena é desenhada antes do ponto de vista do sol
 ([`src/cena/sombra.ts`](src/cena/sombra.ts)). Outros prédios só entram na conta se
-estiverem em `vizinhos`; árvores e nuvens não entram.
+estiverem em `vizinhos`; árvores e nuvens não entram. A grade do guarda-corpo faz sombra só no 3D: a mancha na planta, os
+horários e o conforto térmico contam a abertura como livre.
 
 ## Pessoa
 

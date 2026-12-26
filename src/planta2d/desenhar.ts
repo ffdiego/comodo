@@ -1,5 +1,17 @@
 import { PISO, PISOS, T, cor, corDaTinta, temSinal, tintaDaFace } from '../catalogo';
-import { PASSO, bb, faces, folgas, pontas, poly, trocadas, type Geometria, type Limpeza } from '../geometria';
+import {
+  BARRA,
+  PASSO,
+  barrasDaGrade,
+  bb,
+  faces,
+  folgas,
+  pontas,
+  poly,
+  trocadas,
+  type Geometria,
+  type Limpeza,
+} from '../geometria';
 import { esc } from '../modelo/texto';
 import { retaDoCorte } from '../geometria';
 import type { Caixa, Corte, Item, Modulo, Piso, Poligono, Ponto } from '../modelo/tipos';
@@ -114,10 +126,19 @@ export function desenhar(E: Estado2D, k: number): string {
   for (const v of G.vaos) {
     const o = v.ab,
       on = o.id === sel;
+    const cheio = o.tipo === 'guarda' ? '#fff' : ['janela', 'vidro'].includes(o.tipo) ? '#cfe4ff' : '';
     s += pol(
       v.poly,
-      `data-el="${esc(o.id)}" fill="${on ? '#ffb800' : ['janela', 'vidro', 'guarda'].includes(o.tipo) ? '#cfe4ff' : 'transparent'}" ${['janela', 'vidro', 'guarda'].includes(o.tipo) ? `stroke="${TIN}"` : ''}`,
+      `data-el="${esc(o.id)}" fill="${on ? '#ffb800' : cheio || 'transparent'}" ${cheio ? `stroke="${TIN}"` : ''}`,
     );
+    // a grade vista de cima: uma marca por barra
+    if (o.tipo === 'guarda')
+      s += barrasDaGrade(v.L)
+        .map((d) => {
+          const [x, y] = [v.c[0] + v.u[0] * d, v.c[1] + v.u[1] * d];
+          return `<rect pointer-events="none" x="${x - BARRA / 2}" y="${y - BARRA / 2}" width="${BARRA}" height="${BARRA}" fill="${TIN}" transform="rotate(${v.r} ${x} ${y})"/>`;
+        })
+        .join('');
   }
   const ordem = (i: Item) => {
     const t = T[i.t]!;

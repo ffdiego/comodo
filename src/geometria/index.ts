@@ -8,4 +8,5 @@ export * from './conferencia';
 export * from './faces';
 export * from './caminhar';
 export * from './figura';
+export * from './grade';
 export * from './robo';
