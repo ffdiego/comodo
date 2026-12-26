@@ -82,7 +82,6 @@ add(true, [
   ['rugr', 90, 'p', 40],
   ['quadro', 350, 'f', 60, 'impressão e moldura'],
   ['cort', 130, 'm', 100],
-  ['ar', 2200, 'un', 0, 'sem a instalação'],
   ['mbal', 1500, 'f', 250, 'marcenaria em MDF'],
   ['maer', 1500, 'f', 250, 'marcenaria em MDF'],
   ['mrou', 1500, 'f', 250, 'marcenaria em MDF'],
@@ -223,12 +222,30 @@ add(false, [
   ['arco', 600],
 ]);
 
-type Medida = Pick<Item, 't' | 'w' | 'd' | 'h'>;
+/** Split inverter de parede, por BTU/h: o meio dos preços no Magalu em dezembro de 2026. Entre dois tamanhos, proporcional. */
+const AR: [btu: number, v: number][] = [
+  [9000, 2200],
+  [12000, 2350],
+  [18000, 3800],
+  [24000, 3900],
+  [30000, 5300],
+];
+function precoDoAr(btu: number): number {
+  const k = Math.max(
+    1,
+    AR.findIndex(([b]) => btu <= b),
+  );
+  const [[b0, v0], [b1, v1]] = btu > AR.at(-1)![0] ? [AR.at(-2)!, AR.at(-1)!] : [AR[k - 1]!, AR[k]!];
+  return Math.max(AR[0]![1], v0 + ((v1 - v0) * (btu - b0)) / (b1 - b0));
+}
+const btuDe = (i: Medida): number => i.btu ?? T.ar!.o!.btu!;
+
+type Medida = Pick<Item, 't' | 'w' | 'd' | 'h' | 'btu'>;
 const altura = (i: Medida) => i.h || T[i.t]!.h;
 /** Todo quadro com imagem custa como um quadro comum do mesmo tamanho. */
 const tabela = (t: string): Preco | undefined => P[t] ?? (T[t]?.o?.arte ? P.quadro : undefined);
 /** A peça entra no orçamento? Pontos elétricos, pintura e piso são obra, e ficam fora. */
-export const temPreco = (i: { t: string }): boolean => !!tabela(i.t);
+export const temPreco = (i: { t: string }): boolean => i.t === 'ar' || !!tabela(i.t);
 
 export interface Estimativa {
   v: number;
@@ -238,6 +255,11 @@ export interface Estimativa {
 }
 /** Preço estimado de uma peça, em reais, arredondado para a dezena. */
 export function estimar(i: Medida): Estimativa {
+  if (i.t === 'ar') {
+    const btu = btuDe(i);
+    const o = `${btu.toLocaleString('pt-BR')} BTU/h, sem a instalação`;
+    return { v: Math.round(precoDoAr(btu) / 10) * 10, o, visto: true };
+  }
   const p = tabela(i.t);
   if (!p) return { v: 0, o: '', visto: false };
   const [w, d, h] = [i.w / 100, i.d / 100, altura(i) / 100];
@@ -247,7 +269,7 @@ export function estimar(i: Medida): Estimativa {
 
 /**
  * O preço que a pessoa anota vale para a mesma peça com as mesmas medidas, em qualquer decoração. O armário sob medida
- * também conta as divisões.
+ * também conta as divisões, e o ar-condicionado, a capacidade.
  */
 export function chavePreco(i: Medida & Pick<Item, 'arm'>): string {
   const medidas = [i.w, i.d, altura(i)].map((v) => Math.round(v * 10) / 10).join('x');
@@ -256,7 +278,8 @@ export function chavePreco(i: Medida & Pick<Item, 'arm'>): string {
         .map((c) => c.v.map((n) => n.f[0]).join(''))
         .join('-')}`
     : '';
-  return `${i.t}-${medidas}${vaos}`.replace(/\./g, ',');
+  const potencia = i.t === 'ar' ? `-${btuDe(i)}` : '';
+  return `${i.t}-${medidas}${vaos}${potencia}`.replace(/\./g, ',');
 }
 type Anotados = Record<string, PrecoAnotado>;
 export const precoDe = (i: Item, anotados: Anotados): number => anotados[chavePreco(i)]?.v ?? estimar(i).v;
