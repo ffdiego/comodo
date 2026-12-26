@@ -86,6 +86,7 @@ export const dadosIniciais = (): Dados => ({
   montagens: {},
   decoracoes: {},
   catalogo: {},
+  precos: {},
 });
 /** Data de hoje no relógio da pessoa. */
 const hoje = (): string => {

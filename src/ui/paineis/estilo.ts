@@ -1,7 +1,8 @@
 import { aplicar, excluir, focar, renomear } from '../../acoes/decoracoes';
 import { colecao, decoracaoDo, e, minhasDo, prontasDo } from '../../estado/loja';
+import { total } from '../../acoes/precos';
 import type { ComodoG } from '../../geometria';
-import { esc } from '../../modelo/texto';
+import { esc, reais } from '../../modelo/texto';
 import type { DecoracaoComodo, Pronta } from '../../modelo/tipos';
 import { confirmar } from '../dom';
 import { miniaturaComodo } from '../miniaturas';
@@ -19,7 +20,7 @@ const lista = () =>
   (e.G.comodos.length ? '' : '<p class="nota">Esta planta ainda não tem cômodos.</p>');
 
 const cartao = (c: ComodoG, id: string, d: DecoracaoComodo, minha: boolean, atual: boolean) =>
-  `<button class="deco" data-deco="${esc(id)}" aria-pressed="${atual}">${miniaturaComodo(c.id, d)}<b>${esc(d.nome)}${minha ? '<i>sua</i>' : ''}</b></button>`;
+  `<button class="deco" data-deco="${esc(id)}" aria-pressed="${atual}">${miniaturaComodo(c.id, d)}<b>${esc(d.nome)}${minha ? '<i>sua</i>' : ''}<small>${d.itens.length ? reais(total(d.itens)) : ''}</small></b></button>`;
 
 function doComodo(c: ComodoG): string {
   const { id, d, minha } = decoracaoDo(c.id);

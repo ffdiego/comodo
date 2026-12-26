@@ -8,6 +8,9 @@ export const hora = (h: number): string => {
   const m = Math.round(h * 60);
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 };
+/** Valor em dinheiro: centavos só quando existem. */
+export const valor = (v: number): string => dec(v, Number.isInteger(v) ? 0 : 2);
+export const reais = (v: number): string => 'R$ ' + valor(v);
 export const semAcento = (s: string): string =>
   s
     .toLowerCase()
