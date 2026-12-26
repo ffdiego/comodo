@@ -77,6 +77,8 @@ interface Estado {
   andando: boolean;
   /** o que o módulo de conforto simula */
   conforto: Ajustes & { estacao: Estacao };
+  /** modelo de robô aspirador que se compara enquanto a casa não tem um */
+  robo: string;
   G: Geometria;
 }
 
@@ -125,6 +127,7 @@ export const e: Estado = {
   pintado: '',
   andando: false,
   conforto: { ...AJUSTES, estacao: 'verao' },
+  robo: '',
   G: derivar(dados.plantas[PLANTA_INICIAL]!),
 };
 

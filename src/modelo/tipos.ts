@@ -255,6 +255,6 @@ export interface Dados {
 }
 export type Colecao = keyof Dados;
 
-export type Modulo = 'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'conforto' | 'resumo';
+export type Modulo = 'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'conforto' | 'robo' | 'resumo';
 /** [id da peça, texto, id da abertura] */
 export type Aviso = [string, string, string?];

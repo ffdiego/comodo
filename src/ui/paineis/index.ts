@@ -32,6 +32,7 @@ import { painelLuz } from './luz';
 import { painelMoveis } from './moveis';
 import { painelPintura } from './pintura';
 import { painelPlanta } from './planta';
+import { cliqueRobo, painelRobo } from './robo';
 import { mudarSol } from './sol';
 import { csv, linhas, painelResumo } from './resumo';
 
@@ -43,6 +44,7 @@ const PAINEIS: Record<Modulo, () => string> = {
   luz: painelLuz,
   eletrica: painelEletrica,
   conforto: painelConforto,
+  robo: painelRobo,
   resumo: painelResumo,
 };
 const painel = $('painel');
@@ -151,7 +153,7 @@ export function ligarPaineis(): void {
     const b = alvo(ev, 'button');
     if (!b) return;
     const d = b.dataset;
-    if (cliqueEstilo(b) || cliqueConforto(b)) return;
+    if (cliqueRobo(b) || cliqueEstilo(b) || cliqueConforto(b)) return;
     if (d.add) {
       // com um cômodo aproximado a peça vai para o meio dele; senão, para o meio do que está na tela
       const [x, y] = e.foco || e.vista === '3d' ? [] : centro2d();

@@ -27,6 +27,7 @@ import { $, alvo, confirmar, html } from './dom';
 import { ligarSol, mostrarSol } from './sol';
 import { recadoTrava } from './trava';
 import { mostrarInspetor } from './inspetor';
+import { abrirModulo } from './modulos';
 import { mostrarPainel } from './paineis';
 import { DICAS, MODULOS } from './rotulos';
 import { cena, desenharVistas, enquadrar, girar, svg } from './vistas';
@@ -144,12 +145,12 @@ export function ligarTela(): void {
   clique('mods', (ev) => {
     const b = alvo(ev, 'button');
     if (!b) return;
-    e.modo = b.dataset.m as Modulo;
-    e.sel = null;
-    e.trava = null;
-    limparFerramentas();
-    if (e.modo === 'planta' && pequeno.matches && e.vista === '3d') e.vista = '2d';
-    atualizar();
+    const m = b.dataset.m as Modulo;
+    abrirModulo(m);
+    if (m === 'planta' && pequeno.matches && e.vista === '3d') {
+      e.vista = '2d';
+      atualizar();
+    }
   });
   clique('avisos', (ev) => {
     const b = alvo(ev, 'button');
