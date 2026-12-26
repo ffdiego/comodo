@@ -376,3 +376,99 @@ fieldset[disabled] #armf [data-vao] {
   padding: 10px 16px;
   background: var(--bg);
 }
+
+/* conforto */
+:root {
+  --quente: light-dark(#d4572a, #d95926);
+  --frio: light-dark(#2a78d6, #3987e5);
+}
+.temp {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.temp th {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+}
+.temp th,
+.temp td {
+  padding: 7px 0 7px 8px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.temp th:first-child,
+.temp td:first-child {
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+.temp .aqui td {
+  font-weight: 600;
+}
+.temp button.n {
+  background: none;
+  padding: 0;
+  min-height: 30px;
+  text-align: left;
+}
+.temp small {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+}
+.legenda {
+  display: flex;
+  gap: 14px;
+  margin: 16px 0 4px;
+  font-size: 13px;
+}
+.legenda span::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  margin-right: 5px;
+  vertical-align: middle;
+  border-top: 2px solid var(--mute);
+}
+.legenda .rua::before {
+  border-top-style: dashed;
+}
+.legenda .sem::before {
+  border-color: var(--quente);
+}
+.legenda .com::before {
+  border-color: var(--frio);
+}
+.curva {
+  width: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+.curva path {
+  stroke: var(--line);
+}
+.curva text {
+  font-size: 11px;
+  fill: var(--mute);
+}
+.curva polyline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.curva .rua {
+  stroke: var(--mute);
+  stroke-dasharray: 4 3;
+}
+.curva .sem {
+  stroke: var(--quente);
+}
+.curva .com {
+  stroke: var(--frio);
+}
+.curva .mirac {
+  stroke: var(--ink);
+}

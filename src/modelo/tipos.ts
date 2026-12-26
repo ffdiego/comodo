@@ -15,6 +15,22 @@ export interface Parede {
   x2: number;
   y2: number;
   e: number;
+  /** de que ela é feita. Sem ele vale o material da construção */
+  mat?: MaterialParede;
+  /** o que há do outro lado, quando não é um cômodo da planta. Sem ele é a rua */
+  divisa?: 'rua' | 'vizinho';
+}
+export type MaterialParede = 'concreto' | 'ceramico' | 'bloco' | 'tijolo' | 'drywall';
+export type TipoVidro = 'comum' | 'laminado' | 'fume' | 'pelicula' | 'duplo';
+/** De que a casa é feita, para as contas de calor. O que faltar é suposto. */
+export interface Construcao {
+  externas?: MaterialParede;
+  internas?: MaterialParede;
+  /** cor da pintura de fora */
+  cor?: 'clara' | 'media' | 'escura';
+  vidro?: TipoVidro;
+  acima?: 'vizinho' | 'cobertura';
+  abaixo?: 'vizinho' | 'solo';
 }
 export type TipoAbertura = 'porta' | 'janela' | 'vidro' | 'guarda' | 'vao';
 /** `pos` é a distância do começo da parede até o começo da abertura. */
@@ -96,6 +112,7 @@ export interface Planta {
   lugar?: { nome: string; lat: number; lon: number; fuso: number };
   /** partes vizinhas do prédio que fazem sombra na casa. Não aparecem no desenho */
   vizinhos?: Area[];
+  construcao?: Construcao;
   paredes: Parede[];
   aberturas: Abertura[];
   comodos: Comodo[];
@@ -144,6 +161,8 @@ export interface Item extends Peca {
   st?: EstadoPonto;
   /** ids das luminárias que o interruptor comanda */
   cmd?: string[];
+  /** capacidade do ar-condicionado, em BTU/h */
+  btu?: number;
 }
 export interface Circuito {
   id: string;
@@ -223,6 +242,6 @@ export interface Dados {
 }
 export type Colecao = keyof Dados;
 
-export type Modulo = 'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'resumo';
+export type Modulo = 'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'conforto' | 'resumo';
 /** [id da peça, texto, id da abertura] */
 export type Aviso = [string, string, string?];

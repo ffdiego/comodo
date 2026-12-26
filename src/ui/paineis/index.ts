@@ -21,10 +21,11 @@ import {
   mexivel,
 } from '../../estado/loja';
 import { novoId } from '../../modelo/texto';
-import type { Bloco, Modulo, Piso } from '../../modelo/tipos';
+import type { Bloco, Construcao, Modulo, Piso } from '../../modelo/tipos';
 import { $, alvo, copiar, esquecerHtml, html, htmlVivo, recado } from '../dom';
 import { centro2d } from '../vistas';
 import { cliqueEstilo, digitarEstilo, painelEstilo } from './estilo';
+import { cliqueConforto, ligarConforto, mudarConforto, painelConforto } from './conforto';
 import { painelEletrica } from './eletrica';
 import { painelLuz } from './luz';
 import { painelMoveis } from './moveis';
@@ -39,12 +40,13 @@ const PAINEIS: Record<Modulo, () => string> = {
   moveis: painelMoveis,
   luz: painelLuz,
   eletrica: painelEletrica,
+  conforto: painelConforto,
   resumo: painelResumo,
 };
 const painel = $('painel');
 
 export function mostrarPainel(): void {
-  const chave = e.modo + e.edita + (e.modo === 'estilo' ? e.foco : '');
+  const chave = e.modo + e.edita + (['estilo', 'conforto'].includes(e.modo) ? e.foco : '');
   if (painel.dataset.m !== chave) {
     $('lado').scrollTop = 0;
     painel.dataset.m = chave;
@@ -141,11 +143,12 @@ const BOTOES: Record<string, (b: HTMLButtonElement) => void> = {
 };
 
 export function ligarPaineis(): void {
+  ligarConforto(painel);
   painel.addEventListener('click', (ev) => {
     const b = alvo(ev, 'button');
     if (!b) return;
     const d = b.dataset;
-    if (cliqueEstilo(b)) return;
+    if (cliqueEstilo(b) || cliqueConforto(b)) return;
     if (d.add) {
       // com um cômodo aproximado a peça vai para o meio dele; senão, para o meio do que está na tela
       const [x, y] = e.foco || e.vista === '3d' ? [] : centro2d();
@@ -186,7 +189,20 @@ export function ligarPaineis(): void {
     const t = ev.target as HTMLInputElement;
     const v = t.value;
     const circuito = casa().circuitos.find((c) => c.id === (t.dataset.cn ?? t.dataset.cv));
-    if (t.id === 'tintahex') {
+    if (mudarConforto(t)) return;
+    if (t.dataset.cons) {
+      const { cons } = t.dataset;
+      editar(
+        () => {
+          const k: Record<string, string> = { ...planta().construcao };
+          if (v) k[cons] = v;
+          else delete k[cons];
+          planta().construcao = k as Construcao;
+        },
+        '',
+        'p',
+      );
+    } else if (t.id === 'tintahex') {
       e.tinta = v;
       atualizar();
     } else if (t.dataset.piso) editar(() => (casa().piso[t.dataset.piso!] = v as Piso));

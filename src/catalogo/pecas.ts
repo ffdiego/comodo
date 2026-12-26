@@ -36,6 +36,8 @@ export interface TipoPeca {
   a?: number;
   /** quantas tomadas o ponto tem */
   q?: number;
+  /** parte do calor do sol que passa por ela fechada na frente do vidro, de 0 a 1 */
+  sol?: number;
   /** letra do símbolo na planta */
   sm?: string;
 }
@@ -274,9 +276,19 @@ add('moveis', 'Decoração', [
   ['qpoc', 'Quadro Poc!', 50, 3, 50, 12, { z: 130, f: 'w', o: { arte: 'poc' } }],
   ['qasfalto', 'Cartaz Asfalto', 60, 3, 80, 12, { z: 115, f: 'w', o: { arte: 'asfalto' } }],
   ['qcavalheiro', 'Quadro Cavalheiro', 45, 3, 60, '#c9a24b', { z: 125, f: 'w', o: { arte: 'cavalheiro' } }],
-  ['cort', 'Cortina', 160, 12, 235, 3, { z: 5, f: 'gxe' }],
+  ['cort', 'Cortina', 160, 12, 235, 3, { z: 5, f: 'gxe', sol: 0.65 }],
+  ['cortb', 'Cortina blackout', 160, 12, 235, 11, { z: 5, f: 'gxe', sol: 0.4 }],
+  ['rolo', 'Persiana rolô', 130, 6, 125, 0, { z: 100, f: 'gxe', sol: 0.55 }],
   ['espc', 'Espelho de corpo', 50, 4, 160, 12, { z: 20, f: 'w' }],
-  ['ar', 'Ar-condicionado split', 80, 22, 29, 0, { z: 205, f: 'w', tom: { a: 20, va: 1100, z: 220, ex: 1 } }],
+  [
+    'ar',
+    'Ar-condicionado split',
+    80,
+    22,
+    29,
+    0,
+    { z: 205, f: 'w', tom: { a: 20, va: 1100, z: 220, ex: 1 }, o: { btu: 9000 } },
+  ],
   ['box', 'Outro móvel', 80, 50, 70, 3],
 ]);
 // armários sob medida: `arm` são as divisões, que a pessoa muda nas propriedades

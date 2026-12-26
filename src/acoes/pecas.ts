@@ -7,8 +7,11 @@ import { LISTAS, acharCorte, acharItem, acharParte, e, casa, itens, livre, plant
 import { editar } from '../estado/historico';
 import { excluirCorte } from './cortes';
 
+/** Peça que muda a temperatura: ar-condicionado, cortina ou persiana. */
+const ehClima = (t: string) => t === 'ar' || T[t]?.sol != null;
 /** Cada módulo só mexe nas peças dele. */
-export const editavel = (i: Peca | undefined): boolean => !!i && moduloDe(i.t) === e.modo;
+export const editavel = (i: Peca | undefined): boolean =>
+  !!i && (moduloDe(i.t) === e.modo || (e.modo === 'conforto' && ehClima(i.t)));
 /** Peça que pode ficar em qualquer altura: de parede, de teto ou apoiada. */
 export const temAltura = (i: Peca): boolean => moduloDe(i.t) === 'luz' || /[wse]/.test(T[i.t]!.f);
 const ocupaPiso = (i: Peca) => ['moveis', 'fixo'].includes(moduloDe(i.t)!) && !/[px]/.test(T[i.t]!.f);
@@ -113,6 +116,38 @@ export function colocar(t: string, proprio = '', x?: number, y?: number): void {
     '',
     mod === 'fixo' ? 'p' : 'v',
   );
+}
+/** Põe um ar-condicionado no cômodo aberto. */
+export function colocarAr(btu: number): void {
+  const c = e.G.comodos.find((r) => r.id === e.foco);
+  if (!c || !livre(c.id)) return;
+  const i = criar('ar', { x: c.centro[0], y: c.centro[1], btu });
+  Object.assign(i, naParede(e.G, i.x, i.y, i.d) ?? {});
+  editar(() => {
+    itens().push(i);
+    e.sel = i.id;
+  });
+}
+/** Põe uma cortina em cada vidro do cômodo aberto que ainda não tem. */
+export function colocarCortinas(t: string, vidros: string[]): void {
+  const c = e.G.comodos.find((r) => r.id === e.foco);
+  if (!c || !livre(c.id)) return;
+  const novas = e.G.vaos
+    .filter((v) => vidros.includes(v.ab.id))
+    .map((v) => {
+      // para dentro do cômodo aberto, e virada para ele
+      const o = v.e / 2 + 10;
+      const m = e.G.em(v.c[0] + v.n[0] * o, v.c[1] + v.n[1] * o)?.id === c.id ? 1 : -1;
+      const n: Ponto = [v.n[0] * m, v.n[1] * m];
+      const k = v.e / 2 + T[t]!.d / 2 + 1;
+      const r = (Math.round(Math.atan2(-n[0], n[1]) / RAD) + 360) % 360;
+      return criar(t, { x: v.c[0] + n[0] * k, y: v.c[1] + n[1] * k, r, w: Math.round(v.L + 20) });
+    });
+  if (!novas.length) return;
+  editar(() => {
+    itens().push(...novas);
+    e.sel = novas[0]!.id;
+  });
 }
 export function duplicar(i: Item): void {
   const n: Item = { ...copia(i), id: novoId(), x: i.x + 25, y: i.y + 25 };

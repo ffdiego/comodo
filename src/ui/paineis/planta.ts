@@ -1,9 +1,31 @@
 import { T } from '../../catalogo';
+import { ABAIXO, ACIMA, CORES_FORA, PAREDES, SUPOSTA, VIDROS } from '../../conforto';
 import { cortes, e, planta } from '../../estado/loja';
 import { escreverPlanta } from '../../modelo/arquivo';
 import { dec, esc, num } from '../../modelo/texto';
-import type { Parede } from '../../modelo/tipos';
+import type { Construcao, Parede } from '../../modelo/tipos';
 import { grade, soVer, titulo } from './partes';
+
+const nomes = (o: Record<string, string | { n: string }>): Record<string, string> =>
+  Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v : v.n]));
+const CAMPOS: [keyof Construcao, string, Record<string, string>][] = [
+  ['externas', 'Paredes de fora', nomes(PAREDES)],
+  ['internas', 'Paredes de dentro', nomes(PAREDES)],
+  ['cor', 'Pintura de fora', nomes(CORES_FORA)],
+  ['vidro', 'Vidros', nomes(VIDROS)],
+  ['acima', 'Em cima', ACIMA],
+  ['abaixo', 'Embaixo', ABAIXO],
+];
+/** De que a casa é feita. O que ninguém informou aparece como suposição. */
+const construcao = (k: Construcao = {}) =>
+  `<h3>Construção</h3><p class="nota">Vale para as contas de Conforto. Uma parede diferente das outras se muda nas medidas dela.</p><div class="f d2">${CAMPOS.map(
+    ([c, n, L]) =>
+      `<label>${n}<select data-cons="${c}" ${e.edita ? '' : 'disabled'}><option value="">Suposto: ${esc(L[SUPOSTA[c]]!)}</option>${Object.entries(
+        L,
+      )
+        .map(([v, t]) => `<option value="${v}" ${k[c] === v ? 'selected' : ''}>${esc(t)}</option>`)
+        .join('')}</select></label>`,
+  ).join('')}</div>`;
 
 /** Módulo Planta: partes fixas, cortes e desenho. */
 export function painelPlanta(): string {
@@ -39,6 +61,7 @@ export function painelPlanta(): string {
         )
         .join('') || '<p class="nota">Vistas de frente, em 2D, a partir de uma linha na planta.</p>'
     }${e.edita ? `<div class="bt"><button data-f="corte" aria-pressed="${e.ferramenta === 'corte'}">Desenhar um corte</button></div>` : ''}` +
+    construcao(p.construcao) +
     `<h3>Cômodos</h3>${e.G.comodos.map((c) => li(c, dec(c.area) + ' m²')).join('')}<h3>Paredes</h3>${p.paredes.map((w) => li(w, L(w) + ' cm')).join('')}<h3>Aberturas</h3>${p.aberturas.map((a) => li(a, `${num(a.l)} × ${num(a.h || 212)} cm`)).join('')}<h3>Louças, shafts e sancas</h3>${p.fixos.map((f) => li(f, `${num(f.w)} × ${num(f.d)} cm`)).join('')}${p.blocos.map((b) => li(b, `${num(b.l)} × ${num(b.p)} cm`)).join('')}` +
     (p.notas ? `<h3>Observações</h3><p class="nota">${esc(p.notas)}</p>` : '') +
     `<details id="dj"><summary>Planta em texto (JSON)</summary><p class="nota">É o mesmo conteúdo do arquivo da planta. Para trocar de planta, use Plantas e versões, no alto.</p><textarea id="pj" rows="9" readonly aria-label="Planta em JSON">${esc(escreverPlanta(p))}</textarea><div class="bt"><button id="pcopia">Copiar</button></div></details>`

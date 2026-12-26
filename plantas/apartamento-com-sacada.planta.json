@@ -5,9 +5,9 @@
   "peDireito": 250,
   "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições.",
   "paredes": [
-    {"id":"n1","nome":"Fundo da churrasqueira","x1":-80,"y1":-5,"x2":0,"y2":-5,"e":10},
-    {"id":"n2","nome":"Parede da TV","x1":0,"y1":-5,"x2":539,"y2":-5,"e":10},
-    {"id":"l1","nome":"Parede da entrada","x1":544,"y1":-10,"x2":544,"y2":589,"e":10},
+    {"id":"n1","nome":"Fundo da churrasqueira","x1":-80,"y1":-5,"x2":0,"y2":-5,"e":10,"divisa":"vizinho"},
+    {"id":"n2","nome":"Parede da TV","x1":0,"y1":-5,"x2":539,"y2":-5,"e":10,"divisa":"vizinho"},
+    {"id":"l1","nome":"Parede da entrada","x1":544,"y1":-10,"x2":544,"y2":589,"e":10,"divisa":"vizinho"},
     {"id":"s1","nome":"Fachada das janelas","x1":-390,"y1":584,"x2":539,"y2":584,"e":10},
     {"id":"o1","nome":"Lateral da suíte","x1":-385,"y1":280,"x2":-385,"y2":579,"e":10},
     {"id":"n3","nome":"Fundo do guarda-roupa","x1":-390,"y1":275,"x2":-150,"y2":275,"e":10},

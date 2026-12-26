@@ -343,6 +343,11 @@ export const moveis: Record<string, Modelo> = {
         b.cx(x - 3.2, x + 3.2, q % 2 ? -d * 0.8 : -d * 0.2, q % 2 ? d * 0.2 : d * 0.8, 0, h - 2, c);
       }
   },
+  rolo: (b, w, d, h, c) => {
+    b.cx(-w, w, -d, d, h - 6, h, K);
+    b.cx(-w + 1, w - 1, -0.6, 0.6, 2, h - 6, c);
+    b.cx(-w + 1, w - 1, -1, 1, 0, 2, K);
+  },
   ar: (b, w, d, h, c) => {
     b.cx(-w, w, -d, d, 4, h, c);
     b.cx(-w + 2, w - 2, -d, d - 3, 0, 4, '#c4cad6');
@@ -384,3 +389,4 @@ for (const t of [
   'qcavalheiro',
 ])
   moveis[t] = moveis.cartaz!;
+moveis.cortb = moveis.cort!;

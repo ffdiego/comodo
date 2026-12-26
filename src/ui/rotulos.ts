@@ -20,6 +20,7 @@ export const MODULOS: [Modulo, string, string][] = [
     '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.3 1 2.5h6c0-1.2.3-1.8 1-2.5A6 6 0 0012 3z"/>',
   ],
   ['eletrica', 'Elétrica', '<path d="M8 3v5M16 3v5M5 8h14v3a7 7 0 01-14 0zM12 18v3"/>'],
+  ['conforto', 'Conforto', '<path d="M10 13.5V5a2 2 0 114 0v8.5a4.5 4.5 0 11-4 0zM12 9v8M17 5h3M17 9h2"/>'],
   ['resumo', 'Resumo', '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>'],
 ];
 export const ESTADOS: Record<EstadoPonto, string> = {

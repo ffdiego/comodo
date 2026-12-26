@@ -5,10 +5,10 @@
   "peDireito": 250,
   "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições. A posição da saída de ar também.",
   "paredes": [
-    {"id":"n1","nome":"Parede da entrada","x1":-10,"y1":-5,"x2":460,"y2":-5,"e":10},
-    {"id":"o1","nome":"Lateral da entrada","x1":-5,"y1":0,"x2":-5,"y2":80,"e":10},
-    {"id":"n2","nome":"Fundo da cozinha","x1":-170,"y1":75,"x2":-10,"y2":75,"e":10},
-    {"id":"o2","nome":"Parede da pia","x1":-165,"y1":80,"x2":-165,"y2":500,"e":10},
+    {"id":"n1","nome":"Parede da entrada","x1":-10,"y1":-5,"x2":460,"y2":-5,"e":10,"divisa":"vizinho"},
+    {"id":"o1","nome":"Lateral da entrada","x1":-5,"y1":0,"x2":-5,"y2":80,"e":10,"divisa":"vizinho"},
+    {"id":"n2","nome":"Fundo da cozinha","x1":-170,"y1":75,"x2":-10,"y2":75,"e":10,"divisa":"vizinho"},
+    {"id":"o2","nome":"Parede da pia","x1":-165,"y1":80,"x2":-165,"y2":500,"e":10,"divisa":"vizinho"},
     {"id":"s1","nome":"Fachada das janelas","x1":-170,"y1":505,"x2":550,"y2":505,"e":10},
     {"id":"i1","nome":"Sala e cozinha","x1":-5,"y1":225,"x2":-5,"y2":500,"e":10},
     {"id":"i2","nome":"Entrada e banheiro","x1":245,"y1":0,"x2":245,"y2":130,"e":10},
@@ -17,7 +17,7 @@
     {"id":"i5","nome":"Circulação e quarto 2","x1":250,"y1":225,"x2":550,"y2":225,"e":10},
     {"id":"i6","nome":"Entrada do quarto 1","x1":455,"y1":0,"x2":455,"y2":220,"e":10},
     {"id":"i7","nome":"Quarto 2 e quarto 1","x1":545,"y1":230,"x2":545,"y2":500,"e":10},
-    {"id":"n3","nome":"Fundo do quarto 1","x1":460,"y1":25,"x2":790,"y2":25,"e":10},
+    {"id":"n3","nome":"Fundo do quarto 1","x1":460,"y1":25,"x2":790,"y2":25,"e":10,"divisa":"vizinho"},
     {"id":"l1","nome":"Lateral do quarto 1","x1":795,"y1":20,"x2":795,"y2":343,"e":10},
     {"id":"s2","nome":"Fachada do quarto 1","x1":550,"y1":338,"x2":790,"y2":338,"e":10}
   ],
