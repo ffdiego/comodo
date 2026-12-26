@@ -1,0 +1,8 @@
+# Publicação no Netlify: com o repositório vinculado ao site, cada mudança na main testa, gera a dist/ e publica.
+# Se um teste ou o build falhar, o site continua na versão anterior.
+[build]
+  command = "npm test && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
