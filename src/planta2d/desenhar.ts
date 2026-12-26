@@ -3,6 +3,7 @@ import { bb, faces, folgas, pontas, poly, trocadas, type Geometria } from '../ge
 import { esc } from '../modelo/texto';
 import { retaDoCorte } from '../geometria';
 import type { Caixa, Corte, Item, Modulo, Piso, Poligono, Ponto } from '../modelo/tipos';
+import { FAIXA_PISO } from '../sol/incidencia';
 import { escuro } from './luz';
 import { TIN, escura, peca } from './pecas';
 
@@ -12,6 +13,8 @@ export interface Estado2D {
   sel: string | null;
   modo: Modulo;
   noite: boolean;
+  /** onde o sol bate no piso: x, y e largura de cada faixa */
+  sol?: [number, number, number][];
   /** piso de cada cômodo */
   piso: Record<string, Piso>;
   acab?: Record<string, string>;
@@ -59,6 +62,9 @@ export function desenhar(E: Estado2D, k: number): string {
         .map((a) => `<rect x="${a.x}" y="${a.y}" width="${a.l}" height="${a.p}" fill="#ffd24a" fill-opacity=".35"/>`)
         .join('');
   }
+  const noSol = (E.sol ?? []).filter(([x, y]) => G.em(x + 1, y + 1));
+  if (noSol.length)
+    s += `<path pointer-events="none" d="${noSol.map(([x, y, l]) => `M${x} ${y}h${l}v${FAIXA_PISO + 0.2}h${-l}z`).join('')}" fill="#ffc21a" fill-opacity=".62"/>`;
   for (const v of G.vaos) if (['porta', 'vao', 'vidro'].includes(v.ab.tipo)) s += pol(v.poly, 'fill="#e4dfd5"');
   for (const v of G.vaos)
     if (v.porta)

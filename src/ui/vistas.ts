@@ -5,11 +5,13 @@ import { acharCorte, acharItem, cortes, e, faixa, casa, itens, mexivel } from '.
 import { editavel } from '../acoes/pecas';
 import { cortar, isolar, type Visao } from '../geometria';
 import { figura } from '../geometria';
+import { solNoPiso } from '../sol/incidencia';
 import type { Caixa, Ponto, Ponto3 } from '../modelo/tipos';
 import { desenharCorte } from '../planta2d/corte';
 import { desenhar } from '../planta2d/desenhar';
 import { $ } from './dom';
 import { giroDe } from './giro';
+import { bussola2d, bussola3d, solAgora, solDaCena } from './sol';
 
 export const svg = document.getElementById('svg') as unknown as SVGSVGElement;
 export const cv = $<HTMLCanvasElement>('iso');
@@ -72,6 +74,7 @@ const lugarDaPessoa = () => `translate(${pessoa.p[0]} ${pessoa.p[1]}) rotate(${-
 if (cena)
   cena.aoPintar = () => {
     desenharCotas();
+    bussola3d(mostrada.corte ? null : (e.andando ? pessoa : camera).az);
     if (e.andando) document.getElementById('eu')?.setAttribute('transform', lugarDaPessoa());
   };
 
@@ -99,6 +102,7 @@ export function desenharVistas(refaz = true): void {
           sel,
           modo,
           noite,
+          sol: e.sol ? solNoPiso(e.G, solAgora().dir) : [],
           piso,
           acab,
           alerta: new Set(e.avisos.map((a) => a[0])),
@@ -108,6 +112,7 @@ export function desenharVistas(refaz = true): void {
         },
         1 / escala2d(),
       ) + marcaPessoa();
+    bussola2d();
   }
   if (cena && vista !== '2d') {
     if (refaz || !mostrada.itens.length) mostrada = visao3d();
@@ -118,6 +123,7 @@ export function desenharVistas(refaz = true): void {
       itens: L,
       soLuz,
       noite,
+      sol: solDaCena(L.filter((i) => i.t === 'pessoa')),
       sel,
       piso,
       acab,

@@ -24,6 +24,7 @@ import { esc } from '../modelo/texto';
 import type { Aviso, Modulo } from '../modelo/tipos';
 import { atualizarMenu } from './biblioteca';
 import { $, alvo, confirmar, html } from './dom';
+import { ligarSol, mostrarSol } from './sol';
 import { recadoTrava } from './trava';
 import { mostrarInspetor } from './inspetor';
 import { mostrarPainel } from './paineis';
@@ -99,6 +100,7 @@ export function tela(): void {
   for (const b of document.querySelectorAll<HTMLElement>('.seg button'))
     b.setAttribute('aria-pressed', String(b.dataset.v === vista));
   apertado('noite', e.noite);
+  mostrarSol();
   apertado('muros', e.inteiras);
   apertado('pessoa', e.pessoa);
   $('pessoa').hidden = vista === '2d' || e.andando;
@@ -173,8 +175,10 @@ export function ligarTela(): void {
   });
   clique('noite', () => {
     e.noite = !e.noite;
+    if (e.noite) e.sol = false;
     atualizar();
   });
+  ligarSol();
   clique('muros', () => {
     e.inteiras = !e.inteiras;
     atualizar();

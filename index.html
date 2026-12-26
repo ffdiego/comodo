@@ -43,6 +43,7 @@
           <button data-v="2d">Planta</button><button data-v="duplo">Lado a lado</button><button data-v="3d">3D</button>
         </div>
         <button id="noite" aria-pressed="true">Noite</button>
+        <button id="sol" aria-pressed="false" title="Mostra onde bate sol em um dia e uma hora">Sol</button>
         <select id="foco" aria-label="Mostrar só um cômodo"></select>
         <select id="corte" aria-label="Corte"></select>
         <button id="andar" aria-pressed="false" title="Andar pela casa em primeira pessoa">Andar</button>
@@ -51,14 +52,25 @@
         <button id="muros" aria-pressed="false">Paredes inteiras</button>
         <button id="medir" aria-pressed="false">Medir</button>
       </div>
+      <div id="faixasol" hidden>
+        <output id="horatexto" for="hora"></output>
+        <input type="range" id="hora" step="5" aria-label="Hora do dia" />
+        <button id="passa">Passar o dia</button>
+        <input type="date" id="data" aria-label="Dia" required />
+        <button data-dia="12-21" title="21 de dezembro, o dia mais longo no hemisfério sul">Verão</button>
+        <button data-dia="06-21" title="21 de junho, o dia mais curto no hemisfério sul">Inverno</button>
+        <button id="ajustesol"></button>
+      </div>
       <div id="vistas">
         <div id="v2">
           <svg id="svg" role="application" aria-label="Planta em escala" tabindex="0"></svg>
+          <svg id="rosa2" class="rosa" viewBox="-50 -50 100 100" aria-hidden="true" hidden></svg>
           <p id="dica"></p>
         </div>
         <div id="v3">
           <canvas id="iso" role="img" aria-label="Vista 3D iluminada" tabindex="0"></canvas>
           <svg id="cotas" aria-hidden="true"></svg>
+          <svg id="rosa3" class="rosa" viewBox="-50 -50 100 100" aria-hidden="true" hidden></svg>
           <p id="dica3" role="status"></p>
           <i id="mira" hidden></i>
           <div id="alavanca" aria-hidden="true" hidden><i></i></div>

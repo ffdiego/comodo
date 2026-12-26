@@ -4,6 +4,13 @@
   "colecao": "apartamento-terreo",
   "peDireito": 250,
   "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições. O vão da sala é uma porta de vidro para a área externa.",
+  "norte": 24,
+  "vizinhos": [
+    {"x":-390,"y":-594,"l":240,"p":304},
+    {"x":-150,"y":-594,"l":699,"p":584},
+    {"x":-390,"y":270,"l":240,"p":319,"z":250},
+    {"x":-150,"y":-10,"l":699,"p":599,"z":250}
+  ],
   "paredes": [
     {"id":"n2","nome":"Parede comprida da sala","x1":-80,"y1":-5,"x2":539,"y2":-5,"e":10},
     {"id":"l1","nome":"Parede da entrada","x1":544,"y1":-10,"x2":544,"y2":589,"e":10},

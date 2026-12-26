@@ -22,6 +22,7 @@ interface Retomada {
   modo: Modulo;
   vista: Vista;
   noite: boolean;
+  sol?: [boolean, number, string];
   muros: boolean;
   edita: boolean;
   /** [coleção/id, valor], ou null para o que foi excluído */
@@ -36,6 +37,7 @@ const guardarRetomada = (): Retomada => ({
   modo: e.modo,
   vista: e.vista,
   noite: e.noite,
+  sol: [e.sol, e.hora, e.data],
   muros: e.inteiras,
   edita: e.edita,
   pend: [...pendentes].map((k) => {
@@ -47,6 +49,7 @@ const guardarRetomada = (): Retomada => ({
 function retomar(d: Retomada): void {
   const { modo, vista, noite, edita } = d;
   Object.assign(e, { modo, vista, noite, edita, inteiras: d.muros });
+  if (d.sol) [e.sol, e.hora, e.data] = d.sol;
   lembrar('planta', d.planta);
   for (const [k, v] of d.pend) {
     const [c, id] = partes(k);

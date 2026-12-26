@@ -20,6 +20,16 @@ const LISTAS = ['paredes', 'aberturas', 'comodos', 'blocos', 'fixos'] as const;
 const TIPOS_COMODO = ['sala', 'quarto', 'escritorio', 'cozinha', 'servico', 'banheiro', 'varanda', 'circulacao'];
 const NUMEROS = ['x', 'y', 'r', 'w', 'd', 'h', 'z', 's', 'lm', 'k', 'pw', 'va', 'm'];
 
+const lugarValido = (v: unknown): boolean =>
+  objeto(v) &&
+  typeof v.nome === 'string' &&
+  numero(v.lat) &&
+  Math.abs(v.lat) <= 90 &&
+  numero(v.lon) &&
+  Math.abs(v.lon) <= 180 &&
+  numero(v.fuso) &&
+  Math.abs(v.fuso) <= 14;
+
 /** Erros de uma planta que veio de fora, em português. Lista vazia quer dizer que ela pode ser usada. */
 export function validar(v: unknown): string[] {
   if (!objeto(v)) return ['Isso não é uma planta em JSON.'];
@@ -28,6 +38,21 @@ export function validar(v: unknown): string[] {
   for (const k of LISTAS) if (!Array.isArray(v[k])) e.push(`Falta a lista "${k}".`);
   if (v.peDireito != null && !(numero(v.peDireito) && v.peDireito >= 180 && v.peDireito <= 1000))
     e.push('O "peDireito" precisa ser um número entre 180 e 1000.');
+  if (v.norte != null && !numero(v.norte)) e.push('O "norte" precisa ser um número, em graus.');
+  if (v.lugar != null && !lugarValido(v.lugar)) e.push('O "lugar" precisa ter nome, "lat", "lon" e "fuso".');
+  if (
+    v.vizinhos != null &&
+    !(
+      Array.isArray(v.vizinhos) &&
+      v.vizinhos.every(
+        (q) =>
+          objeto(q) &&
+          ['x', 'y', 'l', 'p'].every((k) => numero(q[k])) &&
+          ['z', 'h'].every((k) => q[k] == null || numero(q[k])),
+      )
+    )
+  )
+    e.push('Cada um dos "vizinhos" precisa ter x, y, l e p.');
   if (e.length) return e;
 
   const L = v as Record<(typeof LISTAS)[number], Solto[]>;

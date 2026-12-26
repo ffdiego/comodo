@@ -4,7 +4,9 @@ import type { Item, Peca, Ponto } from '../modelo/tipos';
 import { atlas, atlasPronto } from './atlas';
 import type { Camera, Raio } from './camera';
 import { construir, deCostas, rgb, type EstadoCena, type FacePintavel, type Limites, type Malha } from './malha';
-import { FG, FS, VG, VS } from './shaders';
+import { ALTURA_VIZINHOS } from '../sol/incidencia';
+import { FD, FG, FS, VD, VG, VS } from './shaders';
+import { LADO_SOMBRA, caixasDeSombra, matrizDoSol } from './sombra';
 
 interface Programa {
   p: WebGLProgram;
@@ -17,6 +19,8 @@ interface Recursos extends Limites {
   vertices: WebGLBuffer;
   extras: WebGLBuffer;
   mapa: WebGLTexture;
+  /** sombra do sol. Só existe depois que o sol aparece pela primeira vez */
+  sombra?: { programa: Programa; quadro: WebGLFramebuffer; imagem: WebGLTexture; vertices: WebGLBuffer };
   /** imagens dos quadros */
   obras: WebGLTexture;
 }
@@ -31,6 +35,8 @@ export class Cena {
   aoPintar: (() => void) | null = null;
   private X: Recursos | null = null;
   private malha: Malha | null = null;
+  /** vértices guardados no mapa de sombra; 0 = refazer */
+  private nSombra = 0;
   private lado = '';
   private quadro = 0;
   private E: EstadoCena | null = null;
@@ -78,7 +84,10 @@ export class Cena {
   }
   /** Agenda um desenho. refaz = os móveis ou a planta mudaram; sem isso só a câmera se moveu. */
   pedir(refaz = true): void {
-    if (refaz) this.malha = null;
+    if (refaz) {
+      this.malha = null;
+      this.nSombra = 0;
+    }
     if (!this.quadro)
       this.quadro = requestAnimationFrame(() => {
         this.quadro = 0;
@@ -87,6 +96,7 @@ export class Cena {
   }
   pintarJa(): void {
     this.malha = null;
+    this.nSombra = 0;
     this.pintar();
   }
   get luzes(): number {
@@ -137,6 +147,7 @@ export class Cena {
     };
     this.enviarAtlas();
     this.malha = null;
+    this.nSombra = 0;
   }
 
   private enviarAtlas(): void {
@@ -210,6 +221,8 @@ export class Cena {
     }
     const malha = this.malha;
     const VP = camera.matriz(w, h);
+    const SM = E.sol && E.G ? matrizDoSol(E.G.caixa, E.G.H, E.sol.dir) : null;
+    if (SM) this.sombrear(X, E, SM);
 
     gl.viewport(0, 0, w, h);
     if (mini) gl.clearColor(0, 0, 0, 0);
@@ -220,13 +233,64 @@ export class Cena {
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.depthMask(true);
-    this.solidos(X, E, malha, VP);
+    this.solidos(X, E, malha, VP, SM);
     this.efeitos(X, E, malha, VP, camera.escala(w, h));
     gl.depthMask(true);
     this.aoPintar?.();
   }
 
-  private solidos(X: Recursos, E: EstadoCena, malha: Malha, VP: Float32Array): void {
+  private criarSombra(): NonNullable<Recursos['sombra']> {
+    const { gl } = this;
+    const quadro = gl.createFramebuffer()!;
+    const imagem = gl.createTexture()!;
+    const fundo = gl.createRenderbuffer()!;
+    const n = LADO_SOMBRA;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, imagem);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const a of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, a, gl.NEAREST);
+    for (const a of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, a, gl.CLAMP_TO_EDGE);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, fundo);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, n, n);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, quadro);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, imagem, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, fundo);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.activeTexture(gl.TEXTURE0);
+    return { programa: this.programa(VD, FD), quadro, imagem, vertices: gl.createBuffer()! };
+  }
+  /** Desenha a casa vista do sol, com paredes inteiras e teto: o que o sol não vê fica na sombra. */
+  private sombrear(X: Recursos, E: EstadoCena, SM: Float32Array): void {
+    const { gl } = this;
+    const { casa, itens } = E.sol!;
+    if (this.nSombra) return; // só a câmera se moveu
+    const S = (X.sombra ??= this.criarSombra());
+    const m = construir({ G: casa, itens, noite: false, piso: {}, paredes: 'dentro' }, X, () => true);
+    const extra = caixasDeSombra(casa.P.vizinhos ?? [], ALTURA_VIZINHOS);
+    const V = new Float32Array(m.V.length + extra.length);
+    V.set(m.V);
+    V.set(extra, m.V.length);
+    this.nSombra = V.length / 11;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, S.quadro);
+    gl.viewport(0, 0, LADO_SOMBRA, LADO_SOMBRA);
+    gl.clearColor(1, 1, 1, 1);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(S.programa.p);
+    gl.uniformMatrix4fv(S.programa.u('SM'), false, SM);
+    for (let j = 0; j < 4; j++) gl.disableVertexAttribArray(j);
+    gl.bindBuffer(gl.ARRAY_BUFFER, S.vertices);
+    gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW);
+    const p = S.programa.a('p');
+    gl.enableVertexAttribArray(p);
+    gl.vertexAttribPointer(p, 3, gl.FLOAT, false, 44, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, this.nSombra);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  private solidos(X: Recursos, E: EstadoCena, malha: Malha, VP: Float32Array, SM: Float32Array | null): void {
     const { gl } = this;
     const { p, u, a } = X.solido;
     const enche = (v: number[], n: number) => {
@@ -244,6 +308,16 @@ export class Cena {
     gl.bindTexture(gl.TEXTURE_2D, X.obras);
     gl.uniform1i(u('A'), 1);
     gl.activeTexture(gl.TEXTURE0);
+    const { sol } = E;
+    gl.uniform1i(u('S'), 2);
+    gl.uniform4fv(u('Z'), SM && sol ? [...sol.dir, sol.forca] : [0, 0, 1, 0]);
+    if (SM && sol && X.sombra) {
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, X.sombra.imagem);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.uniform3fv(u('Zc'), sol.cor);
+      gl.uniformMatrix4fv(u('SM'), false, SM);
+    }
     gl.uniform1f(u('night'), E.noite ? 1 : 0);
     gl.uniform1f(u('sel'), malha.sel);
     for (const k of [0, 1] as const)

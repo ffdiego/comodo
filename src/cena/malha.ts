@@ -23,6 +23,8 @@ export interface EstadoCena {
   noite: boolean;
   /** piso de cada cômodo */
   piso: Record<string, Piso>;
+  /** sol na posição de um dia e hora. A sombra é a da casa toda, mesmo com um cômodo só à mostra */
+  sol?: { dir: Ponto3; forca: number; cor: Ponto3; casa: Geometria; itens: Item[] } | null;
   sel?: string | null;
   acab?: Record<string, string>;
   modo?: Modulo;
