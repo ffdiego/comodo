@@ -14,6 +14,7 @@ import { moveis } from './moveis';
 import { musica } from './musica';
 import { pessoa } from './pessoa';
 import type { Modelo } from './pincel';
+import { robo } from './robo';
 import { retrogamer } from './retrogamer';
 
 /** Modelo 3D de cada tipo do catálogo. */
@@ -26,6 +27,7 @@ export const M: Record<string, Modelo> = {
   ...musica,
   ...cinema,
   ...extras,
+  ...robo,
   ...colecoes,
   ...composicoes,
   ...bancada,

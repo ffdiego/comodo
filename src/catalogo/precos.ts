@@ -31,6 +31,8 @@ const add = (visto: boolean, lista: Linha[]) => {
 // Fontes: buscas da MadeiraMadeira e do Magalu, loja da Brastemp, Tecnoblog (TV) e Portal Lar Pontual (marcenaria,
 // granito e box). As páginas lidas são de outubro a dezembro de 2026.
 add(true, [
+  ['robo', 950],
+  ['roboe', 1900],
   ['sofa', 1300],
   ['sofa3', 1700],
   ['sofabed', 1550],

@@ -6,6 +6,7 @@ import {
   cor,
   ehArmario,
   ehInterruptor,
+  ehRobo,
   lmBase,
   moduloDe,
   temPreco,
@@ -44,6 +45,7 @@ import { duplicar, remover, temAltura } from '../acoes/pecas';
 import { $, alvo, esquecerHtml, html } from './dom';
 import { cliqueArmario, digitarArmario, fichaArmario, frenteDoArmario } from './marcenaria';
 import { campoPreco, ligarPrecos, notaPreco } from './precos';
+import { fichaRobo } from './robo';
 import { oferta } from './trava';
 import { ABERTURAS, COMODOS, ESTADOS } from './rotulos';
 import { atualizar } from '../estado/loja';
@@ -141,7 +143,7 @@ function fichaItem(i: Item): string {
     : '';
   const preco = temPreco(i) ? `<div class="li"><span>Preço${notaPreco(i)}</span>${campoPreco(i, 'v_preco')}</div>` : '';
   const presa = e.edita && !mexivel(i) ? oferta(donoDe(i)) : '';
-  return `${cabecalho(q.n)}${presa}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${preco}${nota}`;
+  return `${cabecalho(q.n)}${presa}${ehRobo(i) ? fichaRobo(i) : ''}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${preco}${nota}`;
 }
 
 // ---------- partes da planta ----------
@@ -362,6 +364,11 @@ export function ligarInspetor(): void {
     }
     const i = acharItem(sel);
     if (i) {
+      if (a === 'rplanta') {
+        e.vista = '2d';
+        return atualizar();
+      }
+      if (b.dataset.robo) return editar(() => (i.rob = b.dataset.robo));
       if (b.dataset.arm) return cliqueArmario(i, b.dataset.arm, b.dataset.v ?? '');
       if (c) editar(() => (i.c = +c));
       else if (z) editar(() => (i.z = +z));
