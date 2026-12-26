@@ -10,7 +10,7 @@
     {"id":"chban","n":"Chuveiro: Banheiro","v":220}
   ],
   "decoracoes": [
-    {"comodo":"sala","estilo":"industrial","nome":"Industrial com luz aconchegante","nota":"Sofá de costas para o quarto 2 e TV na parede de cimento. Mesa para dois logo na entrada, em frente à cozinha.","piso":"n","acab":{"i1":"k"},"itens":[
+    {"comodo":"sala","estilo":"industrial","nome":"Industrial com luz aconchegante","nota":"Sofá de costas para o escritório e TV na parede de cimento. Mesa para dois logo na entrada, em frente à cozinha.","piso":"n","acab":{"i1":"k"},"itens":[
       {"t":"shoe","x":134,"y":9.5,"w":64,"c":12},
       {"t":"esp","n":"Espelho da entrada","x":134,"y":1.5,"w":46,"h":88,"z":104,"c":12},
       {"t":"table","n":"Mesa para dois","x":206,"y":63,"r":90,"c":8,"w":66,"d":60},
@@ -163,7 +163,7 @@
       {"t":"to10d","x":235,"y":1.5,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"dim","n":"Interruptor: Sala","x":102,"y":1.5,"z":110,"cmd":["sala-15","sala-17","sala-18"],"ci":"c1","st":"sugestao"}
     ]},
-    {"comodo":"sala","estilo":"cartografia","nome":"Cartografia","nota":"O mapa-múndi cobre a parede do quarto 2, atrás do sofá, e a luneta fica na janela.","piso":"n","acab":{"i3":"#1f3a4d"},"itens":[
+    {"comodo":"sala","estilo":"cartografia","nome":"Cartografia","nota":"O mapa-múndi cobre a parede do escritório, atrás do sofá, e a luneta fica na janela.","piso":"n","acab":{"i3":"#1f3a4d"},"itens":[
       {"t":"shoe","x":134,"y":9.5,"w":64,"c":"#5a2f22"},
       {"t":"esp","n":"Espelho da entrada","x":134,"y":1.5,"w":46,"h":88,"z":104,"c":"#5a2f22"},
       {"t":"table","n":"Mesa para dois","x":206,"y":63,"r":90,"c":8,"w":66,"d":60},
@@ -236,7 +236,7 @@
       {"t":"to10d","x":236,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"dim","n":"Interruptor: Sala","x":102,"y":1.5,"z":110,"cmd":["sala-15","sala-16"],"ci":"c1","st":"sugestao"}
     ]},
-    {"comodo":"sala","estilo":"intelectual","nome":"Intelectual","nota":"Sem TV. A parede do quarto 2 é toda de livros, e a poltrona encara o sofá com o xadrez no meio.","piso":"n","acab":{"i1":"#5a4a3e","i3":"#5a4a3e"},"itens":[
+    {"comodo":"sala","estilo":"intelectual","nome":"Intelectual","nota":"Sem TV. A parede do escritório é toda de livros, e a poltrona encara o sofá com o xadrez no meio.","piso":"n","acab":{"i1":"#5a4a3e","i3":"#5a4a3e"},"itens":[
       {"t":"shoe","x":134,"y":9.5,"w":64,"c":8},
       {"t":"esp","n":"Espelho da entrada","x":134,"y":1.5,"w":46,"h":88,"z":104,"c":12},
       {"t":"table","n":"Mesa para dois","x":206,"y":63,"r":90,"c":8,"w":66,"d":60},
@@ -1584,7 +1584,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":453,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","n":"Tomada: Gabinete grande","x":311,"y":498.5,"r":180,"z":30,"va":600,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: TV de tubo","x":422,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"dim","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-14","q2-15"],"ci":"c1","st":"sugestao"}
+      {"t":"dim","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-14","q2-15"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"japandi","nome":"Japandi","nota":"Mesa contra a parede do fundo, com a luz da janela de lado, e o sofá-cama verde na parede da porta.","piso":"c","acab":{"i7":"#b4baa5"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":508,"y":414,"r":90,"w":140,"c":"#c9a47a"},
@@ -1606,7 +1606,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":538.5,"y":410,"r":90,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: TV de tubo","x":422,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":251.5,"y":488,"r":270,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-15"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-15"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"retro-60","nome":"Retrô anos 60","nota":"Fliperama no canto da janela, poltrona mostarda e a mesa pé palito na parede do fundo.","piso":"n","acab":{"i5":"#27324a","i3":"#27324a"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":508,"y":414,"r":90,"w":140,"c":"#7d4a2b"},
@@ -1631,7 +1631,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":538.5,"y":410,"r":90,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: Fliperama","x":251.5,"y":448,"r":270,"z":30,"va":150,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: TV de tubo","x":422,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"dim","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-17","q2-18"],"ci":"c1","st":"sugestao"}
+      {"t":"dim","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-17","q2-18"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"tropical","nome":"Tropical brasileiro","nota":"Mesa na janela, entre as plantas, e o sofá-cama de barro na parede do fundo.","piso":"q","acab":{"i7":"#3e5548"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":404,"y":467,"r":180,"w":150,"c":"#a9713f"},
@@ -1654,7 +1654,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":453,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: TV de tubo","x":374,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":251.5,"y":416,"r":270,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-16"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-16"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"urss","nome":"União Soviética","nota":"Mesa debaixo do cartaz comprido, aparador com o samovar ao lado da porta e a estante baixa em frente, com o satélite.","piso":"n","acab":{"i5":"#5a1c1e","i3":"#d8cbb0"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":444,"y":262,"w":132,"c":"#5a2f22"},
@@ -1680,7 +1680,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":446,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":255,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":533,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"dim","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-18","q2-19"],"ci":"c1","st":"sugestao"}
+      {"t":"dim","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-18","q2-19"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"engenharia","nome":"Engenharia","nota":"Prancheta na janela, com a luz de frente, e a mesa do computador embaixo das ferramentas, na parede da porta.","piso":"q","acab":{"i3":"#2c4a6b"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":280,"y":400,"r":270,"w":136},
@@ -1704,7 +1704,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":251.5,"y":400,"r":270,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: Luminária de piso","x":538.5,"y":458,"r":90,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":438,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-17"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-17"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"cartografia","nome":"Cartografia","nota":"Mapa-múndi sobre a mapoteca, mesa na janela e o globo de chão no caminho entre os dois.","piso":"n","acab":{"i5":"#1f3a4d","i3":"#d9cfb4"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":390,"y":467,"r":180,"w":140,"c":"#5a2f22"},
@@ -1728,7 +1728,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":453,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","n":"Tomada: Gabinete grande","x":311,"y":498.5,"r":180,"z":30,"va":600,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":534,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-17"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-17"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"gentleman","nome":"Gentleman","nota":"Gabinete: a mesa fica solta, de frente para a porta, com a parede de livros atrás.","piso":"n","acab":{"i5":"#3e5548","i3":"#3e5548","i7":"#3e5548"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":398,"y":372,"r":270,"w":140,"c":"#5a2f22"},
@@ -1751,7 +1751,7 @@
       {"t":"track","x":420,"y":372,"r":90,"w":170},
       {"t":"to10d","x":534,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":251.5,"y":235,"r":270,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-17"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-17"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"skatista","nome":"Skatista","nota":"A rampa fica na parede da porta, com os shapes em cima, e a mesa na parede do fundo.","piso":"q","acab":{"i3":"#e8622f","i5":"k"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":508,"y":410,"r":90,"w":140},
@@ -1774,7 +1774,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":538.5,"y":410,"r":90,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":251.5,"y":235,"r":270,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":279,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"dim","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-15","q2-16"],"ci":"c1","st":"sugestao"}
+      {"t":"dim","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-15","q2-16"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"intelectual","nome":"Intelectual","nota":"Livros na parede do corredor, mesa na janela e a poltrona com o tabuleiro de xadrez ao lado.","piso":"n","acab":{"i3":"#5a4a3e"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":392,"y":468,"r":180,"w":136,"c":8},
@@ -1797,7 +1797,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":453,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","n":"Tomada: Gabinete grande","x":311,"y":498.5,"r":180,"z":30,"va":600,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: Luminária de piso","x":538.5,"y":282,"r":90,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-16"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-16"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"minimalista","nome":"Minimalista","nota":"Mesa comprida na janela, armário baixo na lateral e a guitarra na parede da porta.","piso":"c","acab":{},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":390,"y":467,"r":180,"w":150,"c":0},
@@ -1814,7 +1814,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":453,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","n":"Tomada: Gabinete grande","x":311,"y":498.5,"r":180,"z":30,"va":600,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":534,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"dim","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-9","q2-10"],"ci":"c1","st":"sugestao"}
+      {"t":"dim","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-9","q2-10"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"custo-beneficio","nome":"Custo benefício","nota":"Cavaletes no fundo, banco de paletes na parede da porta e a estante de aço no corredor.","piso":"c","acab":{"i7":"#9fb8a0"},"itens":[
       {"t":"cava","x":508,"y":414,"r":90,"w":150},
@@ -1837,7 +1837,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":538.5,"y":410,"r":90,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","n":"Tomada: Gabinete grande","x":538.5,"y":474,"r":90,"z":30,"va":600,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":251.5,"y":235,"r":270,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-16"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-16"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"herois","nome":"Super-heróis","nota":"Poltrona de cinema entre a porta e a janela, gibis na lateral e a mesa debaixo da janela.","piso":"c","acab":{"i5":"#24539c","i3":"#ffcf3a"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":400,"y":467,"r":180,"w":140,"c":0},
@@ -1861,7 +1861,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":453,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","n":"Tomada: Gabinete grande","x":311,"y":498.5,"r":180,"z":30,"va":600,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":534,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"dim","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-16","q2-17"],"ci":"c1","st":"sugestao"}
+      {"t":"dim","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-16","q2-17"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"hardware","nome":"Hardware","nota":"Bancada de testes no corredor, rack no canto e a mesa de trabalho na parede da porta. Tudo ao alcance da cadeira.","piso":"q","acab":{"i5":"#0f4a38","i7":"#25262b"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":280,"y":404,"r":270,"w":140,"c":12},
@@ -1888,7 +1888,7 @@
       {"t":"to10d","n":"Tomada: Bancada de testes aberta","x":382,"y":231.5,"z":30,"va":600,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: Estação de solda","x":454,"y":231.5,"z":30,"va":80,"ci":"c2","st":"sugestao"},
       {"t":"to10d","n":"Tomada: Rack de servidores","x":538.5,"y":338,"r":90,"z":30,"va":800,"ci":"c2","st":"sugestao"},
-      {"t":"dim","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-18","q2-19"],"ci":"c1","st":"sugestao"}
+      {"t":"dim","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-18","q2-19"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"teclados","nome":"Teclados mecânicos","nota":"Bancada de montagem na janela, mesa na parede do fundo e a coleção espalhada por todas as paredes.","piso":"c","acab":{"i7":"#2f3140","i5":"#e8e2f2"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":508,"y":346,"r":90,"w":140},
@@ -1913,7 +1913,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":538.5,"y":346,"r":90,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":255,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":251.5,"y":235,"r":270,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-18"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-18"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"vagao","nome":"Vagão-restaurante","nota":"Leito debaixo da janela, mesa na parede da porta e a arara no canto. Recebe visita sem perder o escritório.","piso":"n","acab":{"i7":"#2f4a3c","i3":"#2f4a3c"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":282,"y":376,"r":270,"w":126,"d":56,"c":"#5a2f22"},
@@ -1936,7 +1936,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":251.5,"y":376,"r":270,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":534,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":493,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"dim","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-15","q2-16"],"ci":"c1","st":"sugestao"}
+      {"t":"dim","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-15","q2-16"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"vinil","nome":"Bar de vinil","nota":"Ensaio na parede do corredor, com amplificador e guitarras em pé, e a mesa de gravação na janela.","piso":"n","acab":{"i5":"#2b2320","i7":"#2b2320"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":392,"y":468,"r":180,"w":118,"d":56,"c":"#8a4a2a"},
@@ -1962,7 +1962,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":453,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","n":"Tomada: Gabinete grande","x":311,"y":498.5,"r":180,"z":30,"va":600,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: Amplificador de guitarra","x":374,"y":231.5,"z":30,"va":150,"ci":"c2","st":"sugestao"},
-      {"t":"dim","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-18","q2-19"],"ci":"c1","st":"sugestao"}
+      {"t":"dim","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-18","q2-19"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"estufa","nome":"Estufa","nota":"Bancada de fora a fora na janela: computador de um lado, mudas do outro, e a poltrona de barro no canto.","piso":"q","acab":{"i7":"#868c69","i5":"#4f6b4a"},"itens":[
       {"t":"deskv","n":"Bancada sob medida","x":395,"y":470,"r":180,"w":286,"d":57,"c":"#b98a56"},
@@ -1985,7 +1985,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":453,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","n":"Tomada: Gabinete grande","x":525,"y":498.5,"r":180,"z":30,"va":600,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":251.5,"y":235,"r":270,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-16"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-16"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"mediterraneo","nome":"Mediterrâneo","nota":"Ateliê: prancheta na janela, mesa na parede do fundo e o banco de alvenaria com almofadas perto da porta.","piso":"p","acab":{"i7":"#2f6f9f"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":509,"y":340,"r":90,"w":126,"d":58,"c":"#c8a06a"},
@@ -2008,7 +2008,7 @@
       {"t":"to10","n":"Tomada: Monitor 24 pol.","x":538.5,"y":338,"r":90,"z":30,"va":50,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":255,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":251.5,"y":235,"r":270,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-16"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-16"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"festa-84","nome":"Festa de 84","nota":"Sala de jogos: videogames na janela, poltrona lilás no meio da parede e o computador no fundo.","piso":"p","acab":{"i7":"#f3c6cf","i5":"#7a5cc0"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":508,"y":318,"r":90,"w":130,"c":0},
@@ -2035,7 +2035,7 @@
       {"t":"to10","n":"Tomada: Dois monitores 24 pol. com suporte","x":538.5,"y":314,"r":90,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: TV de tubo","x":311,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10","n":"Tomada: Fliperama de mesa","x":453,"y":498.5,"r":180,"z":30,"va":80,"ci":"c2","st":"sugestao"},
-      {"t":"dim","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-19","q2-20"],"ci":"c1","st":"sugestao"}
+      {"t":"dim","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-19","q2-20"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"q2","estilo":"observatorio","nome":"Observatório","nota":"Posto de controle solto no meio, virado para a porta, com a luneta na janela e os livros atrás.","piso":"n","acab":{"i5":"#1d2742","i3":"#1d2742"},"itens":[
       {"t":"deskv","n":"Mesa de trabalho","x":404,"y":340,"r":270,"w":140,"c":"#5a2f22"},
@@ -2055,7 +2055,7 @@
       {"t":"track","x":420,"y":362,"r":90,"w":160},
       {"t":"to10","n":"Tomada: Luminária de piso","x":469,"y":498.5,"r":180,"z":30,"ci":"c2","st":"sugestao"},
       {"t":"to10d","x":534,"y":231.5,"z":30,"ci":"c2","st":"sugestao"},
-      {"t":"int1","n":"Interruptor: Quarto 2","x":342,"y":231.5,"z":110,"cmd":["q2-14"],"ci":"c1","st":"sugestao"}
+      {"t":"int1","n":"Interruptor: Escritório","x":342,"y":231.5,"z":110,"cmd":["q2-14"],"ci":"c1","st":"sugestao"}
     ]},
     {"comodo":"ban","estilo":"industrial","nome":"Industrial com luz aconchegante","nota":"Preto, madeira e uma arandela ao lado do espelho.","piso":"n","acab":{},"itens":[
       {"t":"esp","n":"Espelho do banheiro","x":283,"y":1.5,"w":52,"h":80,"z":105,"c":12},

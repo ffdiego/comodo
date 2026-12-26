@@ -24,22 +24,22 @@
     {"id":"i2","nome":"Suíte e banheiro","x1":-135,"y1":379,"x2":-135,"y2":579,"e":10},
     {"id":"i3","nome":"Entrada do banheiro da suíte","x1":-140,"y1":374.5,"x2":-10,"y2":374.5,"e":9},
     {"id":"i4","nome":"Entrada do banheiro social","x1":0,"y1":374.5,"x2":120,"y2":374.5,"e":9},
-    {"id":"i5","nome":"Circulação e quarto 2","x1":125,"y1":270,"x2":125,"y2":579,"e":10},
-    {"id":"i6","nome":"Sala e quarto 2","x1":130,"y1":275,"x2":370,"y2":275,"e":10},
-    {"id":"i7","nome":"Quarto 2 e cozinha","x1":374.5,"y1":205,"x2":374.5,"y2":579,"e":9},
+    {"id":"i5","nome":"Circulação e escritório","x1":125,"y1":270,"x2":125,"y2":579,"e":10},
+    {"id":"i6","nome":"Sala e escritório","x1":130,"y1":275,"x2":370,"y2":275,"e":10},
+    {"id":"i7","nome":"Escritório e cozinha","x1":374.5,"y1":205,"x2":374.5,"y2":579,"e":9},
     {"id":"i8","nome":"Hall e cozinha","x1":459,"y1":130,"x2":539,"y2":130,"e":10}
   ],
   "aberturas": [
     {"id":"p1","tipo":"porta","nome":"Porta de entrada","parede":"l1","pos":20,"l":81,"h":212,"dobradica":"inicio","lado":1,"fechada":true},
     {"id":"p2","tipo":"porta","nome":"Porta da suíte","parede":"i1","pos":21,"l":70,"h":212,"dobradica":"inicio","lado":1},
-    {"id":"p3","tipo":"porta","nome":"Porta do quarto 2","parede":"i5","pos":21,"l":70,"h":212,"dobradica":"inicio","lado":-1},
+    {"id":"p3","tipo":"porta","nome":"Porta do escritório","parede":"i5","pos":21,"l":70,"h":212,"dobradica":"inicio","lado":-1},
     {"id":"p4","tipo":"porta","nome":"Porta do banheiro da suíte","parede":"i3","pos":20,"l":61,"h":212,"dobradica":"inicio","lado":1},
     {"id":"p5","tipo":"porta","nome":"Porta do banheiro social","parede":"i4","pos":49,"l":61,"h":212,"dobradica":"fim","lado":1},
     {"id":"v1","tipo":"vidro","nome":"Porta de vidro da sala","parede":"o2","pos":35,"l":150,"h":212},
     {"id":"j1","tipo":"janela","nome":"Janela da suíte","parede":"s1","pos":110,"l":120,"peitoril":110,"h":105},
     {"id":"j2","tipo":"janela","nome":"Janela do banheiro da suíte","parede":"s1","pos":273,"l":74,"peitoril":160,"h":55},
     {"id":"j3","tipo":"janela","nome":"Janela do banheiro social","parede":"s1","pos":423,"l":74,"peitoril":160,"h":55},
-    {"id":"j4","tipo":"janela","nome":"Janela do quarto 2","parede":"s1","pos":620,"l":119,"peitoril":110,"h":105},
+    {"id":"j4","tipo":"janela","nome":"Janela do escritório","parede":"s1","pos":620,"l":119,"peitoril":110,"h":105},
     {"id":"j5","tipo":"janela","nome":"Janela da área de serviço","parede":"s1","pos":800,"l":99,"peitoril":110,"h":105}
   ],
   "comodos": [
@@ -49,7 +49,7 @@
     {"id":"suite","nome":"Suíte","tipo":"quarto","areas":[{"x":-380,"y":280,"l":240,"p":299},{"x":-140,"y":280,"l":130,"p":90}]},
     {"id":"bs","nome":"Banheiro da suíte","tipo":"banheiro","areas":[{"x":-130,"y":379,"l":120,"p":200}]},
     {"id":"bc","nome":"Banheiro social","tipo":"banheiro","areas":[{"x":0,"y":379,"l":120,"p":200}]},
-    {"id":"q2","nome":"Quarto 2","tipo":"quarto","areas":[{"x":130,"y":280,"l":240,"p":299}]}
+    {"id":"q2","nome":"Escritório","tipo":"quarto","areas":[{"x":130,"y":280,"l":240,"p":299}]}
   ],
   "blocos": [
     {"id":"b1","tipo":"shaft","nome":"Shaft da sala","x":-150,"y":-10,"l":70,"p":50},

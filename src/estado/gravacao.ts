@@ -6,7 +6,7 @@ import { migrar } from '../modelo/migrar';
 import { emTexto } from '../modelo/texto';
 import type { Colecao, Dados, MovelProprio, PrecoAnotado, Versao } from '../modelo/tipos';
 import { limparMinha, limparMontagem, limparPlanta, limparVersao, validar } from '../modelo/validacao';
-import { completar } from '../plantas';
+import { atualizarInterruptores, completar } from '../plantas';
 import { colecaoDe } from '../prontas';
 import { T } from '../catalogo';
 import { atualizar, dadosIniciais, e, montar, recalcular } from './loja';
@@ -141,7 +141,11 @@ const precoValido = (v: unknown): v is PrecoAnotado => {
 function limpar(c: Colecao, v: unknown): Dados[Colecao][string] | undefined {
   if (c === 'plantas') return validar(v).length ? undefined : completar(limparPlanta(v));
   if (c === 'montagens') return limparMontagem(v);
-  if (c === 'decoracoes') return limparMinha(v) ?? undefined;
+  if (c === 'decoracoes') {
+    const m = limparMinha(v) ?? undefined;
+    if (m) atualizarInterruptores(e.dados.plantas[m.planta], m.itens);
+    return m;
+  }
   if (c === 'precos') return precoValido(v) ? { v: v.v } : undefined;
   return movelValido(v) ? v : undefined;
 }
@@ -151,7 +155,11 @@ function migrarAntigas(veio: DadosBrutos): boolean {
   const { plantas } = e.dados;
   const antigas = veio.versoes
     .filter(([, v]) => plantas[(v as Versao | null)?.planta ?? ''])
-    .map(([id, v]): [string, Versao] => [id, limparVersao(v as Versao)]);
+    .map(([id, v]): [string, Versao] => {
+      const limpa = limparVersao(v as Versao);
+      atualizarInterruptores(plantas[limpa.planta], limpa.itens);
+      return [id, limpa];
+    });
   const m = migrar(antigas, lembrado('cur'), (id) => ({
     G: derivar(plantas[id]!),
     prontas: colecaoDe(id, plantas[id]!).prontas,
