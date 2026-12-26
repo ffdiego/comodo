@@ -83,7 +83,4 @@ export function paraOSol(p: PosicaoSol, norte: number): Ponto3 {
 export const LADOS = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'] as const;
 export const ladoDo = (azimute: number): string => LADOS[Math.round(azimute / 45) % 8]!;
 
-/** Usado enquanto a planta não diz onde fica. */
-export const LUGAR_PADRAO: Lugar & { nome: string } = { nome: 'Brasília', lat: -15.78, lon: -47.93, fuso: -3 };
-export const lugarDa = (p: Planta): Lugar & { nome: string } => p.lugar ?? LUGAR_PADRAO;
 export const norteDa = (p: Planta): number => p.norte ?? 0;

@@ -3,7 +3,7 @@ import { derivar } from '../src/geometria';
 import { validar } from '../src/modelo/validacao';
 import { plantaIncluida } from '../src/plantas';
 import { bateSol, solDoDia, solNoPiso } from '../src/sol/incidencia';
-import { CIDADES } from '../src/sol/cidades';
+import { CIDADES, cidadeProvavel } from '../src/sol/cidades';
 import { azimuteDe, diaDoAno, ladoDo, nascerEPor, naPlanta, paraOSol, posicaoDoSol } from '../src/sol/posicao';
 
 const cidade = (n: string) => CIDADES.find((c) => c.nome === n)!;
@@ -46,6 +46,12 @@ describe('posição do sol', () => {
   test('perto do polo há dia sem nascer do sol', () => {
     expect(nascerEPor(diaDoAno('2026-06-21'), { lat: 80, lon: 0, fuso: 0 })).toBeNull();
   });
+});
+
+test('sem cidade na planta, vale a do fuso do aparelho', () => {
+  expect(cidadeProvavel('America/Campo_Grande').nome).toBe('Campo Grande');
+  expect(cidadeProvavel('America/Recife').nome).toBe('Recife');
+  expect(cidadeProvavel('Europe/Lisbon').nome).toBe('Brasília');
 });
 
 describe('na planta', () => {

@@ -1,9 +1,9 @@
 import { e, planta } from '../../estado/loja';
 import { editar } from '../../estado/historico';
 import { esc, hora } from '../../modelo/texto';
-import { CIDADES } from '../../sol/cidades';
+import { CIDADES, lugarDa } from '../../sol/cidades';
 import { fachadas, solDoDia, type Fachada, type SolNaAbertura } from '../../sol/incidencia';
-import { LADOS, azimuteDe, diaDoAno, ladoDo, lugarDa, norteDa } from '../../sol/posicao';
+import { LADOS, azimuteDe, diaDoAno, ladoDo, norteDa } from '../../sol/posicao';
 
 /** Abertura que a pessoa reconhece: a varanda, a porta de vidro ou a maior janela. */
 function principal(): Fachada | undefined {

@@ -3,7 +3,8 @@ import { atualizar, e, itens, planta } from '../estado/loja';
 import { RAD } from '../geometria';
 import { hora } from '../modelo/texto';
 import type { Item, Ponto3 } from '../modelo/tipos';
-import { diaDoAno, ladoDo, lugarDa, nascerEPor, norteDa, paraOSol, posicaoDoSol } from '../sol/posicao';
+import { lugarDa } from '../sol/cidades';
+import { diaDoAno, ladoDo, nascerEPor, norteDa, paraOSol, posicaoDoSol } from '../sol/posicao';
 import { $, html } from './dom';
 
 /** Primeira e última hora do controle: do nascer ao pôr do sol, em passos de cinco minutos. */

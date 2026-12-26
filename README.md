@@ -110,7 +110,8 @@ O movimento está em [`src/geometria/caminhar.ts`](src/geometria/caminhar.ts), e
 
 O botão **Sol** ilumina a casa com o sol de um dia e de uma hora: no 3D, com sombra de paredes, teto e móveis, e na planta,
 como manchas no piso. **Passar o dia** anima do nascer ao pôr do sol. Em **Iluminação** ficam a cidade, o norte e os
-horários em que entra sol direto por cada abertura. Enquanto a planta não traz o campo `norte`, ele é suposto como o alto
+horários em que entra sol direto por cada abertura. Sem o campo `lugar`, a cidade é a
+capital mais provável pelo fuso do aparelho. Enquanto a planta não traz o campo `norte`, ele é suposto como o alto
 do desenho, e a barra avisa.
 
 A posição do sol está em [`src/sol/posicao.ts`](src/sol/posicao.ts) e a entrada pelas aberturas, em
