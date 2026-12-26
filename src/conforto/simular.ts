@@ -5,7 +5,7 @@ import { bateSol } from '../sol/incidencia';
 import { norteDa } from '../sol/posicao';
 import { CALOR_FORTE, climaDe, diaTipo, naRua, type Clima, type DiaTipo, type Estacao } from './clima';
 import { COBERTURA, construcaoDe } from './materiais';
-import { aceitaAr, absorve, fatorDoVidro, zonas, type Exposta, type Zona } from './modelo';
+import { aceitaAr, costumaTerAr, absorve, fatorDoVidro, zonas, type Exposta, type Zona } from './modelo';
 import { solDoDia, type Instante } from './sol';
 
 export type Janelas = 'abertas' | 'frescor' | 'fechadas';
@@ -95,12 +95,14 @@ export interface Resultado {
   /** temperatura do ar de cada cômodo, a cada 15 min */
   ar: Record<string, Float64Array>;
   rua: Float64Array;
-  /** W de calor que o aparelho tira do cômodo com ar ligado */
+  /** W de calor que os aparelhos ligados tiram */
   carga: Float64Array;
 }
 export interface Opcoes extends Ajustes {
-  /** cômodo com ar ligado, e a capacidade em BTU/h (Infinity para dimensionar) */
-  ar?: { comodo: string; btu: number };
+  /** cômodos com ar ligado, e a capacidade em BTU/h (Infinity para dimensionar) */
+  ar?: { comodo: string; btu: number }[];
+  /** cômodo sem ar próprio que recebe o dos outros, com as portas entre eles abertas */
+  ate?: string;
   teste?: Teste;
 }
 export const ligadoEm = (uso: UsoDoAr, hora: number): boolean => {
@@ -108,12 +110,21 @@ export const ligadoEm = (uso: UsoDoAr, hora: number): boolean => {
   return de < ate ? hora >= de && hora < ate : hora >= de || hora < ate;
 };
 
-/** O cômodo com ar e os que se abrem para ele sem porta. Janelas e portas em volta ficam fechadas. */
-function abertosPara(Z: Zona[], i: number): Set<number> {
-  const r = new Set<number>(i < 0 ? [] : [i]);
+/** Os cômodos dados e os que se abrem para eles sem porta. Com ar ligado, janelas e portas em volta ficam fechadas. */
+function abertosPara(Z: Zona[], L: number[]): Set<number> {
+  const r = new Set<number>(L.filter((i) => i >= 0));
   for (const k of r) for (const [j, p] of Z[k]!.para) if (p.vao > 0) r.add(j);
   return r;
 }
+
+/** Cômodos com ar que têm porta para este ou para os que se abrem para ele. */
+export function arPertoDe({ Z }: Casa, comodo: string): Zona[] {
+  const perto = abertosPara(Z, [Z.findIndex((z) => z.id === comodo)]);
+  return Z.filter((z, i) => z.ar && !perto.has(i) && [...z.para].some(([j, p]) => perto.has(j) && p.porta > 0));
+}
+
+/** m³/s por m² de porta aberta. Com ar de um lado só, o ar frio sai por baixo e o quente entra por cima. */
+const pelaPorta = (dt: number) => Math.max(0.05, 0.035 * Math.sqrt(Math.abs(dt)));
 
 /** Repete o mesmo dia até a casa entrar no ritmo e devolve o último. */
 export function simular(casa: Casa, estacao: Estacao, o: Opcoes): Resultado {
@@ -123,8 +134,8 @@ export function simular(casa: Casa, estacao: Estacao, o: Opcoes): Resultado {
   const k = construcaoDe(G.P);
   const { u } = fatorDoVidro(G);
   const chao = (clima.min.reduce((s, v) => s + v, 0) + clima.max.reduce((s, v) => s + v, 0)) / 24;
-  const nAr = o.ar ? Z.findIndex((z) => z.id === o.ar!.comodo) : -1;
-  const cap = (o.ar?.btu ?? 0) * W_POR_BTU * SENSIVEL;
+  const cap = Z.map((z) => (o.ar?.find((a) => a.comodo === z.id)?.btu ?? 0) * W_POR_BTU * SENSIVEL);
+  const comAparelho = cap.flatMap((w, i) => (w > 0 ? [i] : []));
   const n = Z.length;
   const rua = Float64Array.from({ length: PASSOS }, (_, s) => naRua(d, ((s + 0.5) * 24) / PASSOS));
   const media = rua.reduce((s, v) => s + v, 0) / PASSOS;
@@ -133,7 +144,7 @@ export function simular(casa: Casa, estacao: Estacao, o: Opcoes): Resultado {
   const ta = Float64Array.from(tm);
   const ar = Z.map(() => new Float64Array(PASSOS));
   const carga = new Float64Array(PASSOS);
-  const junto = abertosPara(Z, nAr);
+  const junto = abertosPara(Z, [...comAparelho, Z.findIndex((z) => z.id === o.ate)]);
   const vizinhos = Z.map((z) => [...z.para].map(([j, p]) => ({ j, ...p })));
   const entra = Z.map((z, i) => {
     const t = o.teste?.comodo === z.id ? o.teste : null;
@@ -157,13 +168,13 @@ export function simular(casa: Casa, estacao: Estacao, o: Opcoes): Resultado {
     for (let s = 0; s < PASSOS; s++) {
       const hora = Math.floor((s * 24) / PASSOS);
       const to = rua[s]!;
-      const ligado = nAr >= 0 && ligadoEm(o.uso, hora);
-      let q = 0;
+      const ligado = comAparelho.length > 0 && ligadoEm(o.uso, hora);
+      const tira = new Float64Array(n);
       // o ar é leve e responde na hora: resolve o equilíbrio entre os cômodos
       for (let volta = 0; volta < 8; volta++)
         for (let i = 0; i < n; i++) {
           const z = Z[i]!;
-          const comAr = ligado && i === nAr;
+          const comAr = ligado && cap[i]! > 0;
           const fechado = ligado && junto.has(i);
           const abre = !fechado && (o.janelas === 'abertas' || (o.janelas === 'frescor' && to < ta[i]!));
           const gf = gVidro[i]! + gFresta[i]! + (abre ? gAberta[i]! : 0);
@@ -172,14 +183,15 @@ export function simular(casa: Casa, estacao: Estacao, o: Opcoes): Resultado {
           for (const p of vizinhos[i]!) {
             // porta fechada em volta do ar ligado; vão livre mistura o ar dos dois lados
             const fechada = ligado && junto.has(i) !== junto.has(p.j);
-            const m = (p.porta * (fechada ? 0.005 : 0.05) + p.vao * 0.1) * AR;
+            const porta = fechada ? 0.005 : ligado && o.ate ? pelaPorta(ta[p.j]! - ta[i]!) : 0.05;
+            const m = (p.porta * porta + p.vao * 0.1) * AR;
             g += m;
             soma += m * ta[p.j]!;
           }
           let t = soma / g;
           if (comAr) {
-            q = Math.min(Math.max(0, (t - o.ajuste) * g), cap);
-            t -= q / g;
+            tira[i] = Math.min(Math.max(0, (t - o.ajuste) * g), cap[i]!);
+            t -= tira[i]! / g;
           }
           ta[i] = t;
         }
@@ -196,7 +208,7 @@ export function simular(casa: Casa, estacao: Estacao, o: Opcoes): Resultado {
         tl[i]! += (l * DT) / z.cLaje;
         ar[i]![s] = ta[i]!;
       }
-      carga[s] = q;
+      carga[s] = tira.reduce((a, b) => a + b, 0);
     }
   return { ar: Object.fromEntries(Z.map((z, i) => [z.id, ar[i]!])), rua, carga };
 }
@@ -223,7 +235,7 @@ export function dimensionar(casa: Casa, comodo: string, a: Ajustes): Aparelho {
   const onde = valendo(a.uso);
   const w = Math.max(
     ...(['verao', 'primavera'] as const).map((e) => {
-      const r = simular(casa, e, { ...a, forte: true, ar: { comodo, btu: Infinity } });
+      const r = simular(casa, e, { ...a, forte: true, ar: [{ comodo, btu: Infinity }] });
       return faixaDe(r.carga, onde)[1];
     }),
   );
@@ -234,17 +246,14 @@ export function dimensionar(casa: Casa, comodo: string, a: Ajustes): Aparelho {
 export const picoCom = (casa: Casa, comodo: string, btu: number, a: Ajustes): number =>
   Math.max(
     ...(['verao', 'primavera'] as const).map(
-      (e) => faixaDe(simular(casa, e, { ...a, forte: true, ar: { comodo, btu } }).ar[comodo]!, valendo(a.uso))[1],
+      (e) => faixaDe(simular(casa, e, { ...a, forte: true, ar: [{ comodo, btu }] }).ar[comodo]!, valendo(a.uso))[1],
     ),
   );
 /** Área que o aparelho esfria: o cômodo e os que se abrem para ele, em m². */
 export const areaAberta = ({ Z }: Casa, comodo: string): number =>
-  [
-    ...abertosPara(
-      Z,
-      Z.findIndex((z) => z.id === comodo),
-    ),
-  ].reduce((s, i) => s + Z[i]!.piso, 0);
+  [...abertosPara(Z, [Z.findIndex((z) => z.id === comodo)])].reduce((s, i) => s + Z[i]!.piso, 0);
 /** Conta de loja, para comparar: 600 BTU/h por m². */
 export const BTU_POR_M2 = 600;
-export { aceitaAr };
+/** O máximo que o vento compensa, em °C, na ASHRAE 55 (5.2.3.1, até 0,8 m/s). O ar do cômodo não esfria. */
+export const VENTILADOR = 3;
+export { aceitaAr, costumaTerAr };

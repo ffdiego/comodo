@@ -4,7 +4,7 @@
   "colecao": "apartamento-com-sacada",
   "peDireito": 250,
   "construcao": {"externas":"concreto","internas":"concreto","vidro":"comum","acima":"vizinho","abaixo":"vizinho"},
-  "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições. Paredes de concreto e vidro comum vêm do memorial da obra, que não diz a espessura das paredes nem a cor exata da fachada.",
+  "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições. Paredes de concreto e vidro comum vêm do memorial da obra, que não diz a espessura das paredes nem a cor exata da fachada. Ele só prevê ar-condicionado nos quartos.",
   "norte": 24,
   "vizinhos": [
     {"x":-390,"y":-594,"l":240,"p":304},
@@ -45,7 +45,7 @@
     {"id":"j5","tipo":"janela","nome":"Janela da área de serviço","parede":"s1","pos":800,"l":99,"peitoril":110,"h":105}
   ],
   "comodos": [
-    {"id":"sala","nome":"Sala","tipo":"sala","areas":[{"x":0,"y":0,"l":379,"p":270},{"x":379,"y":0,"l":160,"p":125}]},
+    {"id":"sala","nome":"Sala","tipo":"sala","ar":false,"areas":[{"x":0,"y":0,"l":379,"p":270},{"x":379,"y":0,"l":160,"p":125}]},
     {"id":"circ","nome":"Circulação","tipo":"circulacao","areas":[{"x":0,"y":270,"l":120,"p":100}]},
     {"id":"coz","nome":"Cozinha e serviço","tipo":"cozinha","areas":[{"x":379,"y":125,"l":160,"p":454}]},
     {"id":"var","nome":"Varanda","tipo":"varanda","areas":[{"x":-140,"y":0,"l":130,"p":270}]},

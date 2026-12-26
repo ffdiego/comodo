@@ -1,7 +1,7 @@
 import { T } from '../catalogo';
 import { comodoDaPeca, comodoEm, folgaDaParede, type Geometria, type Trecho } from '../geometria';
 import { RAD } from '../geometria/poligonos';
-import type { Item, Ponto } from '../modelo/tipos';
+import type { Comodo, Item, Ponto } from '../modelo/tipos';
 import { COBERTURA, LAJE, PAREDES, VIDROS, CORES_FORA, construcaoDe } from './materiais';
 
 /** Superfície que dá para a rua, com o ponto onde se confere a sombra. */
@@ -46,13 +46,17 @@ export interface Zona {
   ganhos: number[];
   /** BTU/h dos aparelhos colocados */
   btu: number;
+  /** se dá para pôr ar-condicionado */
+  ar: boolean;
 }
 const RSI = 0.13;
 const RSE = 0.04;
 const PASSO = 20; // cm entre as amostras ao longo da parede
 
 /** Cômodos em que se costuma pôr ar-condicionado. */
-export const aceitaAr = (tipo: string): boolean => ['sala', 'quarto', 'escritorio'].includes(tipo);
+export const costumaTerAr = (tipo: string): boolean => ['sala', 'quarto', 'escritorio'].includes(tipo);
+/** O que a planta diz ou, se ela não diz, o costume. */
+export const aceitaAr = (c: Pick<Comodo, 'tipo' | 'ar'>): boolean => c.ar ?? costumaTerAr(c.tipo);
 
 function calorInterno(tipo: string, itens: Item[]): number[] {
   const tem = (...t: string[]) => itens.some((i) => t.includes(i.t));
@@ -114,6 +118,7 @@ export function zonas(G: Geometria, itens: Item[]): Zona[] {
         para: new Map(),
         ganhos: calorInterno(c.tipo, L),
         btu: L.reduce((s, i) => s + (i.t === 'ar' ? (i.btu ?? T.ar!.o!.btu!) : 0), 0),
+        ar: aceitaAr(c),
       };
     });
   const indice = new Map(Z.map((z, i) => [z.id, i]));

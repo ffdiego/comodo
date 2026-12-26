@@ -4,7 +4,7 @@
   "colecao": "apartamento-sem-varanda",
   "peDireito": 250,
   "construcao": {"externas":"concreto","internas":"concreto","vidro":"comum"},
-  "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições. A posição da saída de ar também. Paredes de concreto e vidro comum vêm do memorial da obra, que não diz a espessura das paredes nem a cor exata da fachada.",
+  "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições. A posição da saída de ar também. Paredes de concreto e vidro comum vêm do memorial da obra, que não diz a espessura das paredes nem a cor exata da fachada. Ele só prevê ar-condicionado nos quartos.",
   "norte": 24,
   "vizinhos": [
     {"x":800,"y":0,"l":373,"p":230},
@@ -41,7 +41,7 @@
     {"id":"j4","tipo":"janela","nome":"Janela do quarto 1","parede":"s2","pos":100,"l":120,"peitoril":110,"h":105}
   ],
   "comodos": [
-    {"id":"sala","nome":"Sala","tipo":"sala","areas":[{"x":0,"y":0,"l":240,"p":500}]},
+    {"id":"sala","nome":"Sala","tipo":"sala","ar":false,"areas":[{"x":0,"y":0,"l":240,"p":500}]},
     {"id":"circ","nome":"Circulação","tipo":"circulacao","areas":[{"x":240,"y":130,"l":210,"p":90}]},
     {"id":"coz","nome":"Cozinha e serviço","tipo":"cozinha","areas":[{"x":-160,"y":80,"l":150,"p":420},{"x":-10,"y":80,"l":10,"p":145}]},
     {"id":"ban","nome":"Banheiro","tipo":"banheiro","areas":[{"x":250,"y":0,"l":200,"p":120}]},

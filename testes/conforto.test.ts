@@ -3,6 +3,8 @@ import {
   AJUSTES,
   CLIMAS,
   ESTACOES,
+  aceitaAr,
+  arPertoDe,
   areaAberta,
   diaTipo,
   dimensionar,
@@ -79,9 +81,9 @@ describe('ar-condicionado', () => {
     const a = dimensionar(c, 'q', AJUSTES);
     expect(a.pede).toBeGreaterThan(4000);
     expect(a.tamanho).toBeGreaterThanOrEqual(a.pede);
-    const r = simular(c, 'verao', { ...AJUSTES, forte: true, ar: { comodo: 'q', btu: a.tamanho! } });
+    const r = simular(c, 'verao', { ...AJUSTES, forte: true, ar: [{ comodo: 'q', btu: a.tamanho! }] });
     expect(faixaDe(r.ar.q!, valendo('sempre'))[1]).toBeCloseTo(24, 1);
-    const pequeno = simular(c, 'verao', { ...AJUSTES, forte: true, ar: { comodo: 'q', btu: a.pede / 2 } });
+    const pequeno = simular(c, 'verao', { ...AJUSTES, forte: true, ar: [{ comodo: 'q', btu: a.pede / 2 }] });
     expect(faixaDe(pequeno.ar.q!)[1]).toBeGreaterThan(24.5);
   });
   test('sala aberta para a cozinha conta a área das duas', () => {
@@ -89,6 +91,33 @@ describe('ar-condicionado', () => {
     const m2 = (id: string) => c.Z.find((z) => z.id === id)!.piso;
     expect(areaAberta(c, 'sala')).toBeCloseTo(m2('sala') + m2('coz') + m2('circ'));
     expect(areaAberta(c, 'suite')).toBeCloseTo(m2('suite'));
+  });
+});
+
+describe('cômodo sem ar próprio', () => {
+  const base = plantaIncluida('apartamento-com-sacada');
+  const c = preparar(derivar(base), []);
+  const max = (id: string, o: object = {}) =>
+    faixaDe(simular(c, 'verao', { ...AJUSTES, forte: true, ...o }).ar[id]!)[1];
+  const ar = [
+    { comodo: 'suite', btu: 12000 },
+    { comodo: 'q2', btu: 9000 },
+  ];
+  test('a planta diz onde vai ar, e sem ela vale o tipo do cômodo', () => {
+    expect(c.Z.filter((z) => z.ar).map((z) => z.id)).toEqual(['suite', 'q2']);
+    expect(aceitaAr({ tipo: 'sala' })).toBe(true);
+    expect(aceitaAr({ tipo: 'banheiro' })).toBe(false);
+    expect(
+      validar({ ...base, comodos: base.comodos.map((q) => ({ ...q, ar: 'não' as never })) }).length,
+    ).toBeGreaterThan(0);
+  });
+  test('com as portas abertas, o ar dos quartos alivia a sala, e o aparelho pequeno não dá conta', () => {
+    expect(arPertoDe(c, 'sala').map((z) => z.id)).toEqual(['suite', 'q2']);
+    expect(max('sala', { ar, ate: 'sala' })).toBeLessThan(max('sala') - 0.5);
+    expect(max('sala', { ar, ate: 'sala' })).toBeGreaterThan(max('suite', { ar, ate: 'sala' }));
+    expect(max('sala', { ar, ate: 'sala' })).toBeLessThan(max('sala', { ar }) - 0.5);
+    const fraco = ar.map((a) => ({ ...a, btu: 6000 }));
+    expect(max('suite', { ar: fraco, ate: 'sala' })).toBeGreaterThan(24.5);
   });
 });
 
@@ -111,5 +140,6 @@ test('construção é conferida, e uma cópia antiga ganha o que faltava', () =>
   delete antiga.norte;
   delete antiga.vizinhos;
   for (const w of antiga.paredes) delete w.divisa;
+  for (const c of antiga.comodos) delete c.ar;
   expect(completar(limparPlanta(antiga))).toEqual(plantaIncluida('apartamento-terreo'));
 });

@@ -160,6 +160,8 @@ dia típico, de 15 em 15 minutos, até a casa entrar no ritmo:
 - **Materiais** (`materiais.ts`): em **Planta**, em Construção, ou no arquivo, em `construcao`
   (`externas`, `internas`, `cor`, `vidro`, `acima`, `abaixo`). Uma parede pode ter o seu `mat`, e `"divisa": "vizinho"`
   diz que do outro lado há outro apartamento ou corredor. O que faltar é suposto, e a tela diz que é.
+- **Onde vai ar**: sala, quarto e escritório aceitam ar-condicionado, a não ser que o cômodo diga `"ar": false`. Para
+  esses, a tela mostra o que ajuda sem ar próprio e até onde chega o ar dos quartos com as portas abertas.
 
 Serve para comparar opções. Os fatores de cortina, película e vento são valores usuais, e ninguém mediu a casa.
 
