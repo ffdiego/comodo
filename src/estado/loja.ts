@@ -77,6 +77,7 @@ export const dadosIniciais = (): Dados => ({
   montagens: {},
   decoracoes: {},
   catalogo: {},
+  precos: {},
 });
 const dados = dadosIniciais();
 export const e: Estado = {

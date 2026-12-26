@@ -208,12 +208,18 @@ export interface MovelProprio {
   h: number;
   c?: number | string;
 }
+export interface PrecoAnotado {
+  /** reais por peça. Zero quer dizer que a pessoa já tem */
+  v: number;
+}
 export interface Dados {
   plantas: Record<string, Planta>;
   /** por planta */
   montagens: Record<string, Montagem>;
   decoracoes: Record<string, Minha>;
   catalogo: Record<string, MovelProprio>;
+  /** preços que a pessoa anotou, no lugar dos estimados. A chave é a peça com as medidas */
+  precos: Record<string, PrecoAnotado>;
 }
 export type Colecao = keyof Dados;
 

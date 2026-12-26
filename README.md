@@ -119,6 +119,16 @@ Não são módulos à parte: são classes do catálogo de móveis, para não hav
 - Clicar de novo em uma peça já selecionada passa para a que está embaixo dela.
 - **Saída de ar** é uma peça fixa da planta, e um móvel a menos de 30 cm da frente dela gera aviso.
 
+## Orçamento
+
+O **Resumo** soma o preço dos móveis, eletros e luminárias, na casa toda e por cômodo, e cada decoração mostra o total
+dela. Os preços são estimados e ficam em [`src/catalogo/precos.ts`](src/catalogo/precos.ts): os que vieram de loja ou
+tabela estão separados dos palpites, que aparecem marcados na tela. Por peça, por metro ou por m², conforme o caso.
+
+A pessoa pode trocar o preço de uma peça, no Resumo ou nas propriedades dela, mesmo em decoração pronta. O preço anotado
+vale para a mesma peça com as mesmas medidas, em qualquer decoração, e a setinha ↺ volta ao estimado. Ele é salvo à parte,
+em `precos`, e entra no botão **Salvar** como o resto.
+
 ## Estrutura
 
 ```
