@@ -23,6 +23,7 @@ import {
 import { novoId } from '../../modelo/texto';
 import type { Bloco, Modulo, Piso } from '../../modelo/tipos';
 import { $, alvo, copiar, esquecerHtml, html, htmlVivo, recado } from '../dom';
+import { ligarPrecos } from '../precos';
 import { centro2d } from '../vistas';
 import { cliqueEstilo, digitarEstilo, painelEstilo } from './estilo';
 import { painelEletrica } from './eletrica';
@@ -50,7 +51,7 @@ export function mostrarPainel(): void {
     painel.dataset.m = chave;
     esquecerHtml(painel);
   }
-  (e.modo === 'estilo' ? htmlVivo : html)(painel, PAINEIS[e.modo]());
+  (e.modo === 'estilo' || e.modo === 'resumo' ? htmlVivo : html)(painel, PAINEIS[e.modo]());
 }
 
 const INDIRETAS = ['lamp', 'stand', 'led', 'ledb', 'cord', 'arand'];
@@ -141,6 +142,7 @@ const BOTOES: Record<string, (b: HTMLButtonElement) => void> = {
 };
 
 export function ligarPaineis(): void {
+  ligarPrecos(painel);
   painel.addEventListener('click', (ev) => {
     const b = alvo(ev, 'button');
     if (!b) return;

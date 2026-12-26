@@ -1,4 +1,16 @@
-import { CORES, NOMES, OBRAS, T, cor, ehArmario, ehInterruptor, lmBase, moduloDe, wattsBase } from '../catalogo';
+import {
+  CORES,
+  NOMES,
+  OBRAS,
+  T,
+  cor,
+  ehArmario,
+  ehInterruptor,
+  lmBase,
+  moduloDe,
+  temPreco,
+  wattsBase,
+} from '../catalogo';
 import { base } from '../geometria';
 import {
   acharCorte,
@@ -30,6 +42,7 @@ import { escolherCorte, inverterCorte } from '../acoes/cortes';
 import { duplicar, remover, temAltura } from '../acoes/pecas';
 import { $, alvo, esquecerHtml, html } from './dom';
 import { cliqueArmario, digitarArmario, fichaArmario, frenteDoArmario } from './marcenaria';
+import { campoPreco, ligarPrecos, notaPreco } from './precos';
 import { oferta } from './trava';
 import { ABERTURAS, COMODOS, ESTADOS } from './rotulos';
 import { atualizar } from '../estado/loja';
@@ -119,8 +132,9 @@ function fichaItem(i: Item): string {
   const nota = q.tom
     ? `<p class="nota">Pede tomada de ${q.tom.a} A${q.tom.ex ? ', em circuito só dela' : ''}.</p>`
     : '';
+  const preco = temPreco(i) ? `<div class="li"><span>Preço${notaPreco(i)}</span>${campoPreco(i, 'v_preco')}</div>` : '';
   const presa = e.edita && !mexivel(i) ? oferta(donoDe(i)) : '';
-  return `${cabecalho(q.n)}${presa}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${nota}`;
+  return `${cabecalho(q.n)}${presa}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${preco}${nota}`;
 }
 
 // ---------- partes da planta ----------
@@ -279,6 +293,7 @@ function mudarParte(o: Parte, id: string, v: string): void {
 }
 
 export function ligarInspetor(): void {
+  ligarPrecos(painel);
   painel.addEventListener('input', (ev) => {
     const el = ev.target as HTMLInputElement;
     const { id, value } = el;

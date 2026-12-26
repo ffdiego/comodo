@@ -11,6 +11,6 @@ export interface Armazenamento {
 }
 /** Ainda sem conferir: pode vir de uma versão antiga ou de outra pessoa. */
 export type DadosBrutos = Record<Colecao | 'versoes', [id: string, valor: unknown][]>;
-export const COLECOES: Colecao[] = ['plantas', 'montagens', 'decoracoes', 'catalogo'];
+export const COLECOES: Colecao[] = ['plantas', 'montagens', 'decoracoes', 'catalogo', 'precos'];
 /** O que se lê. `versoes` é o formato antigo, da casa toda: só é lido, para migrar. */
 export const LIDAS = [...COLECOES, 'versoes'] as const;

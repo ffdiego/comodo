@@ -179,6 +179,45 @@ label.lin {
   color: var(--bad);
   font-weight: 600;
 }
+/* preço que a pessoa pode trocar; o dela aparece em destaque */
+.preco {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.preco i {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--mute);
+}
+.preco input {
+  width: 84px;
+  min-height: 34px;
+  padding: 3px 8px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.preco button {
+  min-height: 34px;
+  padding: 3px 9px;
+  font-size: 17px;
+  line-height: 1;
+}
+.preco.meu,
+.preco.meu input {
+  font-weight: 700;
+}
+.preco.meu input {
+  border-color: var(--link);
+}
+.soma {
+  margin: 4px 0 6px;
+}
+.soma b {
+  font:
+    700 30px/1 'Familjen Grotesk',
+    sans-serif;
+}
 .num {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

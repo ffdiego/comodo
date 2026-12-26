@@ -4,7 +4,7 @@ import { COLECOES, type Armazenamento, type DadosBrutos } from '../armazenamento
 import { derivar } from '../geometria';
 import { migrar } from '../modelo/migrar';
 import { emTexto } from '../modelo/texto';
-import type { Colecao, Dados, MovelProprio, Versao } from '../modelo/tipos';
+import type { Colecao, Dados, MovelProprio, PrecoAnotado, Versao } from '../modelo/tipos';
 import { limparMinha, limparMontagem, limparPlanta, limparVersao, validar } from '../modelo/validacao';
 import { colecaoDe } from '../prontas';
 import { T } from '../catalogo';
@@ -118,7 +118,7 @@ export function descartar(): void {
   if (!carregado || gravando) return;
   pendentes.clear();
   erro = '';
-  const guardado: DadosBrutos = { plantas: [], montagens: [], decoracoes: [], catalogo: [], versoes: [] };
+  const guardado: DadosBrutos = { plantas: [], montagens: [], decoracoes: [], catalogo: [], precos: [], versoes: [] };
   for (const [k, texto] of salvos) {
     const [c, id] = partes(k);
     guardado[c].push([id, JSON.parse(texto)]);
@@ -132,11 +132,16 @@ const movelValido = (v: unknown): v is MovelProprio => {
   const m = v as MovelProprio | null;
   return !!m && typeof m.n === 'string' && !!T[m.base] && [m.w, m.d, m.h].every(Number.isFinite);
 };
+const precoValido = (v: unknown): v is PrecoAnotado => {
+  const p = v as PrecoAnotado | null;
+  return !!p && Number.isFinite(p.v) && p.v >= 0;
+};
 /** Confere o que veio de fora. undefined = não serve. */
 function limpar(c: Colecao, v: unknown): Dados[Colecao][string] | undefined {
   if (c === 'plantas') return validar(v).length ? undefined : limparPlanta(v);
   if (c === 'montagens') return limparMontagem(v);
   if (c === 'decoracoes') return limparMinha(v) ?? undefined;
+  if (c === 'precos') return precoValido(v) ? { v: v.v } : undefined;
   return movelValido(v) ? v : undefined;
 }
 /** Lê as versões antigas, da casa toda, uma vez só: depois disso já existe montagem gravada. */

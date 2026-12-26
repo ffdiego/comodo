@@ -3,6 +3,9 @@ export const esc = (s: unknown): string => String(s ?? '').replace(/[&<>"']/g, (
 export const num = (v: number): string => String(Math.round(v * 10) / 10).replace('.', ',');
 export const dec = (v: number, casas = 2): string =>
   v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+/** Valor em dinheiro: centavos só quando existem. */
+export const valor = (v: number): string => dec(v, Number.isInteger(v) ? 0 : 2);
+export const reais = (v: number): string => 'R$ ' + valor(v);
 export const semAcento = (s: string): string =>
   s
     .toLowerCase()
