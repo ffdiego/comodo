@@ -30,6 +30,7 @@ import { painelLuz } from './luz';
 import { painelMoveis } from './moveis';
 import { painelPintura } from './pintura';
 import { painelPlanta } from './planta';
+import { mudarSol } from './sol';
 import { csv, linhas, painelResumo } from './resumo';
 
 const PAINEIS: Record<Modulo, () => string> = {
@@ -185,6 +186,7 @@ export function ligarPaineis(): void {
   painel.addEventListener('change', (ev) => {
     const t = ev.target as HTMLInputElement;
     const v = t.value;
+    if (mudarSol(t.id, v)) return;
     const circuito = casa().circuitos.find((c) => c.id === (t.dataset.cn ?? t.dataset.cv));
     if (t.id === 'tintahex') {
       e.tinta = v;

@@ -4,6 +4,14 @@
   "colecao": "apartamento-sem-varanda",
   "peDireito": 250,
   "notas": "Pé-direito, peitoris e alturas de portas e janelas são suposições. A posição da saída de ar também.",
+  "norte": 0,
+  "vizinhos": [
+    {"x":800,"y":0,"l":373,"p":230},
+    {"x":1173,"y":0,"l":251,"p":340},
+    {"x":1424,"y":0,"l":716,"p":510},
+    {"x":-170,"y":-10,"l":720,"p":520,"z":250},
+    {"x":550,"y":-10,"l":250,"p":353,"z":250}
+  ],
   "paredes": [
     {"id":"n1","nome":"Parede da entrada","x1":-10,"y1":-5,"x2":460,"y2":-5,"e":10},
     {"id":"o1","nome":"Lateral da entrada","x1":-5,"y1":0,"x2":-5,"y2":80,"e":10},

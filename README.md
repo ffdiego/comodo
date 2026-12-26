@@ -55,6 +55,11 @@ Medidas em centímetros, `x` para a direita e `y` para baixo. O exemplo completo
   "formato": "planta-simples/1",
   "nome": "Minha casa",
   "peDireito": 260,
+  // opcional, para o sol: para onde o norte aponta no desenho (0 = para cima, 90 = para a direita), a cidade,
+  // com o fuso em horas do UTC, e as partes do prédio em volta que fazem sombra (z = base, para andares de cima)
+  "norte": 0,
+  "lugar": { "nome": "Brasília", "lat": -15.78, "lon": -47.93, "fuso": -3 },
+  "vizinhos": [{ "x": 0, "y": -600, "l": 400, "p": 500 }],
   // linha de centro da parede, de (x1,y1) até (x2,y2), com espessura e
   "paredes": [{ "id": "a", "nome": "Frente", "x1": 0, "y1": 0, "x2": 400, "y2": 0, "e": 10 }],
   // pos = distância do começo da parede. tipo: porta, janela, vidro, guarda ou vao
@@ -101,6 +106,17 @@ Com o módulo Pintura aberto, o clique pinta a parede da mira. No celular, arras
 O movimento está em [`src/geometria/caminhar.ts`](src/geometria/caminhar.ts), e os controles, em
 [`src/interacao/andar.ts`](src/interacao/andar.ts).
 
+## Sol
+
+O botão **Sol** ilumina a casa com o sol de um dia e de uma hora: no 3D, com sombra de paredes, teto e móveis, e na planta,
+como manchas no piso. **Passar o dia** anima do nascer ao pôr do sol. Em **Iluminação** ficam a cidade, o norte e os
+horários em que entra sol direto por cada abertura. Enquanto a planta não traz o campo `norte`, ele é suposto como o alto
+do desenho, e a barra avisa.
+
+A posição do sol está em [`src/sol/posicao.ts`](src/sol/posicao.ts) e a entrada pelas aberturas, em
+[`src/sol/incidencia.ts`](src/sol/incidencia.ts). No 3D, a cena é desenhada antes do ponto de vista do sol
+([`src/cena/sombra.ts`](src/cena/sombra.ts)). Outros prédios, árvores e nuvens não entram na conta.
+
 ## Pessoa
 
 O botão **Pessoa** põe uma figura de 1,75 m na cena, para dar noção de tamanho. Ela senta na cadeira ou no sofá do cômodo
@@ -127,6 +143,7 @@ src/
   modelo/           tipos, validação e leitura dos arquivos. Não conhece a tela
   geometria/        paredes, cômodos, alcance da luz, encaixe, folgas e conflitos
   catalogo/         peças por classe, com medidas; modelos 3D em modelos/
+  sol/              posição do sol, cidades e entrada de luz pelas aberturas
   eletrica/         regras e sugestão de pontos
   cena/             vista 3D em WebGL: malha, sombras e câmera
   planta2d/         planta em SVG
@@ -139,7 +156,7 @@ src/
 testes/
 ```
 
-`modelo`, `geometria`, `catalogo` e `eletrica` não dependem do navegador, por isso são testados direto.
+`modelo`, `geometria`, `catalogo`, `sol` e `eletrica` não dependem do navegador, por isso são testados direto.
 
 ## Como fazer
 

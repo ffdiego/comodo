@@ -94,8 +94,8 @@ export interface Planta {
   norte?: number;
   /** onde fica a casa, para o caminho do sol. Fuso em horas do UTC */
   lugar?: { nome: string; lat: number; lon: number; fuso: number };
-  /** partes vizinhas do prédio que fazem sombra na casa. Não aparecem no desenho */
-  vizinhos?: Area[];
+  /** partes do prédio em volta que fazem sombra na casa. Não aparecem no desenho. z = base; sem ela, vem do chão */
+  vizinhos?: (Area & { z?: number })[];
   paredes: Parede[];
   aberturas: Abertura[];
   comodos: Comodo[];

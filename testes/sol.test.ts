@@ -1,4 +1,8 @@
 import { describe, expect, test } from 'vitest';
+import { derivar } from '../src/geometria';
+import { validar } from '../src/modelo/validacao';
+import { plantaIncluida } from '../src/plantas';
+import { bateSol, solDoDia, solNoPiso } from '../src/sol/incidencia';
 import { CIDADES } from '../src/sol/cidades';
 import { azimuteDe, diaDoAno, ladoDo, nascerEPor, naPlanta, paraOSol, posicaoDoSol } from '../src/sol/posicao';
 
@@ -52,5 +56,50 @@ describe('na planta', () => {
     perto(naPlanta(0, 90), [1, 0]); // norte à direita
     perto(paraOSol({ altura: 90, azimute: 12 }, 40), [0, 0, 1]);
     for (const a of [0, 77, 200, 359]) expect(azimuteDe(naPlanta(a, 130), 130)).toBeCloseTo(a);
+  });
+});
+
+describe('sol dentro de casa', () => {
+  const G = derivar(plantaIncluida('apartamento-com-sacada'));
+  const no = (data: string, h: number) => paraOSol(posicaoDoSol(diaDoAno(data), h, CG), 0);
+  const horas = (data: string) =>
+    Object.fromEntries(solDoDia(G, diaDoAno(data), CG, 0).map((s) => [s.v.ab.id, s.horas] as const));
+
+  test('a sacada a oeste só pega sol à tarde', () => {
+    for (const data of ['2026-03-20', '2026-06-21', '2026-12-21']) {
+      const g = horas(data).g1!;
+      expect(g.length, data).toBeGreaterThan(0);
+      for (const [a] of g) expect(a).toBeGreaterThan(11);
+    }
+  });
+  test('as janelas ao sul não pegam sol direto no inverno, e pegam no verão', () => {
+    expect(horas('2026-06-21').j4).toEqual([]);
+    expect(horas('2026-12-21').j4!.length).toBeGreaterThan(0);
+  });
+  test('as fachadas olham para os lados certos', () => {
+    const lado = Object.fromEntries(solDoDia(G, 1, CG, 0).map((s) => [s.v.ab.id, ladoDo(s.azimute)]));
+    expect(lado).toMatchObject({ g1: 'oeste', v1: 'oeste', j1: 'sul', j4: 'sul', j5: 'sul' });
+  });
+  test('teto e parede barram; a mancha no piso fica perto da janela', () => {
+    expect(bateSol(G, [180, 130, 1], [0, 0, 1])).toBe(false);
+    expect(solNoPiso(G, no('2026-06-21', 12)).length).toBe(0);
+    const tarde = solNoPiso(G, no('2026-09-22', 17));
+    expect(tarde.length).toBeGreaterThan(0);
+    for (const [x, , l] of tarde) expect(x + l).toBeLessThan(540);
+  });
+  test('o prédio vizinho tira sol da sacada', () => {
+    const sozinho = derivar({ ...G.P, vizinhos: [] });
+    const total = (g: typeof G) =>
+      solDoDia(g, diaDoAno('2026-06-21'), CG, 0)
+        .find((s) => s.v.ab.id === 'g1')!
+        .horas.reduce((t, [a, b]) => t + b - a, 0);
+    expect(total(G)).toBeLessThan(total(sozinho));
+  });
+  test('norte, lugar e vizinhos são conferidos na importação', () => {
+    const p = plantaIncluida('apartamento-com-sacada');
+    expect(validar({ ...p, lugar: CG })).toEqual([]);
+    expect(validar({ ...p, norte: 'cima' }).length).toBe(1);
+    expect(validar({ ...p, lugar: { nome: 'X', lat: 200, lon: 0, fuso: 0 } }).length).toBe(1);
+    expect(validar({ ...p, vizinhos: [{ x: 1 }] }).length).toBe(1);
   });
 });
