@@ -11,3 +11,4 @@ export * from './figura';
 export * from './grade';
 export * from './robo';
 export * from './doca';
+export * from './passagem';

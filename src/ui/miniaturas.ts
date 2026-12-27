@@ -28,8 +28,8 @@ function preparar(l: number, a: number): Cena | null {
   return cena;
 }
 /** O cômodo decorado, visto de cima e de lado. */
-function fotografarComodo(comodo: string, d: DecoracaoComodo, G: Geometria, az: number): string {
-  const cena = preparar(480, 340);
+function fotografarComodo(comodo: string, d: DecoracaoComodo, G: Geometria, az: number, vezes: number): string {
+  const cena = preparar(480 * vezes, 340 * vezes);
   if (!cena) return '';
   const { G: so } = isolar(G, [], comodo);
   const c = so.comodos[0];
@@ -102,9 +102,9 @@ const numero = (o: object) => {
   if (!numeros.has(o)) numeros.set(o, seguinte++);
   return numeros.get(o)!;
 };
-/** Miniatura 3D de um cômodo com uma decoração. */
-export function miniaturaComodo(comodo: string, d: DecoracaoComodo): string {
+/** Miniatura 3D de um cômodo com uma decoração. `vezes` maior dá uma foto maior. */
+export function miniaturaComodo(comodo: string, d: DecoracaoComodo, vezes = 1): string {
   const { G } = e;
   const az = giroDe(comodo);
-  return vaga(`c_${numero(G)}_${numero(d)}_${az}`, () => fotografarComodo(comodo, d, G, az));
+  return vaga(`c_${numero(G)}_${numero(d)}_${az}_${vezes}`, () => fotografarComodo(comodo, d, G, az, vezes));
 }

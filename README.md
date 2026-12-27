@@ -32,6 +32,10 @@ publica.
 
 - **Layout**: outro arranjo dos móveis dentro do mesmo estilo e do mesmo cômodo. Por enquanto só o industrial tem mais de
   um, na sala, no escritório, na suíte e na cozinha. Trocar de layout é como trocar de decoração: a montagem guarda o id.
+- **Comparar**: em **Decoração**, com um cômodo aberto, põe dois layouts dele lado a lado, em 3D ou na planta, com preço,
+  passagem mais estreita, piso livre, tomadas e os móveis que mudam. Também serve para as decorações da pessoa e os
+  outros estilos. A passagem é a largura do maior círculo que vai das portas até a cama, o sofá, o guarda-roupa e o mais
+  que se usa no cômodo ([`src/geometria/passagem.ts`](src/geometria/passagem.ts)).
 - **Cena de luz**: quais spots acendem, e com que brilho, para um uso do cômodo (filme, jantar, café). Aparece em
   **Decoração** e em **Iluminação**, e só serve para ver: não muda a decoração nem pede para salvar.
 

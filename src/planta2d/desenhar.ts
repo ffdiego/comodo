@@ -39,6 +39,8 @@ export interface Estado2D {
   puxar?: boolean;
   /** por onde o robô aspirador escolhido passa */
   robo?: Limpeza | null;
+  /** não escreve o nome e o tamanho dos cômodos */
+  semNomes?: boolean;
   /** régua: um ou dois pontos */
   medida?: Ponto[] | null;
   /** desenho em andamento de parede ou cômodo */
@@ -225,7 +227,7 @@ export function desenhar(E: Estado2D, k: number): string {
   const halo = `paint-order="stroke" stroke="#fff" stroke-width="${4 * k}" stroke-linejoin="round" fill="${TIN}"`;
   const eu = itens.find((i) => i.id === sel),
     meu = eu && G.comodo(eu.x, eu.y)?.id;
-  if (modo !== 'eletrica')
+  if (modo !== 'eletrica' && !E.semNomes)
     for (const r of G.comodos) {
       if (r.id === meu) continue;
       const m = r.maior,
