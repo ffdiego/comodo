@@ -151,11 +151,7 @@ function coluna(c: ComodoG, lado: 0 | 1, D: Dupla<Decoracao>, C: Dupla<Contas>):
             cmDeLa != null && cm - cmDeLa >= FOLGA_DA_CONTA ? `${cm - cmDeLa} cm a mais` : '',
             `entre ${aperta(q.passa!.entre)}`,
           )) +
-    linha(
-      'Piso livre',
-      `${dec(q.livre, 1)} m²`,
-      q.livre > o.livre ? `${dec(q.livre - o.livre, 1)} m² a mais` : '',
-    ) +
+    linha('Piso livre', `${dec(q.livre, 1)} m²`, q.livre > o.livre ? `${dec(q.livre - o.livre, 1)} m² a mais` : '') +
     linha(
       'Tomadas',
       tem == null ? `usa ${precisa}` : `usa ${precisa} de ${tem}`,
