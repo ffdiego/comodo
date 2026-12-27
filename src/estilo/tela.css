@@ -8,9 +8,16 @@
   padding: 8px 14px;
 }
 #topo h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
   font-size: 22px;
   margin-right: 8px;
   white-space: nowrap;
+}
+#topo h1 img {
+  display: block;
 }
 #topo button,
 #topo select {

@@ -1,4 +1,4 @@
-# Cômodo
+# Cômodo3D
 
 Um BIM residencial bem simplificado, no navegador. Você importa a planta base de uma casa e monta a decoração em cima
 dela: móveis, luminárias e pontos elétricos, com a vista 3D iluminada e a planta em 2D, uma de cada vez ou lado a lado.
@@ -19,6 +19,10 @@ A pasta `dist/` é um site estático: serve em qualquer hospedagem.
 No Netlify, vincule o repositório ao site em **Project configuration > Developer settings > Continuous deployment >
 Repository**. O [`netlify.toml`](netlify.toml) já traz o resto: cada mudança na `main` roda os testes, gera a `dist/` e
 publica.
+
+A imagem que aparece quando alguém manda o link (no WhatsApp, por exemplo) é [`public/previa.jpg`](public/previa.jpg), uma
+só para o site todo. Ela precisa do endereço completo do site, que o build lê da variável `URL`. O Netlify já a define; em
+outra hospedagem, use `URL=https://seu-site npm run build`. Sem ela, o site funciona igual, só que sem a prévia.
 
 ## Planta base e decorações
 
@@ -227,6 +231,8 @@ em `precos`, e entra no botão **Salvar** como o resto.
 ## Estrutura
 
 ```
+public/             ícones, prévia do link e manifesto, copiados como estão
+arte/               imagens dos quadros, e o ícone em icone/
 plantas/            plantas base que já vêm no aplicativo, e as decorações prontas delas
 src/
   modelo/           tipos, validação e leitura dos arquivos. Não conhece a tela
@@ -266,6 +272,8 @@ testes/
   `src/catalogo/modelos/`. Os modelos são funções que se ajustam às medidas.
 - **Criar um quadro**: ponha a imagem em `arte/` e siga o [arte/README.md](arte/README.md), que também guarda a origem de
   cada uma.
+- **Mudar o ícone**: as peças e as cores estão em `arte/icone/gerar.mjs`. `node arte/icone/gerar.mjs` refaz
+  `public/icone.svg` e `arte/icone/icone-app.svg`. Os PNG de `public/` são esse segundo, exportado em 180, 192 e 512 px.
 - **Salvar em outro lugar**: implemente a interface `Armazenamento` (`src/armazenamento/tipos.ts`) e escolha-a em
   `conectar`, em `src/estado/gravacao.ts`.
 
