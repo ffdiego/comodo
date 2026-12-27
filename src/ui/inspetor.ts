@@ -45,7 +45,7 @@ import { duplicar, remover, temAltura } from '../acoes/pecas';
 import { $, alvo, esquecerHtml, html } from './dom';
 import { cliqueArmario, digitarArmario, fichaArmario, frenteDoArmario } from './marcenaria';
 import { campoPreco, ligarPrecos, notaPreco } from './precos';
-import { fichaRobo } from './robo';
+import { abrirModulo } from './modulos';
 import { oferta } from './trava';
 import { ABERTURAS, COMODOS, ESTADOS } from './rotulos';
 import { atualizar } from '../estado/loja';
@@ -143,7 +143,7 @@ function fichaItem(i: Item): string {
     : '';
   const preco = temPreco(i) ? `<div class="li"><span>Preço${notaPreco(i)}</span>${campoPreco(i, 'v_preco')}</div>` : '';
   const presa = e.edita && !mexivel(i) ? oferta(donoDe(i)) : '';
-  return `${cabecalho(q.n)}${presa}${ehRobo(i) ? fichaRobo(i) : ''}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${preco}${nota}`;
+  return `${cabecalho(q.n)}${presa}${ehRobo(i) ? '<div class="bt"><button data-a="limpeza" class="forte">Ver quanto ele limpa</button></div>' : ''}<fieldset ${mexivel(i) ? '' : 'disabled'}>${s}</fieldset>${preco}${nota}`;
 }
 
 // ---------- partes da planta ----------
@@ -177,6 +177,12 @@ const FICHAS: Record<ListaPlanta, (o: never) => { titulo: string; campos: string
             `<div class="f d2">${campo('a_x_' + j, 'x', a.x)}${campo('a_y_' + j, 'y', a.y)}${campo('a_l_' + j, 'Largura', a.l)}${campo('a_p_' + j, 'Profund.', a.p)}</div>`,
         )
         .join('') +
+      campo(
+        'e_tomadas',
+        'Tomadas que a obra entrega',
+        c.tomadas ?? '',
+        'min="0" step="1" placeholder="Não informado"',
+      ) +
       '<div class="bt"><button data-a="mais">Somar outro retângulo</button></div>',
   }),
   blocos: (b: Bloco) => ({
@@ -290,6 +296,10 @@ function mudarParte(o: Parte, id: string, v: string): void {
   if (k === 'mat' || k === 'divisa')
     return editar(() => Object.assign(o, { [k]: v || (k === 'divisa' ? 'rua' : undefined) }), '', 'p');
   const n = parseFloat(v);
+  if (k === 'tomadas') {
+    if (v && !(Number.isInteger(n) && n >= 0 && n <= 50)) return;
+    return editar(() => ((o as Comodo).tomadas = v ? n : undefined), id + o.id, 'p');
+  }
   if (!Number.isFinite(n) || Math.abs(n) > 5000) return;
   if (id.startsWith('a_')) {
     const [c, j] = k.split('_') as [keyof Area, string];
@@ -364,11 +374,7 @@ export function ligarInspetor(): void {
     }
     const i = acharItem(sel);
     if (i) {
-      if (a === 'rplanta') {
-        e.vista = '2d';
-        return atualizar();
-      }
-      if (b.dataset.robo) return editar(() => (i.rob = b.dataset.robo));
+      if (a === 'limpeza') return abrirModulo('robo');
       if (b.dataset.arm) return cliqueArmario(i, b.dataset.arm, b.dataset.v ?? '');
       if (c) editar(() => (i.c = +c));
       else if (z) editar(() => (i.z = +z));

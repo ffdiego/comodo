@@ -1,19 +1,23 @@
+import { brilhoDe } from '../pecas';
 import { K } from './partes';
 import { blocos } from './retrogamer';
+import type { Item } from '../../modelo/tipos';
 import { spots, type Modelo, type Pincel } from './pincel';
 
 export const luminarias: Record<string, Modelo> = {
   track: (b, w, d, h, c, i) => {
     b.cx(-w, w, -1.8, 1.8, h - 4, h - 0.5, c);
-    for (const q of spots(i)) {
+    for (const [k, q] of spots(i).entries()) {
+      const aceso = brilhoDe(i as Item, k) > 0;
+      const [luz, m] = aceso ? (['#ffc777', 4] as const) : (['#4a4642', 0] as const);
       b.cx(q - 1, q + 1, -1, 1, h - 12, h - 4, c);
       if (i.m) {
         b.ci(q, 0, h - 24, h - 10, 4, 4, c);
-        b.ci(q, 0, h - 25, h - 24, 3.6, 3.6, '#ffc777', 4);
+        b.ci(q, 0, h - 25, h - 24, 3.6, 3.6, luz, m);
       } else {
         b.cx(q - 4, q + 4, -5, 6, h - 21, h - 9, c);
-        b.cx(q - 3, q + 3, 6, 6.4, h - 20, h - 11, '#ffc777', 4);
-        b.cx(q - 3, q + 3, -1, 6, h - 21.6, h - 21, '#ffc777', 4);
+        b.cx(q - 3, q + 3, 6, 6.4, h - 20, h - 11, luz, m);
+        b.cx(q - 3, q + 3, -1, 6, h - 21.6, h - 21, luz, m);
       }
     }
   },

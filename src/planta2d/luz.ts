@@ -1,4 +1,4 @@
-import { T, lmBase, spots } from '../catalogo';
+import { T, brilhoDe, lmBase, spots } from '../catalogo';
 import { RAD, type Geometria } from '../geometria';
 import type { Item } from '../modelo/tipos';
 
@@ -10,9 +10,13 @@ function focos(i: Item): Foco[] {
     at = (x: number, y: number, r: number) =>
       o.push([i.x + x * Math.cos(a) - y * Math.sin(a), i.y + x * Math.sin(a) + y * Math.cos(a), r]),
     g = Math.sqrt((i.lm || lmBase(i.t)) / lmBase(i.t)),
-    f = Math.max(0.5, Math.min(1.8, g));
+    f = Math.max(0.5, Math.min(1.8, g)) * Math.sqrt(brilhoDe(i));
   if (i.off) return o;
-  if (i.t === 'track') for (const q of spots(i)) at(q, i.m ? 0 : 32, (i.m ? 85 : 95) * f);
+  if (i.t === 'track')
+    spots(i).forEach((q, k) => {
+      const b = brilhoDe(i, k);
+      if (b) at(q, i.m ? 0 : 32, (i.m ? 85 : 95) * Math.max(0.5, Math.min(1.8, g)) * Math.sqrt(b));
+    });
   else if (i.t === 'pend') at(0, 0, 120 * f);
   else if (['globo', 'papel', 'palha'].includes(i.t)) at(0, 0, 130 * f);
   else if (i.t === 'sput') at(0, 0, 180 * f);

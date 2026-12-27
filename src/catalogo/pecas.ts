@@ -424,4 +424,12 @@ export const ehTomada = (i: { t: string }) => !!T[i.t]?.q;
 export const ehInterruptor = (i: { t: string }) => ['int1', 'int2', 'intt', 'dim'].includes(i.t);
 /** Lúmens de fábrica de uma luminária. */
 export const lmBase = (t: string) => T[t]?.o?.lm ?? 800;
+/** Brilho de uma luminária, ou de um spot dela, de 0 a 1. */
+export const brilhoDe = (i: Pick<Item, 'off' | 'br'>, k = 0): number =>
+  i.off ? 0 : Array.isArray(i.br) ? (i.br[k] ?? 0) : (i.br ?? 1);
+/** O mesmo, na média dos spots. */
+export const brilhoMedio = (i: Item): number => {
+  const n = Array.isArray(i.br) ? Math.max(1, i.br.length) : 1;
+  return Array.from({ length: n }, (_, k) => brilhoDe(i, k)).reduce((s, v) => s + v, 0) / n;
+};
 export const wattsBase = (t: string) => T[t]?.o?.pw ?? 0;

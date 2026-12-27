@@ -21,6 +21,11 @@ export const MODULOS: [Modulo, string, string][] = [
   ],
   ['eletrica', 'Elétrica', '<path d="M8 3v5M16 3v5M5 8h14v3a7 7 0 01-14 0zM12 18v3"/>'],
   ['conforto', 'Conforto', '<path d="M10 13.5V5a2 2 0 114 0v8.5a4.5 4.5 0 11-4 0zM12 9v8M17 5h3M17 9h2"/>'],
+  [
+    'robo',
+    'Robô',
+    '<path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 10a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM5 9.5a9.5 9.5 0 0114 0"/>',
+  ],
   ['resumo', 'Resumo', '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>'],
 ];
 export const ESTADOS: Record<EstadoPonto, string> = {
@@ -28,6 +33,9 @@ export const ESTADOS: Record<EstadoPonto, string> = {
   ok: 'Decidida, a instalar',
   existe: 'Já existe no imóvel',
 };
+/** "falta 1 tomada", ou nada quando não falta. */
+export const tomadasFaltando = (n = 0): string =>
+  n ? `${n > 1 ? 'faltam' : 'falta'} ${n} ${n > 1 ? 'tomadas' : 'tomada'}` : '';
 export const ABERTURAS: Record<TipoAbertura, string> = {
   porta: 'Porta',
   janela: 'Janela',

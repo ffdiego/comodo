@@ -10,3 +10,4 @@ export * from './caminhar';
 export * from './figura';
 export * from './grade';
 export * from './robo';
+export * from './doca';

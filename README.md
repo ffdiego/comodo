@@ -30,6 +30,11 @@ publica.
 - **Estilo**: decorações prontas que combinam. Quando um estilo tem todos os cômodos, a barra de cima aplica na casa
   toda de uma vez. Os que não têm (hardware e teclados mecânicos) aparecem só nos cômodos em que existem.
 
+- **Layout**: outro arranjo dos móveis dentro do mesmo estilo e do mesmo cômodo. Por enquanto só o industrial tem mais de
+  um, na sala, no escritório, na suíte e na cozinha. Trocar de layout é como trocar de decoração: a montagem guarda o id.
+- **Cena de luz**: quais spots acendem, e com que brilho, para um uso do cômodo (filme, jantar, café). Aparece em
+  **Decoração** e em **Iluminação**, e só serve para ver: não muda a decoração nem pede para salvar.
+
 O aplicativo vem com três plantas: **Apartamento com sacada**, que abre na primeira visita, **Apartamento sem sacada** e
 **Apartamento térreo**, que se adicionam em **Plantas**. As três têm os mesmos estilos, cada um com os móveis arrumados
 para o espaço dela.
@@ -70,8 +75,10 @@ Medidas em centímetros, `x` para a direita e `y` para baixo. O exemplo completo
   "aberturas": [
     { "id": "p", "tipo": "porta", "parede": "a", "pos": 100, "l": 80, "h": 210, "dobradica": "inicio", "lado": 1 },
   ],
-  // área interna, em um ou mais retângulos (l = largura, p = profundidade)
-  "comodos": [{ "id": "s", "nome": "Sala", "tipo": "sala", "areas": [{ "x": 5, "y": 5, "l": 390, "p": 290 }] }],
+  // área interna, em um ou mais retângulos (l = largura, p = profundidade). tomadas = quantas a obra entrega (opcional)
+  "comodos": [
+    { "id": "s", "nome": "Sala", "tipo": "sala", "tomadas": 3, "areas": [{ "x": 5, "y": 5, "l": 390, "p": 290 }] },
+  ],
   // shaft ou sanca
   "blocos": [],
   // louças e bancadas: x,y é o centro, r o ângulo, t o tipo no catálogo
@@ -131,14 +138,23 @@ aberto, ou fica em pé no lugar mais livre. É só para ver: não entra na decor
 
 ## Robô aspirador
 
-O robô é um móvel do catálogo (Área de serviço), com a base simples ou com a que esvazia o pó. Com ele selecionado, as
-propriedades mostram quanto do piso ele limpa, em quanto tempo, embaixo de que móveis ele não entra e a comparação entre
-modelos. Na planta, verde é o que ele limpa e vermelho é piso livre em que ele não chega.
+O módulo **Robô** mostra quanto do piso um robô aspirador limpa com a decoração que está na tela, em quanto tempo,
+embaixo de que móveis ele não entra e a comparação entre modelos. Na planta, verde é o que ele limpa e vermelho é piso
+livre em que ele não chega. Sem base na decoração, o módulo supõe uma no melhor lugar que achar
+([`src/geometria/doca.ts`](src/geometria/doca.ts)). A base também é um móvel do catálogo, em Área de serviço.
 
 A conta está em [`src/geometria/robo.ts`](src/geometria/robo.ts): divide o piso em quadradinhos de 2 cm, tira o que o
 modelo 3D de cada peça tem abaixo da altura do robô (pés, bases) e segue da base até onde o diâmetro dele passa. O tempo
 é a área limpa vezes 1,2 a 1,6 minuto por m² nos que têm mapa, faixa dos testes do Vacuum Wars. Nos que não têm, vale 2,8
 a 4,3, que é uma estimativa. Os modelos e as medidas deles estão em [`src/catalogo/robos.ts`](src/catalogo/robos.ts).
+
+## Tomadas que faltam
+
+Em **Elétrica**, cada cômodo mostra quantas tomadas a decoração pede, quantas a planta traz (`tomadas`, no cômodo) e
+quantas faltam. Os cartões de **Decoração** mostram o que falta em cada opção. A conta sai dos aparelhos, não dos pontos
+desenhados, que são sugestão: os que ficam a até 1,20 m uns dos outros dividem um ponto, até 1270 VA, e os fortes têm o
+seu. Ela só compara quantidades, porque a posição das tomadas da obra não é conhecida. Está em
+[`src/eletrica/necessidade.ts`](src/eletrica/necessidade.ts).
 
 ## Marcenaria, pedra e vidro
 
@@ -212,6 +228,10 @@ testes/
 - **Trazer mais decorações prontas**: acrescente em `plantas/nome.decoracoes.json`, com o mesmo nome da planta. Cada uma
   é de um cômodo e de um estilo; nas peças, o que faltar vale o do catálogo. Os testes conferem se tudo cabe, se há
   tomada por perto e se dá para chegar à cadeira e à cama. O formato está em `src/prontas.ts`.
+  Para dar outro layout a um estilo, repita `comodo`, `estilo` e `nome` e acrescente `layout`, com o nome dele. O id sai
+  desse nome (`sala/industrial/mesa-para-quatro`), então mudar o nome solta quem já escolheu o layout. `com` aponta o
+  layout de outro cômodo que completa este. Em `cenas`, `luz` leva do id da luminária ao brilho, de 0 a 1: um número, ou
+  um por spot no trilho. A luminária que não está na cena fica apagada.
   Quando um cômodo é igual ao de outra planta, `herda` usa as decorações dela sem copiar, como o térreo faz.
 - **Criar um móvel**: acrescente uma linha em `src/catalogo/pecas.ts` (tipo, nome, medidas) e o modelo 3D em
   `src/catalogo/modelos/`. Os modelos são funções que se ajustam às medidas.

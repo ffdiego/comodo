@@ -63,6 +63,8 @@ export interface Comodo {
   areas: Area[];
   /** se dá para pôr ar-condicionado; sem isso, vale o costume para o tipo de cômodo */
   ar?: boolean;
+  /** quantas tomadas a obra entrega nele, sem contar o ponto do ar; sem isso, ninguém informou */
+  tomadas?: number;
 }
 export interface Bloco extends Area {
   id: string;
@@ -161,6 +163,8 @@ export interface Item extends Peca {
   k?: number;
   pw?: number;
   off?: boolean;
+  /** brilho da cena de luz, de 0 a 1: um para a peça toda ou um por spot. Como `off`, é só teste */
+  br?: number | number[];
   // elétrica
   va?: number;
   /** id do circuito */
@@ -193,6 +197,11 @@ export interface DecoracaoPadrao extends Decoracao {
   nome?: string;
 }
 
+/** Cena de luz de um cômodo, para lâmpadas inteligentes: brilho de cada luminária pelo id. A que falta fica apagada. */
+export interface CenaLuz {
+  n: string;
+  luz: Record<string, number | number[]>;
+}
 /** Decoração de um cômodo só. Na pintura, as chaves são sempre `parede@comodo`. */
 export interface DecoracaoComodo {
   nome: string;
@@ -202,11 +211,16 @@ export interface DecoracaoComodo {
   piso: Piso;
   acab: Record<string, string>;
   itens: Item[];
+  cenas?: CenaLuz[];
 }
 /** Vem com a planta e não muda. O mesmo `estilo` em todos os cômodos vira uma opção para a casa toda. */
 export interface Pronta extends DecoracaoComodo {
   id: string;
   estilo: string;
+  /** nome do arranjo dos móveis, quando o estilo tem mais de um para o cômodo. O primeiro não tem */
+  layout?: string;
+  /** layout de outro cômodo que completa este */
+  com?: string;
 }
 /** Criada pela pessoa a partir de uma pronta. */
 export interface Minha extends DecoracaoComodo {
@@ -255,6 +269,6 @@ export interface Dados {
 }
 export type Colecao = keyof Dados;
 
-export type Modulo = 'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'conforto' | 'resumo';
+export type Modulo = 'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'conforto' | 'robo' | 'resumo';
 /** [id da peça, texto, id da abertura] */
 export type Aviso = [string, string, string?];

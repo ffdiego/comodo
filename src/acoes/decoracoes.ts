@@ -1,6 +1,7 @@
 import { trocar, trocarMontagem } from '../estado/historico';
 import { marcar } from '../estado/gravacao';
 import { atualizar, colecao, decoracaoDo, e, montagem, planta, prontasDo } from '../estado/loja';
+import { nomeDe } from '../modelo/comodos';
 import { copia, novoId } from '../modelo/texto';
 import { enquadrar } from '../ui/vistas';
 
@@ -26,23 +27,23 @@ export const estilosDaCasa = (): [string, string][] =>
 /** Estilo que está em todos os cômodos, ou '' quando a casa está misturada. */
 export function estiloAtual(): string {
   const { comodos } = planta();
-  return estilosDaCasa().find(([s]) => comodos.every((c) => decoracaoDo(c.id).id === `${c.id}/${s}`))?.[0] ?? '';
+  return estilosDaCasa().find(([s]) => comodos.every((c) => decoracaoDo(c.id).d.estilo === s))?.[0] ?? '';
 }
 export function aplicarEstilo(estilo: string): void {
   if (!estilosDaCasa().some(([s]) => s === estilo)) return;
-  trocar(() =>
-    trocarMontagem({ comodos: Object.fromEntries(planta().comodos.map((c) => [c.id, `${c.id}/${estilo}`])) }),
-  );
+  // o cômodo que já está no estilo fica com o layout que tem
+  const id = (c: string) => (decoracaoDo(c).d.estilo === estilo ? decoracaoDo(c).id : `${c}/${estilo}`);
+  trocar(() => trocarMontagem({ comodos: Object.fromEntries(planta().comodos.map((c) => [c.id, id(c.id)])) }));
 }
 
 /** Cria uma cópia da decoração do cômodo, que é da pessoa e pode mudar, e abre o cômodo para editar. */
 export function editarCopia(comodo: string): void {
   const { id, d, minha } = decoracaoDo(comodo);
   const novo = novoId('d');
-  const { piso, acab, itens } = copia(d);
+  const { piso, acab, itens, cenas } = copia(d);
   trocar(() => {
     e.dados.decoracoes[novo] = {
-      nome: `${minha ? 'Cópia de ' : 'Meu '}${d.nome}`.slice(0, 60),
+      nome: `${minha ? 'Cópia de ' : 'Meu '}${nomeDe(d)}`.slice(0, 60),
       planta: e.planta,
       comodo,
       ord: Date.now(),
@@ -50,6 +51,7 @@ export function editarCopia(comodo: string): void {
       piso,
       acab,
       itens,
+      ...(cenas && { cenas }),
     };
     marcar('decoracoes', novo);
     por(comodo, novo);

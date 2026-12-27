@@ -45,14 +45,14 @@
     {"id":"j5","tipo":"janela","nome":"Janela da área de serviço","parede":"s1","pos":800,"l":99,"peitoril":110,"h":105}
   ],
   "comodos": [
-    {"id":"sala","nome":"Sala","tipo":"sala","ar":false,"areas":[{"x":0,"y":0,"l":379,"p":270},{"x":379,"y":0,"l":160,"p":125}]},
+    {"id":"sala","nome":"Sala","tipo":"sala","tomadas":3,"ar":false,"areas":[{"x":0,"y":0,"l":379,"p":270},{"x":379,"y":0,"l":160,"p":125}]},
     {"id":"circ","nome":"Circulação","tipo":"circulacao","areas":[{"x":0,"y":270,"l":120,"p":100}]},
-    {"id":"coz","nome":"Cozinha e serviço","tipo":"cozinha","areas":[{"x":379,"y":125,"l":160,"p":454}]},
+    {"id":"coz","nome":"Cozinha e serviço","tipo":"cozinha","tomadas":5,"areas":[{"x":379,"y":125,"l":160,"p":454}]},
     {"id":"var","nome":"Varanda","tipo":"varanda","areas":[{"x":-140,"y":0,"l":130,"p":270}]},
-    {"id":"suite","nome":"Suíte","tipo":"quarto","areas":[{"x":-380,"y":280,"l":240,"p":299},{"x":-140,"y":280,"l":130,"p":90}]},
-    {"id":"bs","nome":"Banheiro da suíte","tipo":"banheiro","areas":[{"x":-130,"y":379,"l":120,"p":200}]},
-    {"id":"bc","nome":"Banheiro social","tipo":"banheiro","areas":[{"x":0,"y":379,"l":120,"p":200}]},
-    {"id":"q2","nome":"Escritório","tipo":"quarto","areas":[{"x":130,"y":280,"l":240,"p":299}]}
+    {"id":"suite","nome":"Suíte","tipo":"quarto","tomadas":2,"areas":[{"x":-380,"y":280,"l":240,"p":299},{"x":-140,"y":280,"l":130,"p":90}]},
+    {"id":"bs","nome":"Banheiro da suíte","tipo":"banheiro","tomadas":1,"areas":[{"x":-130,"y":379,"l":120,"p":200}]},
+    {"id":"bc","nome":"Banheiro social","tipo":"banheiro","tomadas":1,"areas":[{"x":0,"y":379,"l":120,"p":200}]},
+    {"id":"q2","nome":"Escritório","tipo":"quarto","tomadas":2,"areas":[{"x":130,"y":280,"l":240,"p":299}]}
   ],
   "blocos": [
     {"id":"b1","tipo":"shaft","nome":"Shaft da varanda","x":-150,"y":-10,"l":70,"p":50},

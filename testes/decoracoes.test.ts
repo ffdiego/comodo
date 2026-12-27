@@ -2,8 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { T, ehInterruptor } from '../src/catalogo';
 import { conferirEletrica } from '../src/eletrica';
 import { base, conferir, derivar, hit, poly } from '../src/geometria';
-import { assinatura, juntar, repartir } from '../src/modelo/comodos';
+import { assinatura, juntar, nomeDe, repartir } from '../src/modelo/comodos';
 import { migrar } from '../src/modelo/migrar';
+import { limparMinha } from '../src/modelo/validacao';
 import type { Item, Peca, Ponto, Pronta, Versao } from '../src/modelo/tipos';
 import { plantaIncluida } from '../src/plantas';
 import { colecaoDe } from '../src/prontas';
@@ -23,7 +24,7 @@ function preparar(id: string) {
     p.comodos.every((c) => feitas.some((d) => d.comodo === c.id && d.estilo === s)),
   );
   const casaDe = (estilo: string) =>
-    juntar(Object.fromEntries(feitas.filter((d) => d.estilo === estilo).map((d) => [d.comodo, d]))).casa;
+    juntar(Object.fromEntries(feitas.filter((d) => d.estilo === estilo && !d.layout).map((d) => [d.comodo, d]))).casa;
   return { p, G: derivar(p), prontas, estilos, circuitos, feitas, faixaEm, daCasa, casaDe };
 }
 type Preparada = ReturnType<typeof preparar>;
@@ -88,7 +89,7 @@ describe.each([
   const { p, G, prontas, circuitos, feitas, faixaEm, daCasa, casaDe } = casa;
   test(`cada cômodo tem pelo menos ${minimo}, com nomes diferentes`, () => {
     for (const c of p.comodos) {
-      const nomes = feitas.filter((d) => d.comodo === c.id).map((d) => d.nome);
+      const nomes = feitas.filter((d) => d.comodo === c.id).map(nomeDe);
       expect(nomes.length, c.nome).toBeGreaterThanOrEqual(minimo);
       expect(new Set(nomes).size, c.nome).toBe(nomes.length);
     }
@@ -116,7 +117,9 @@ describe.each([
     expect(conferir(G, itens, faixaEm(itens))).toEqual([]);
     expect(conferirEletrica(G, itens, circuitos)).toEqual([]);
   });
-  const quartos = feitas.filter((d) => ['q1', 'q2', 'suite'].includes(d.comodo) && !primeiros.includes(d.estilo));
+  const quartos = feitas.filter(
+    (d) => ['q1', 'q2', 'suite'].includes(d.comodo) && (d.layout || !primeiros.includes(d.estilo)),
+  );
   test.each(quartos.map((d): [string, Pronta] => [d.id, d]))('%s deixa chegar à cadeira e à cama', (_, d) => {
     const L = alcancaveis(casa, d);
     expect(L.length).toBeGreaterThan(0);
@@ -169,6 +172,59 @@ test.each([
       L.some((q) => Math.hypot(q[0] - x, q[1] - y) < 40),
       nome,
     ).toBe(true);
+});
+
+describe('layouts, o mesmo estilo com outro arranjo', () => {
+  const { p, G, prontas, feitas, faixaEm } = comSacada;
+  const layouts = feitas.filter((d) => d.layout);
+  test('ficam junto de uma decoração sem layout, com as mesmas cores', () => {
+    expect(layouts.length).toBeGreaterThan(0);
+    for (const d of layouts) {
+      const primeiro = prontas.find((q) => q.id === `${d.comodo}/${d.estilo}`)!;
+      expect(prontas.indexOf(primeiro)).toBeLessThan(prontas.indexOf(d));
+      expect([d.nome, d.piso, d.acab]).toEqual([primeiro.nome, primeiro.piso, primeiro.acab]);
+      if (d.com) expect(prontas.map((q) => q.id)).toContain(d.com);
+    }
+  });
+  const daSala = layouts.filter((d) => d.comodo === 'sala').map((d): [string, Pronta] => [d.layout!, d]);
+  test.each(daSala)('sala, %s: dá para passar, a TV fica no meio do sofá e o sofá tem três lugares', (_, d) => {
+    const L = alcancaveis(comSacada, d);
+    for (const [x, y] of [
+      [419, 100],
+      [60, 245],
+      [25, 185],
+    ] as Ponto[])
+      expect(L.some((q) => Math.hypot(q[0] - x, q[1] - y) < 40)).toBe(true);
+    const um = (t: string) => d.itens.find((i) => i.t === t)!;
+    expect(um('tvp').x).toBe(um('sofa3').x);
+  });
+  test('qualquer combinação de layouts cabe na casa', () => {
+    const opcoes = (c: string) => feitas.filter((d) => d.comodo === c && d.estilo === 'industrial');
+    for (const sala of opcoes('sala'))
+      for (const coz of opcoes('coz')) {
+        const partes = Object.fromEntries(p.comodos.map((c) => [c.id, opcoes(c.id)[0]!]));
+        const { itens } = juntar({ ...partes, sala, coz }).casa;
+        expect(conferir(G, itens, faixaEm(itens))).toEqual([]);
+      }
+  });
+  test('as cenas só citam luminárias da própria decoração, com um brilho por spot', () => {
+    for (const d of feitas)
+      for (const c of d.cenas ?? [])
+        for (const [id, v] of Object.entries(c.luz)) {
+          const i = d.itens.find((q) => q.id === id);
+          expect(T[i?.t ?? '']?.mod, `${d.id}, ${c.n}, ${id}`).toBe('luz');
+          if (Array.isArray(v)) expect(v).toHaveLength(i!.s!);
+        }
+  });
+  test('a cópia da pessoa guarda as cenas', () => {
+    const d = layouts.find((q) => q.cenas)!;
+    expect(limparMinha({ ...d, planta: 'x' })!.cenas).toEqual(d.cenas);
+  });
+  test('a cena de luz não conta como mudança', () => {
+    const d = layouts[0]!;
+    const itens = d.itens.map((i) => ({ ...i, br: 0.3, off: true }));
+    expect(assinatura({ ...d, itens })).toBe(assinatura(d));
+  });
 });
 
 describe('versões antigas, da casa toda', () => {

@@ -77,6 +77,8 @@ interface Estado {
   andando: boolean;
   /** o que o módulo de conforto simula */
   conforto: Ajustes & { estacao: Estacao };
+  /** modelo de robô aspirador que se compara enquanto a casa não tem um */
+  robo: string;
   G: Geometria;
 }
 
@@ -125,6 +127,7 @@ export const e: Estado = {
   pintado: '',
   andando: false,
   conforto: { ...AJUSTES, estacao: 'verao' },
+  robo: '',
   G: derivar(dados.plantas[PLANTA_INICIAL]!),
 };
 
@@ -150,7 +153,7 @@ export const minhasDo = (comodo: string): [string, Minha][] =>
     .filter(([, m]) => m.planta === e.planta && m.comodo === comodo)
     .sort((a, b) => a[1].ord - b[1].ord);
 /** Decoração montada em um cômodo. Sem escolha, ou se a escolhida sumiu, vale a primeira pronta. */
-export function decoracaoDo(comodo: string): { id: string; d: DecoracaoComodo; minha: boolean } {
+export function decoracaoDo(comodo: string): { id: string; d: DecoracaoComodo & Partial<Pronta>; minha: boolean } {
   const id = comodo ? montagem().comodos[comodo] : idFora();
   const m = id ? e.dados.decoracoes[id] : undefined;
   if (m && m.planta === e.planta && m.comodo === comodo) return { id: id!, d: m, minha: true };
@@ -162,6 +165,11 @@ export function decoracaoDo(comodo: string): { id: string; d: DecoracaoComodo; m
 /** O cômodo está com uma decoração da pessoa, que pode mudar? */
 export const livre = (comodo: string): boolean => decoracaoDo(comodo).minha;
 export const donoDe = (i: Item): string => e.dono.get(i.id) ?? '';
+/** Estilo da decoração do cômodo. O da pessoa é o da pronta de que ela partiu. */
+export function estiloDo(comodo: string): string {
+  const { d } = decoracaoDo(comodo);
+  return d.estilo ?? prontasDo(comodo).find((p) => p.id === (d as Minha).de)?.estilo ?? '';
+}
 /** A peça pode ser mexida agora? */
 export const mexivel = (i: Item | undefined): boolean => !!i && e.edita && livre(donoDe(i));
 

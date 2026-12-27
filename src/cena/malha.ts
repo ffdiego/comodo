@@ -1,4 +1,4 @@
-import { BRANCA, M, PISOS, T, cor, corDaTinta, lmBase, recorteDaObra, spots, tintaDaFace } from '../catalogo';
+import { BRANCA, M, brilhoDe, PISOS, T, cor, corDaTinta, lmBase, recorteDaObra, spots, tintaDaFace } from '../catalogo';
 import type { Pincel } from '../catalogo/modelos';
 import {
   BARRA,
@@ -111,9 +111,13 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
       id = k;
     },
     zero = () => lugar(0, 0, 0, 0, 0);
+  /** luminária apagada: o que brilharia nela fica cinza */
+  let apagada = false;
+  const CINZA = rgb('#4a4642');
   const pt = (x: number, y: number, z: number): Ponto3 => [ox + x * co - y * si, oy + x * si + y * co, oz + z],
     nr = (x: number, y: number, z: number): Ponto3 => [x * co - y * si, x * si + y * co, z];
   const face = (a: Ponto3, b: Ponto3, c: Ponto3, d: Ponto3, n: Ponto3, k: number[], m: number) => {
+    if (apagada && (m === 4 || m === 5)) [k, m] = [CINZA, 0];
     for (const q of [a, b, c, a, c, d]) V.push(...pt(...q), ...nr(...n), ...k, m, id);
   };
   const cx: Pincel['cx'] = (x0, x1, y0, y1, z0, z1, hex, m = 0, topo) => {
@@ -429,7 +433,9 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     if (!k) k = 100 + (i.id === sel ? 1 : 0);
     if (i.id === sel) selId = k;
     lugar(i.x, i.y, z, i.r, k);
+    apagada = t.mod === 'luz' && !!i.off;
     if (!oculta && !deCostas(E, i, longe)) M[i.t]!(b, w, d, h, cor(i.c ?? t.c), i);
+    apagada = false;
     if (t.mod === 'eletrica' && modo === 'eletrica') {
       // destaque do módulo elétrico
       const s = i.st === 'existe' ? '#37c978' : i.st === 'ok' ? '#ffd24a' : '#ff9d4d';
@@ -443,9 +449,10 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
     const pw = (i.lm || lmBase(i.t)) / lmBase(i.t),
       kv = i.k || 2700,
       q = kv < 4000 ? Math.max(0, (kv - 2700) / 2600) : Math.min(1, 0.5 + (kv - 4000) / 5000);
+    let forca = brilhoDe(i);
     const luz = (x: number, y: number, zz: number, I: number, al: number, dir?: Ponto3 | null, ab?: number | null) => {
       const p = pt(x, y, zz);
-      luzes.push({ p, I: I * pw, al, d: dir ? nr(...dir) : [0, 0, -1], ab: ab ?? -1, q, f: 0 });
+      luzes.push({ p, I: I * pw * forca, al, d: dir ? nr(...dir) : [0, 0, -1], ab: ab ?? -1, q, f: 0 });
       brilho.push(...p, ab == null ? 70 : 34);
     };
     if (i.t === 'track') {
@@ -454,6 +461,10 @@ export function construir(E: EstadoCena, limites: Limites, longe: Longe): Malha 
         l = Math.hypot(0.5, 0.87),
         ref = Math.max(1, S.length / n);
       for (let u = 0; u < n; u++) {
+        // com mais de 5 spots, cada luz da cena vale por um grupo deles
+        const grupo = S.map((_, q) => q).filter((q) => Math.floor((q * n) / S.length) === u);
+        forca = grupo.reduce((s, q) => s + brilhoDe(i, q), 0) / grupo.length;
+        if (!forca) continue;
         const x = -w + (i.w * (u + 0.5)) / n,
           v = (4 / S.length) * ref;
         if (i.m) luz(x, 0, h - 25, 3.6 * v, 17000, [0, 0, -1], 0.74);

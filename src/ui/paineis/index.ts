@@ -30,8 +30,10 @@ import { cliqueConforto, ligarConforto, mudarConforto, painelConforto } from './
 import { painelEletrica } from './eletrica';
 import { painelLuz } from './luz';
 import { painelMoveis } from './moveis';
+import { aplicarCena } from './cenas';
 import { painelPintura } from './pintura';
 import { painelPlanta } from './planta';
+import { cliqueRobo, painelRobo } from './robo';
 import { mudarSol } from './sol';
 import { csv, linhas, painelResumo } from './resumo';
 
@@ -43,6 +45,7 @@ const PAINEIS: Record<Modulo, () => string> = {
   luz: painelLuz,
   eletrica: painelEletrica,
   conforto: painelConforto,
+  robo: painelRobo,
   resumo: painelResumo,
 };
 const painel = $('painel');
@@ -63,6 +66,7 @@ function acender(qual?: string, cena?: string): void {
   const f = () => {
     for (const i of itens()) {
       if (moduloDe(i.t) !== 'luz') continue;
+      if (!qual || i.id === qual) delete i.br;
       if (!qual) i.off = cena === '0' || (cena === 'a' && !INDIRETAS.includes(i.t));
       else if (i.id === qual) i.off = !i.off;
     }
@@ -151,7 +155,7 @@ export function ligarPaineis(): void {
     const b = alvo(ev, 'button');
     if (!b) return;
     const d = b.dataset;
-    if (cliqueEstilo(b) || cliqueConforto(b)) return;
+    if (cliqueRobo(b) || cliqueEstilo(b) || cliqueConforto(b)) return;
     if (d.add) {
       // com um cômodo aproximado a peça vai para o meio dele; senão, para o meio do que está na tela
       const [x, y] = e.foco || e.vista === '3d' ? [] : centro2d();
@@ -174,6 +178,7 @@ export function ligarPaineis(): void {
       pegarFerramenta(d.f as Ferramenta);
     } else if (d.corte) escolherCorte(e.corte === d.corte ? '' : d.corte);
     else if (d.bloco) novoBloco(d.bloco as Bloco['tipo']);
+    else if (d.cenade != null) aplicarCena(d.cenade, d.qual ?? '');
     else if (d.liga || d.cena) acender(d.liga, d.cena);
     else if (d.cx)
       editar(() => {

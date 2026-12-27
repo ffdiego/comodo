@@ -1,4 +1,4 @@
-import { T, cor, divisoes, ehArmario, spots } from '../catalogo';
+import { T, brilhoDe, cor, divisoes, ehArmario, spots } from '../catalogo';
 import { FOLGA_AR } from '../geometria';
 import type { Item } from '../modelo/tipos';
 import { simbolo } from './simbolos';
@@ -121,11 +121,11 @@ export function peca(i: Item): string {
     s =
       `<rect x="${x - 8}" y="${y - 12}" width="${w + 16}" height="${d + 24}" fill="transparent"/>` +
       R(x, y, w, d, c, 1);
-    for (const q of spots(i))
+    for (const [k, q] of spots(i).entries())
       s += i.m
         ? `<circle cx="${q}" r="6" fill="${c}" stroke="#fff" stroke-width="1.5"/>`
         : R(q - 4, -2, 8, 16, c, 2) +
-          `<rect x="${q - 4}" y="12" width="8" height="3" fill="${i.off ? '#8a8d99' : '#ffc766'}"/>`;
+          `<rect x="${q - 4}" y="12" width="8" height="3" fill="${brilhoDe(i, k) ? '#ffc766' : '#8a8d99'}"/>`;
   } else if (t === 'cord') {
     s = `<rect x="${x}" y="${y - 10}" width="${w}" height="${d + 20}" fill="transparent"/><path d="M${x} 0H${-x}" stroke="${c}" stroke-width="1.5"/>`;
     for (let q = x + 10; q < -x; q += 22)

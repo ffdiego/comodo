@@ -2,6 +2,7 @@ import { T } from '../catalogo';
 import { limparArmario } from './marcenaria';
 import {
   FORMATO_PLANTA,
+  type CenaLuz,
   type Circuito,
   type Decoracao,
   type DecoracaoPadrao,
@@ -108,6 +109,8 @@ export function validar(v: unknown): string[] {
     if (!TIPOS_COMODO.includes(c.tipo as string))
       e.push(`Cômodo ${c.id}: "tipo" precisa ser ${TIPOS_COMODO.join(', ')}`);
     if (c.ar != null && typeof c.ar !== 'boolean') e.push(`Cômodo ${c.id}: "ar" precisa ser true ou false`);
+    if (c.tomadas != null && !(Number.isInteger(c.tomadas) && (c.tomadas as number) >= 0))
+      e.push(`Cômodo ${c.id}: "tomadas" precisa ser um número inteiro`);
     if (!Array.isArray(c.areas) || !c.areas.length) e.push(`Cômodo ${c.id}: falta "areas"`);
     else for (const a of c.areas) nums(objeto(a) ? a : {}, ['x', 'y', 'l', 'p'], `Cômodo ${c.id}`);
   });
@@ -134,6 +137,7 @@ export function validar(v: unknown): string[] {
   return e;
 }
 
+const brilho = (v: unknown): boolean => numero(v) || (Array.isArray(v) && v.every(numero));
 function limparItem(v: unknown): Item | null {
   if (!objeto(v) || typeof v.id !== 'string' || typeof v.t !== 'string') return null;
   const t = T[v.t];
@@ -147,6 +151,7 @@ function limparItem(v: unknown): Item | null {
     i.arm = limparArmario(i.arm);
     if (!i.arm) delete i.arm;
   }
+  if (i.br != null && !brilho(i.br)) delete i.br;
   if (i.cmd != null) i.cmd = Array.isArray(i.cmd) ? i.cmd.filter((q) => typeof q === 'string') : [];
   return i as unknown as Item;
 }
@@ -180,6 +185,13 @@ export function limparDecoracao(v: unknown): Decoracao {
     circuitos: limparCircuitos(o.circuitos),
   };
 }
+const limparCenas = (v: unknown): CenaLuz[] =>
+  (Array.isArray(v) ? v : [])
+    .filter((c) => objeto(c) && typeof c.n === 'string' && objeto(c.luz))
+    .map(
+      (c) =>
+        ({ n: c.n, luz: Object.fromEntries(Object.entries(c.luz as Solto).filter(([, q]) => brilho(q))) }) as CenaLuz,
+    );
 /** Decoração de um cômodo, feita pela pessoa. null quando não dá para saber de onde ela é. */
 export function limparMinha(v: unknown): Minha | null {
   if (!objeto(v) || typeof v.planta !== 'string' || typeof v.comodo !== 'string') return null;
@@ -193,6 +205,8 @@ export function limparMinha(v: unknown): Minha | null {
     itens: limparItens(v.itens),
   };
   if (typeof v.de === 'string') m.de = v.de;
+  const cenas = limparCenas(v.cenas);
+  if (cenas.length) m.cenas = cenas;
   return m;
 }
 export function limparMontagem(v: unknown): Montagem {
