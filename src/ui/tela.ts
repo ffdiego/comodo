@@ -17,7 +17,6 @@ import {
   faixa,
   itens,
   limparFerramentas,
-  planta,
   type Vista,
 } from '../estado/loja';
 import { esc } from '../modelo/texto';
@@ -86,7 +85,6 @@ export function tela(): void {
   const { vista, modo } = e;
   document.body.classList.toggle('ver', !e.edita);
   // barra do alto
-  $('titulo').textContent = planta().nome || 'Planta';
   const estilo = estiloAtual();
   const opcoes = estilosDaCasa();
   escolha('estilo', estilo ? opcoes : [['', 'Misturada'], ...opcoes], estilo);
