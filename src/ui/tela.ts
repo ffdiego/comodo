@@ -26,9 +26,9 @@ import { $, alvo, confirmar, html } from './dom';
 import { ligarSol, mostrarSol } from './sol';
 import { recadoTrava } from './trava';
 import { mostrarInspetor } from './inspetor';
-import { abrirModulo } from './modulos';
+import { abrirAnalises, abrirModulo } from './modulos';
 import { mostrarPainel } from './paineis';
-import { DICAS, MODULOS, tomadasFaltando } from './rotulos';
+import { DICAS, MODULOS, ehAnalise, tomadasFaltando } from './rotulos';
 import { cena, desenharVistas, enquadrar, girar, svg } from './vistas';
 
 export const pequeno = matchMedia('(max-width:820px)');
@@ -96,7 +96,7 @@ export function tela(): void {
     $('mods'),
     MODULOS.map(
       ([k, n, s]) =>
-        `<button data-m="${k}" aria-pressed="${k === modo}"><svg viewBox="0 0 24 24">${s}</svg>${n}</button>`,
+        `<button data-m="${k}" aria-pressed="${k === (ehAnalise(modo) ? 'analises' : modo)}"><svg viewBox="0 0 24 24">${s}</svg>${n}</button>`,
     ).join(''),
   );
   // barra das vistas
@@ -148,6 +148,7 @@ export function ligarTela(): void {
   clique('mods', (ev) => {
     const b = alvo(ev, 'button');
     if (!b) return;
+    if (b.dataset.m === 'analises') return abrirAnalises();
     const m = b.dataset.m as Modulo;
     abrirModulo(m);
     if (m === 'planta' && pequeno.matches && e.vista === '3d') {
