@@ -5,9 +5,6 @@
   body {
     grid-template-columns: 76px 300px minmax(0, 1fr);
   }
-  #descartar {
-    padding-inline: 8px;
-  }
   body:has(#salvar:not([hidden])) #save {
     display: none;
   }
@@ -47,15 +44,7 @@
   }
   #estilo {
     width: 100%;
-  }
-  #menu {
-    font-size: 0;
-    width: 44px;
-    padding: 0;
-  }
-  #menu::after {
-    content: '⋯';
-    font-size: 22px;
+    padding-inline: 8px 4px;
   }
   #save {
     font-size: 13px;
@@ -90,6 +79,16 @@
   }
   #barra > * {
     flex: none;
+  }
+  #barra select {
+    max-width: 130px;
+  }
+  /* os ícones antes, para caberem mais sem rolar */
+  #corte {
+    order: 1;
+  }
+  .ic {
+    min-width: 44px;
   }
   #faixasol {
     flex-wrap: nowrap;

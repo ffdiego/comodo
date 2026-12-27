@@ -37,7 +37,7 @@ function conteudo(): string {
     '<h3>Exportar esta planta</h3><p class="nota">Gera um arquivo .planta.json com a casa. Serve de cópia de segurança e de modelo para outras plantas.</p>' +
     '<div class="bt"><button data-exp="base">Só a planta</button><button data-exp="tudo">Planta com esta decoração</button></div>';
   if (!e.edita)
-    return `<h2>Plantas</h2><div class="lib">${plantas}</div>${exportar}<p class="nota">Toque em Editar para importar ou mudar.</p>`;
+    return `<h2>Plantas</h2><div class="lib">${plantas}</div>${exportar}<p class="nota">Toque no lápis para importar ou mudar.</p>`;
   return (
     `<h2>Plantas</h2><div class="lib">${plantas}</div>` +
     (faltam ? `<h3>Prontas para adicionar</h3><div class="lib">${faltam}</div>` : '') +

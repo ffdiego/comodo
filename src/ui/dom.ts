@@ -1,3 +1,5 @@
+import { mostrarBalao } from './balao';
+
 export const $ = <E extends HTMLElement = HTMLElement>(id: string): E => document.getElementById(id) as E;
 
 const anterior = new WeakMap<Element, string>();
@@ -47,8 +49,9 @@ export const esquecerHtml = (el: Element): void => void anterior.delete(el);
 export const alvo = <E extends Element = HTMLButtonElement>(ev: Event, seletor: string): E | null =>
   ev.target instanceof Element ? ev.target.closest<E>(seletor) : null;
 
-/** Mostra um recado no botão por um instante. */
+/** Mostra um recado no botão por um instante. O botão que é só um ícone mostra no balão. */
 export function recado(b: HTMLElement, t: string): void {
+  if (b.matches('.ic')) return mostrarBalao(b, t, 1800);
   const antes = (b.dataset.antes ??= b.textContent ?? '');
   b.textContent = t;
   setTimeout(() => {

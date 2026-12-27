@@ -57,6 +57,9 @@
   flex: 0 1 auto;
 }
 .ic {
+  flex: none;
+  display: grid;
+  place-items: center;
   padding: 6px 9px;
 }
 .ic svg {
@@ -68,6 +71,26 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+#topo #descartar[data-certeza] {
+  background: #c9253a;
+}
+#passa:not(.tem) .para,
+#passa.tem .toca {
+  display: none;
+}
+#balao {
+  position: fixed;
+  z-index: 10;
+  width: max-content;
+  max-width: calc(100vw - 12px);
+  background: #10153a;
+  color: #fff;
+  border: 1px solid #ffffff40;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  pointer-events: none;
 }
 #menucx {
   position: fixed;

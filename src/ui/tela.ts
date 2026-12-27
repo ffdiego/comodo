@@ -110,7 +110,7 @@ export function tela(): void {
   $('pessoa').hidden = vista === '2d' || e.andando;
   apertado('medir', !!e.medida);
   apertado('andar', e.andando);
-  $('andar').textContent = e.andando ? 'Sair do passeio' : 'Andar';
+  $('andar').ariaLabel = e.andando ? 'Sair do passeio' : 'Andar pela casa';
   $('andar').hidden = !cena || !e.G.comodos.length;
   $('mira').hidden = $('alavanca').hidden = !e.andando;
   $('girar').hidden = $('muros').hidden = vista === '2d' || e.andando || !!acharCorte(e.corte);
