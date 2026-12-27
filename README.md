@@ -186,6 +186,21 @@ dia típico, de 15 em 15 minutos, até a casa entrar no ritmo:
 
 Serve para comparar opções. Os fatores de cortina, película e vento são valores usuais, e ninguém mediu a casa.
 
+## Conta de luz
+
+O módulo **Conta de luz** estima o gasto do mês em cada estação, por aparelho, e deixa trocar o uso: horas de ar e de
+ventilador por cômodo, minutos de banho, horas de computador e assim por diante. A conta está em
+[`src/energia/`](src/energia):
+
+- **Aparelhos** (`conta.ts`): computador, TV, luzes e aparelhos de cozinha saem da decoração. Geladeira, máquina de lavar
+  e ventilador entram sempre. Os tempos de uso sugeridos são suposições.
+- **Ar-condicionado**: o calor que ele tira vem da simulação do conforto, em um dia típico, dividido pela eficiência do
+  aparelho (IDRS, da etiqueta). Só entram os cômodos que aceitam ar. Para o que não aceita, a tela compara o ar dos
+  quartos, de portas abertas, com um ventilador.
+- **Tarifa** (`tarifa.ts`): residencial da Energisa MS, com impostos. Para outra distribuidora, troque o valor na tela.
+
+O que a pessoa informa fica na montagem da planta, em `conta`, só com o que é diferente do sugerido.
+
 ## Orçamento
 
 O **Resumo** soma o preço dos móveis, eletros e luminárias, na casa toda e por cômodo, e cada decoração mostra o total
@@ -206,6 +221,7 @@ src/
   catalogo/         peças por classe, com medidas; modelos 3D em modelos/
   sol/              posição do sol, cidades e entrada de luz pelas aberturas
   conforto/         clima, materiais e temperatura dos cômodos
+  energia/          tarifa e consumo de cada aparelho
   eletrica/         regras e sugestão de pontos
   cena/             vista 3D em WebGL: malha, sombras e câmera
   planta2d/         planta em SVG

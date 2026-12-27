@@ -211,7 +211,11 @@ export function limparMinha(v: unknown): Minha | null {
 }
 export function limparMontagem(v: unknown): Montagem {
   const o: Solto = objeto(v) ? v : {};
+  const conta = Object.entries(objeto(o.conta) ? o.conta : {}).filter(
+    (q): q is [string, number] => numero(q[1]) && q[1] >= 0,
+  );
   return {
+    ...(conta.length ? { conta: Object.fromEntries(conta) } : {}),
     comodos: Object.fromEntries(
       Object.entries(objeto(o.comodos) ? o.comodos : {}).filter((q): q is [string, string] => typeof q[1] === 'string'),
     ),

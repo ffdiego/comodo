@@ -45,7 +45,7 @@ let chave = '';
 let casa: Casa;
 let contas = new Map<string, unknown>();
 /** Só refaz as contas quando muda algo que esquenta ou esfria a casa. */
-function atual(): Casa {
+export function casaTermica(): Casa {
   const agora = itens()
     .map((i) =>
       i.t === 'ar' || T[i.t]?.sol != null
@@ -62,7 +62,8 @@ function atual(): Casa {
   }
   return casa;
 }
-function lembrada<X>(k: unknown[], f: () => X): X {
+/** Conta que só é refeita quando a casa muda. */
+export function lembrada<X>(k: unknown[], f: () => X): X {
   const t = JSON.stringify(k);
   if (!contas.has(t)) contas.set(t, f());
   return contas.get(t) as X;
@@ -317,7 +318,7 @@ function doComodo(c: Casa, id: string): string {
 
 /** Módulo Conforto: temperatura com e sem ar-condicionado, por estação. */
 export function painelConforto(): string {
-  const c = atual();
+  const c = casaTermica();
   return e.foco ? doComodo(c, e.foco) : daCasa(c);
 }
 export function cliqueConforto(b: HTMLElement): boolean {
