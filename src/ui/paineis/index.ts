@@ -23,7 +23,9 @@ import {
 import { novoId } from '../../modelo/texto';
 import type { Bloco, Construcao, Modulo, Piso } from '../../modelo/tipos';
 import { $, alvo, copiar, esquecerHtml, html, htmlVivo, recado } from '../dom';
+import { abrirModulo } from '../modulos';
 import { ligarPrecos } from '../precos';
+import { ANALISES, ehAnalise } from '../rotulos';
 import { centro2d } from '../vistas';
 import { cliqueEstilo, digitarEstilo, painelEstilo } from './estilo';
 import { cliqueConforto, ligarConforto, mudarConforto, painelConforto } from './conforto';
@@ -35,7 +37,7 @@ import { aplicarCena } from './cenas';
 import { painelPintura } from './pintura';
 import { painelPlanta } from './planta';
 import { cliqueRobo, painelRobo } from './robo';
-import { mudarSol } from './sol';
+import { mudarSol, painelSol } from './sol';
 import { csv, linhas, painelResumo } from './resumo';
 
 const PAINEIS: Record<Modulo, () => string> = {
@@ -45,12 +47,19 @@ const PAINEIS: Record<Modulo, () => string> = {
   moveis: painelMoveis,
   luz: painelLuz,
   eletrica: painelEletrica,
+  sol: painelSol,
   conforto: painelConforto,
   conta: painelConta,
   robo: painelRobo,
   resumo: painelResumo,
 };
 const painel = $('painel');
+
+/** Abas das análises, no alto do painel de cada uma. */
+const abas = (): string =>
+  ehAnalise(e.modo)
+    ? `<div class="abas" role="group" aria-label="Análises">${ANALISES.map(([k, n]) => `<button id="aba-${k}" data-m="${k}" aria-pressed="${k === e.modo}">${n}</button>`).join('')}</div>`
+    : '';
 
 export function mostrarPainel(): void {
   const chave = e.modo + e.edita + (['estilo', 'conforto'].includes(e.modo) ? e.foco : '');
@@ -59,7 +68,7 @@ export function mostrarPainel(): void {
     painel.dataset.m = chave;
     esquecerHtml(painel);
   }
-  (['estilo', 'resumo', 'conta'].includes(e.modo) ? htmlVivo : html)(painel, PAINEIS[e.modo]());
+  (['estilo', 'resumo', 'conta'].includes(e.modo) ? htmlVivo : html)(painel, abas() + PAINEIS[e.modo]());
 }
 
 const INDIRETAS = ['lamp', 'stand', 'led', 'ledb', 'cord', 'arand'];
@@ -158,6 +167,7 @@ export function ligarPaineis(): void {
     const b = alvo(ev, 'button');
     if (!b) return;
     const d = b.dataset;
+    if (d.m) return abrirModulo(d.m as Modulo);
     if (cliqueRobo(b) || cliqueEstilo(b) || cliqueConforto(b)) return;
     if (d.add) {
       // com um cômodo aproximado a peça vai para o meio dele; senão, para o meio do que está na tela

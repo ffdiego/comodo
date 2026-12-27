@@ -6,6 +6,7 @@ import type { Item, Ponto3 } from '../modelo/tipos';
 import { lugarDa } from '../sol/cidades';
 import { diaDoAno, ladoDo, nascerEPor, norteDa, paraOSol, posicaoDoSol } from '../sol/posicao';
 import { $, html } from './dom';
+import { abrirModulo } from './modulos';
 
 /** Primeira e última hora do controle: do nascer ao pôr do sol, em passos de cinco minutos. */
 function limites(): [number, number] {
@@ -118,10 +119,8 @@ export function ligarSol(): void {
     if (b.id === 'passa') return passar();
     if (b.dataset.dia) e.data = `${e.data.slice(0, 4)}-${b.dataset.dia}`;
     if (b.id === 'ajustesol') {
-      e.modo = 'luz';
-      e.sel = null;
-      atualizar();
-      $('ajustes').scrollIntoView({ block: 'start' });
+      abrirModulo('sol');
+      $('lado').scrollTop = 0;
       return;
     }
     atualizar();

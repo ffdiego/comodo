@@ -4,6 +4,7 @@ import { esc, hora } from '../../modelo/texto';
 import { CIDADES, lugarDa } from '../../sol/cidades';
 import { fachadas, solDoDia, type Fachada, type SolNaAbertura } from '../../sol/incidencia';
 import { LADOS, azimuteDe, diaDoAno, ladoDo, norteDa } from '../../sol/posicao';
+import { titulo } from './partes';
 
 /** Abertura que a pessoa reconhece: a varanda, a porta de vidro ou a maior janela. */
 function principal(): Fachada | undefined {
@@ -23,9 +24,8 @@ function doDia(): SolNaAbertura[] {
   return feito.L;
 }
 
-/** Parte do módulo Iluminação: cidade, norte e quando bate sol em cada abertura. */
+/** Aba Sol, das Análises: cidade, norte e quando bate sol em cada abertura. */
 export function painelSol(): string {
-  if (!e.sol) return '<p class="nota">Para ver a luz natural, aperte Sol, em cima da planta.</p>';
   const p = planta();
   const lugar = lugarDa(p);
   const f = principal();
@@ -34,7 +34,10 @@ export function painelSol(): string {
   const lado = f ? ladoDo(azimuteDe(f.fora, norteDa(p))) : '';
   const cidades = CIDADES.some((c) => c.nome === lugar.nome) ? CIDADES : [lugar, ...CIDADES];
   return (
-    `<h3 id="ajustes">Sol</h3>` +
+    titulo('Sol', 'A que horas o sol entra por cada abertura. Mude o dia e a hora em cima da planta.') +
+    (e.sol
+      ? ''
+      : '<p class="nota">O sol está apagado no desenho. Para ver a luz dele, aperte Sol, em cima da planta.</p>') +
     (p.norte == null
       ? '<p class="nota alerta">Esta planta não diz onde fica o norte. Por enquanto, supus que ele é o alto do desenho. Escolha abaixo para que lado a casa olha.</p>'
       : '') +

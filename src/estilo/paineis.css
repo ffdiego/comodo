@@ -95,6 +95,26 @@ label.lin {
   border-radius: 5px;
   border: 1px solid var(--mute);
 }
+/* abas das análises */
+.abas {
+  display: flex;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.abas button {
+  flex: 1 0 auto;
+  background: none;
+  color: inherit;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  padding: 6px 4px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.abas button[aria-pressed='true'] {
+  border-color: var(--sun);
+  font-weight: 600;
+}
 .chips {
   display: flex;
   flex-wrap: wrap;
