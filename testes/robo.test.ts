@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { ROBOS, roboDe } from '../src/catalogo';
 import { criar } from '../src/acoes/criar';
-import { derivar, limpar } from '../src/geometria';
+import { derivar, hit, limpar, lugarDaBase, poly } from '../src/geometria';
 import type { Item } from '../src/modelo/tipos';
+import { juntar } from '../src/modelo/comodos';
 import { plantaIncluida } from '../src/plantas';
+import { colecaoDe } from '../src/prontas';
 import { itensDoEstilo } from './exemplo';
 
 const G = derivar(plantaIncluida('apartamento-com-sacada'));
@@ -55,5 +57,30 @@ describe('robô aspirador', () => {
       expect(R.limpo / R.livre, r.nome).toBeGreaterThan(0.85);
       expect(R.minutos[0] > 60, r.nome).toBe(!r.mapa);
     }
+  });
+});
+
+describe('lugar sugerido para a base', () => {
+  test('nas três plantas há um lugar de onde o robô limpa quase todo o piso livre', { timeout: 60000 }, () => {
+    for (const id of ['apartamento-com-sacada', 'apartamento-sem-varanda', 'apartamento-terreo']) {
+      const p = plantaIncluida(id);
+      const g = derivar(p);
+      const { prontas, estilos } = colecaoDe(id, p);
+      for (const s of ['industrial', 'minimalista', 'vazio']) {
+        expect(estilos[s]).toBeDefined();
+        const L = prontas.filter((d) => d.estilo === s);
+        if (L.length < p.comodos.length) continue;
+        const { itens } = juntar(Object.fromEntries(L.map((d) => [d.comodo, d]))).casa;
+        const i = lugarDaBase(g, itens, criar('robo'), s40c);
+        expect(i, `${id} ${s}`).not.toBeNull();
+        const R = limpar(g, [...itens, i!], i!, s40c);
+        expect(R.limpo / R.livre, `${id} ${s}`).toBeGreaterThan(0.6);
+      }
+    }
+  });
+  test('a base não atrapalha nenhuma porta', () => {
+    const itens = itensDoEstilo('industrial');
+    const i = lugarDaBase(G, itens, criar('robo'), s40c)!;
+    for (const v of G.vaos) if (v.porta) expect(hit(poly(i), v.porta.arco), v.ab.nome).toBe(false);
   });
 });

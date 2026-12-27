@@ -136,9 +136,10 @@ aberto, ou fica em pé no lugar mais livre. É só para ver: não entra na decor
 
 ## Robô aspirador
 
-O robô é um móvel do catálogo (Área de serviço), com a base simples ou com a que esvazia o pó. Com ele selecionado, as
-propriedades mostram quanto do piso ele limpa, em quanto tempo, embaixo de que móveis ele não entra e a comparação entre
-modelos. Na planta, verde é o que ele limpa e vermelho é piso livre em que ele não chega.
+O módulo **Robô** mostra quanto do piso um robô aspirador limpa com a decoração que está na tela, em quanto tempo,
+embaixo de que móveis ele não entra e a comparação entre modelos. Na planta, verde é o que ele limpa e vermelho é piso
+livre em que ele não chega. Sem base na decoração, o módulo supõe uma no melhor lugar que achar
+([`src/geometria/doca.ts`](src/geometria/doca.ts)). A base também é um móvel do catálogo, em Área de serviço.
 
 A conta está em [`src/geometria/robo.ts`](src/geometria/robo.ts): divide o piso em quadradinhos de 2 cm, tira o que o
 modelo 3D de cada peça tem abaixo da altura do robô (pés, bases) e segue da base até onde o diâmetro dele passa. O tempo

@@ -12,7 +12,7 @@ import { desenhar } from '../planta2d/desenhar';
 import { $ } from './dom';
 import { giroDe } from './giro';
 import { bussola2d, bussola3d, solAgora, solDaCena } from './sol';
-import { roboEscolhido } from '../estado/robo';
+import { baseSugerida, roboEscolhido } from '../estado/robo';
 
 export const svg = document.getElementById('svg') as unknown as SVGSVGElement;
 export const cv = $<HTMLCanvasElement>('iso');
@@ -29,9 +29,8 @@ export function visao3d(): Visao {
   if (e.andando) return { G: e.G, itens: itens(), soLuz: [] };
   const c = acharCorte(e.corte);
   const v = c ? cortar(e.G, itens(), c) : visao2d();
-  if (!e.pessoa) return v;
-  const quem = figura(v.G, v.itens);
-  return quem ? { ...v, itens: [...v.itens, quem] } : v;
+  const quem = e.pessoa && figura(v.G, v.itens);
+  return { ...v, itens: [...v.itens, ...baseSugerida(), ...(quem ? [quem] : [])] };
 }
 /** Última vista desenhada, para o que é clicado nela. */
 let mostrada: Visao = { G: e.G, itens: [], soLuz: [] };
@@ -97,7 +96,7 @@ export function desenharVistas(refaz = true): void {
       desenhar(
         {
           G: v.G,
-          itens: v.itens,
+          itens: [...v.itens, ...baseSugerida()],
           cortes: cortes().filter((c) => (modo === 'planta' && !e.foco) || c.id === e.corte || c.id === sel),
           corte: e.corte,
           sel,

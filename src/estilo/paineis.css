@@ -536,3 +536,15 @@ fieldset[disabled] #armf [data-vao] {
   font-size: 13px;
   opacity: 0.8;
 }
+.legrobo i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  border-radius: 3px;
+  background: #0f9f8f;
+}
+.legrobo i.nao {
+  margin-left: 12px;
+  background: #e5344a;
+}
