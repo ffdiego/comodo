@@ -536,3 +536,22 @@ fieldset[disabled] #armf [data-vao] {
   font-size: 13px;
   opacity: 0.8;
 }
+
+/* tomadas de um cômodo: a linha abre a lista do que liga em cada uma */
+.tom {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.tom summary {
+  font-weight: inherit;
+  list-style: none;
+}
+.tom ul {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+  font-size: 14px;
+}
+.tom .li small::after {
+  content: ' ▾';
+}

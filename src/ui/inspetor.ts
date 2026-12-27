@@ -177,6 +177,12 @@ const FICHAS: Record<ListaPlanta, (o: never) => { titulo: string; campos: string
             `<div class="f d2">${campo('a_x_' + j, 'x', a.x)}${campo('a_y_' + j, 'y', a.y)}${campo('a_l_' + j, 'Largura', a.l)}${campo('a_p_' + j, 'Profund.', a.p)}</div>`,
         )
         .join('') +
+      campo(
+        'e_tomadas',
+        'Tomadas que a obra entrega',
+        c.tomadas ?? '',
+        'min="0" step="1" placeholder="Não informado"',
+      ) +
       '<div class="bt"><button data-a="mais">Somar outro retângulo</button></div>',
   }),
   blocos: (b: Bloco) => ({
@@ -290,6 +296,10 @@ function mudarParte(o: Parte, id: string, v: string): void {
   if (k === 'mat' || k === 'divisa')
     return editar(() => Object.assign(o, { [k]: v || (k === 'divisa' ? 'rua' : undefined) }), '', 'p');
   const n = parseFloat(v);
+  if (k === 'tomadas') {
+    if (v && !(Number.isInteger(n) && n >= 0 && n <= 50)) return;
+    return editar(() => ((o as Comodo).tomadas = v ? n : undefined), id + o.id, 'p');
+  }
   if (!Number.isFinite(n) || Math.abs(n) > 5000) return;
   if (id.startsWith('a_')) {
     const [c, j] = k.split('_') as [keyof Area, string];

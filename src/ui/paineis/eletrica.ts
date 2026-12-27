@@ -1,6 +1,6 @@
 import { T, ehTomada, moduloDe, wattsBase } from '../../catalogo';
-import { doComodo, minimo } from '../../eletrica';
-import { e, casa, itens, mexivel } from '../../estado/loja';
+import { doComodo, minimo, tomadasDe } from '../../eletrica';
+import { e, casa, itens, mexivel, planta } from '../../estado/loja';
 import { dec, esc } from '../../modelo/texto';
 import type { Circuito } from '../../modelo/tipos';
 import { grade, soVer, titulo, travaDoFoco } from './partes';
@@ -15,6 +15,36 @@ const carga = (c: Circuito) =>
         .filter((i) => moduloDe(i.t) === 'luz' && !['lamp', 'stand'].includes(i.t))
         .reduce((s, i) => s + (i.pw || wattsBase(i.t)), 0)
     : 0);
+/** O que a decoração pede em cada cômodo, comparado com o que a planta traz. */
+function necessidade(): string {
+  const L = e.G.comodos.map((c) => ({ c, t: tomadasDe(c, doComodo(e.G, itens(), c)) }));
+  const informa = L.some(({ t }) => t.tem != null);
+  const concreto = planta().construcao?.internas === 'concreto';
+  const linhas = L.filter(({ t }) => t.precisa || t.tem != null).map(({ c, t }) => {
+    const traz = t.tem == null ? 'a planta não informa' : `a planta traz ${t.tem}`;
+    const conta = t.precisa ? `precisa de ${t.precisa}, ${traz}` : traz;
+    const estado =
+      t.faltam == null || !t.precisa
+        ? ''
+        : `<span class="${t.faltam ? 'mau' : 'bom'}">${t.faltam ? `${t.faltam > 1 ? 'faltam' : 'falta'} ${t.faltam}` : 'suficiente'}</span>`;
+    const linha = `<div class="li"><span>${esc(c.nome)}<small>${conta}</small></span>${estado || '<span></span>'}</div>`;
+    if (!t.precisa) return linha;
+    const pontos = t.pontos.map(
+      (p) =>
+        `<li>${p.itens.map((i) => esc(i.n)).join(', ')}${p.a > 10 ? `, ${p.a} A` : ''}${p.so ? ', só dela' : ''}</li>`,
+    );
+    return `<details class="tom"><summary>${linha}</summary><ul>${pontos.join('')}</ul></details>`;
+  });
+  if (!linhas.length) return '';
+  return (
+    `<h3>Tomadas por cômodo</h3>${linhas.join('')}` +
+    `<p class="nota" style="margin-top:8px">Aparelhos próximos dividem uma tomada dupla ou régua; os fortes têm a sua. O ar-condicionado tem ponto próprio e não entra.${informa ? ' A posição das tomadas da planta ainda está a definir: se ficarem longe dos aparelhos, pode faltar mais.' : ''}${
+      concreto && L.some(({ t }) => t.faltam)
+        ? ' Parede de concreto não se corta: a tomada a mais iria por canaleta ou eletroduto aparente. Confirme antes com a construtora.'
+        : ''
+    }</p>`
+  );
+}
 /** Módulo Elétrica: pontos por cômodo, circuitos e catálogo. */
 export function painelEletrica(): string {
   const E = itens().filter((i) => moduloDe(i.t) === 'eletrica'),
@@ -26,14 +56,16 @@ export function painelEletrica(): string {
     ) +
     (e.edita ? travaDoFoco() : soVer) +
     `<div class="leg"><span><i style="background:#c2410c"></i>sugestão</span><span><i style="background:#2447c6"></i>decidida</span><span><i style="background:#0f8a4c"></i>já existe</span></div><p class="nota" style="margin-top:6px">Triângulo vazio é tomada baixa, meio cheio é média, cheio é alta. A linha tracejada liga o interruptor à luz.</p>` +
-    `<div class="bt ed"><button id="esug" class="forte">Sugerir o que falta</button>${sg ? `<button id="elimpa">Tirar ${sg} ${sg > 1 ? 'sugestões' : 'sugestão'}</button>` : ''}</div>` +
-    `<h3>Tomadas por cômodo</h3>${e.G.comodos
+    `<div class="bt ed"><button id="esug" class="forte">Sugerir pontos</button>${sg ? `<button id="elimpa">Tirar ${sg} ${sg > 1 ? 'sugestões' : 'sugestão'}</button>` : ''}</div>` +
+    `${necessidade()}<details><summary>Pontos desenhados e mínimo da norma</summary>${e.G.comodos
       .map((c) => {
         const n = doComodo(e.G, itens(), c).filter(ehTomada).length,
           [m, r] = minimo(c);
         return `<div class="li"><span>${esc(c.nome)}<small>${r}</small></span><span class="${n >= m ? 'bom' : 'mau'}">${n} de ${m}</span></div>`;
       })
-      .join('')}<p class="nota" style="margin-top:8px">Mínimo da NBR 5410. Tomada dupla conta como um ponto.</p>` +
+      .join(
+        '',
+      )}<p class="nota" style="margin-top:8px">Mínimo da NBR 5410. Tomada dupla conta como um ponto.</p></details>` +
     `<h3>Circuitos</h3>${
       casa()
         .circuitos.map((c) => {

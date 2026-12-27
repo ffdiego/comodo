@@ -1,5 +1,5 @@
 import { moduloDe } from '../catalogo';
-import { conferirEletrica, doComodo } from '../eletrica';
+import { conferirEletrica, doComodo, tomadasDe } from '../eletrica';
 import { comodoDaPeca, conferir } from '../geometria';
 import { editavel } from '../acoes/pecas';
 import { escolherCorte } from '../acoes/cortes';
@@ -28,7 +28,7 @@ import { ligarSol, mostrarSol } from './sol';
 import { recadoTrava } from './trava';
 import { mostrarInspetor } from './inspetor';
 import { mostrarPainel } from './paineis';
-import { DICAS, MODULOS } from './rotulos';
+import { DICAS, MODULOS, tomadasFaltando } from './rotulos';
 import { cena, desenharVistas, enquadrar, girar, svg } from './vistas';
 
 export const pequeno = matchMedia('(max-width:820px)');
@@ -41,9 +41,14 @@ export function conferirTudo(): void {
         (c) => c.tipo !== 'varanda' && c.area > 1.5 && !doComodo(G, itens(), c).some((i) => moduloDe(i.t) === 'luz'),
       )
       .map((c) => ['', c.nome + ' está sem luminária (mostro uma luz provisória)']);
+  const tomadas = (): Aviso[] =>
+    G.comodos.flatMap((c): Aviso[] => {
+      const falta = tomadasFaltando(tomadasDe(c, doComodo(G, itens(), c)).faltam);
+      return falta ? [['', `${c.nome}: ${falta}`]] : [];
+    });
   e.avisos =
     modo === 'eletrica'
-      ? conferirEletrica(G, itens(), casa().circuitos)
+      ? [...tomadas(), ...conferirEletrica(G, itens(), casa().circuitos)]
       : modo === 'luz'
         ? semLuz()
         : modo === 'moveis'
