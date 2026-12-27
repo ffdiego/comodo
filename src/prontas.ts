@@ -1,7 +1,7 @@
 import { derivar } from './geometria';
 import { criar } from './acoes/criar';
 import { repartir } from './modelo/comodos';
-import { semAcento } from './modelo/texto';
+import { emId } from './modelo/texto';
 import type { CenaLuz, Circuito, Item, Piso, Planta, Pronta } from './modelo/tipos';
 import { limparItens } from './modelo/validacao';
 
@@ -37,7 +37,6 @@ export interface Colecao {
   circuitos: Circuito[];
   prontas: Pronta[];
 }
-const emId = (s: string) => semAcento(s).replace(/[^a-z0-9]+/g, '-');
 /** Decorações que vêm no aplicativo para uma planta. As peças ganham id pelo cômodo e pela posição na lista. */
 function doArquivo(nome: string): Colecao {
   const a = arquivos[`../plantas/${nome}.decoracoes.json`];
