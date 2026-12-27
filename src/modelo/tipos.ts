@@ -233,6 +233,8 @@ export interface Minha extends DecoracaoComodo {
 export interface Montagem {
   comodos: Record<string, string>;
   circuitos: Circuito[];
+  /** o que a pessoa informou para a conta de luz, no lugar do sugerido. As chaves estão em src/energia */
+  conta?: Record<string, number>;
 }
 /** A casa inteira, juntando a decoração de cada cômodo. */
 export interface Casa extends Decoracao {
@@ -269,6 +271,7 @@ export interface Dados {
 }
 export type Colecao = keyof Dados;
 
-export type Modulo = 'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'conforto' | 'robo' | 'resumo';
+export type Modulo =
+  'estilo' | 'planta' | 'pintura' | 'moveis' | 'luz' | 'eletrica' | 'conforto' | 'conta' | 'robo' | 'resumo';
 /** [id da peça, texto, id da abertura] */
 export type Aviso = [string, string, string?];

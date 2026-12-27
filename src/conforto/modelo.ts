@@ -48,6 +48,8 @@ export interface Zona {
   btu: number;
   /** se dá para pôr ar-condicionado */
   ar: boolean;
+  /** se é usado para trabalhar, e não para dormir */
+  trabalho: boolean;
 }
 const RSI = 0.13;
 const RSE = 0.04;
@@ -58,14 +60,19 @@ export const costumaTerAr = (tipo: string): boolean => ['sala', 'quarto', 'escri
 /** O que a planta diz ou, se ela não diz, o costume. */
 export const aceitaAr = (c: Pick<Comodo, 'tipo' | 'ar'>): boolean => c.ar ?? costumaTerAr(c.tipo);
 
+const tem = (itens: Item[], ...t: string[]) => itens.some((i) => t.includes(i.t));
+/** Cômodo de trabalho: tem mesa ou computador, ou a planta diz que é escritório. */
+const temMesa = (tipo: string, itens: Item[]) =>
+  itens.some((i) => T[i.t]?.cl === 'Computador') || tem(itens, 'desk') || tipo === 'escritorio';
+const temCama = (itens: Item[]) => tem(itens, 'bed', 'queen', 'single', 'cbai', 'palet');
+
 function calorInterno(tipo: string, itens: Item[]): number[] {
-  const tem = (...t: string[]) => itens.some((i) => t.includes(i.t));
   const h = Array<number>(24).fill(0);
   const soma = (de: number, ate: number, w: number) => {
     for (let k = de; k !== ate; k = (k + 1) % 24) h[k]! += w;
   };
-  const mesa = itens.some((i) => T[i.t]?.cl === 'Computador') || tem('desk') || tipo === 'escritorio';
-  if (tem('bed', 'queen', 'single', 'cbai', 'palet') || (tipo === 'quarto' && !mesa)) soma(22, 7, 70);
+  const mesa = temMesa(tipo, itens);
+  if (temCama(itens) || (tipo === 'quarto' && !mesa)) soma(22, 7, 70);
   if (mesa) soma(8, 18, 70 + 150); // uma pessoa e o computador
   if (tipo === 'sala') soma(18, 23, 80 + 100); // uma pessoa e a TV
   if (tipo === 'cozinha') {
@@ -119,6 +126,7 @@ export function zonas(G: Geometria, itens: Item[]): Zona[] {
         ganhos: calorInterno(c.tipo, L),
         btu: L.reduce((s, i) => s + (i.t === 'ar' ? (i.btu ?? T.ar!.o!.btu!) : 0), 0),
         ar: aceitaAr(c),
+        trabalho: temMesa(c.tipo, L) && !temCama(L),
       };
     });
   const indice = new Map(Z.map((z, i) => [z.id, i]));

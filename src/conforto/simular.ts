@@ -28,7 +28,7 @@ const DT = 86400 / PASSOS;
 const DIAS = 25; // dias iguais seguidos, até o prédio entrar no ritmo
 const W_POR_BTU = 0.293;
 /** O resto da capacidade vai para tirar umidade do ar. */
-const SENSIVEL = 0.8;
+export const SENSIVEL = 0.8;
 const AR = 1200; // J/K por m³
 
 /** Mudanças para testar "e se". Valem para um cômodo. */
@@ -103,12 +103,13 @@ export interface Opcoes extends Ajustes {
   ar?: { comodo: string; btu: number }[];
   /** cômodo sem ar próprio que recebe o dos outros, com as portas entre eles abertas */
   ate?: string;
+  /** hora em que o ar liga e em que desliga, no lugar de `uso` */
+  horario?: [number, number];
   teste?: Teste;
 }
-export const ligadoEm = (uso: UsoDoAr, hora: number): boolean => {
-  const [de, ate] = HORARIOS[uso];
-  return de < ate ? hora >= de && hora < ate : hora >= de || hora < ate;
-};
+const entre = ([de, ate]: [number, number], hora: number): boolean =>
+  de < ate ? hora >= de && hora < ate : hora >= de || hora < ate;
+export const ligadoEm = (uso: UsoDoAr, hora: number): boolean => entre(HORARIOS[uso], hora);
 
 /** Os cômodos dados e os que se abrem para eles sem porta. Com ar ligado, janelas e portas em volta ficam fechadas. */
 function abertosPara(Z: Zona[], L: number[]): Set<number> {
@@ -168,7 +169,7 @@ export function simular(casa: Casa, estacao: Estacao, o: Opcoes): Resultado {
     for (let s = 0; s < PASSOS; s++) {
       const hora = Math.floor((s * 24) / PASSOS);
       const to = rua[s]!;
-      const ligado = comAparelho.length > 0 && ligadoEm(o.uso, hora);
+      const ligado = comAparelho.length > 0 && entre(o.horario ?? HORARIOS[o.uso], hora);
       const tira = new Float64Array(n);
       // o ar é leve e responde na hora: resolve o equilíbrio entre os cômodos
       for (let volta = 0; volta < 8; volta++)

@@ -27,6 +27,7 @@ import { ligarPrecos } from '../precos';
 import { centro2d } from '../vistas';
 import { cliqueEstilo, digitarEstilo, painelEstilo } from './estilo';
 import { cliqueConforto, ligarConforto, mudarConforto, painelConforto } from './conforto';
+import { ligarConta, mudarConta, painelConta } from './conta';
 import { painelEletrica } from './eletrica';
 import { painelLuz } from './luz';
 import { painelMoveis } from './moveis';
@@ -45,6 +46,7 @@ const PAINEIS: Record<Modulo, () => string> = {
   luz: painelLuz,
   eletrica: painelEletrica,
   conforto: painelConforto,
+  conta: painelConta,
   robo: painelRobo,
   resumo: painelResumo,
 };
@@ -57,7 +59,7 @@ export function mostrarPainel(): void {
     painel.dataset.m = chave;
     esquecerHtml(painel);
   }
-  (e.modo === 'estilo' || e.modo === 'resumo' ? htmlVivo : html)(painel, PAINEIS[e.modo]());
+  (['estilo', 'resumo', 'conta'].includes(e.modo) ? htmlVivo : html)(painel, PAINEIS[e.modo]());
 }
 
 const INDIRETAS = ['lamp', 'stand', 'led', 'ledb', 'cord', 'arand'];
@@ -151,6 +153,7 @@ const BOTOES: Record<string, (b: HTMLButtonElement) => void> = {
 export function ligarPaineis(): void {
   ligarConforto(painel);
   ligarPrecos(painel);
+  ligarConta(painel);
   painel.addEventListener('click', (ev) => {
     const b = alvo(ev, 'button');
     if (!b) return;
@@ -198,7 +201,7 @@ export function ligarPaineis(): void {
     const v = t.value;
     if (mudarSol(t.id, v)) return;
     const circuito = casa().circuitos.find((c) => c.id === (t.dataset.cn ?? t.dataset.cv));
-    if (mudarConforto(t)) return;
+    if (mudarConforto(t) || mudarConta(t)) return;
     const { poear } = t.dataset;
     if (poear) editar(() => (planta().comodos.find((c) => c.id === poear)!.ar = t.checked), '', 'p');
     else if (t.dataset.cons) {

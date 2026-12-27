@@ -21,6 +21,7 @@ export const MODULOS: [Modulo, string, string][] = [
   ],
   ['eletrica', 'Elétrica', '<path d="M8 3v5M16 3v5M5 8h14v3a7 7 0 01-14 0zM12 18v3"/>'],
   ['conforto', 'Conforto', '<path d="M10 13.5V5a2 2 0 114 0v8.5a4.5 4.5 0 11-4 0zM12 9v8M17 5h3M17 9h2"/>'],
+  ['conta', 'Conta de luz', '<path d="M13 2L5 14h6l-1 8 9-12h-6z"/>'],
   [
     'robo',
     'Robô',

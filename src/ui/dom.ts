@@ -35,7 +35,8 @@ function igualar(de: Element, para: ParentNode): void {
       if (!v.isEqualNode(n)) v.replaceWith(n);
       return;
     }
-    for (const a of [...v.attributes]) if (!n.hasAttribute(a.name)) v.removeAttribute(a.name);
+    // o details que a pessoa abriu continua aberto
+    for (const a of [...v.attributes]) if (a.name !== 'open' && !n.hasAttribute(a.name)) v.removeAttribute(a.name);
     for (const a of n.attributes) if (v.getAttribute(a.name) !== a.value) v.setAttribute(a.name, a.value);
     if (v instanceof HTMLInputElement && v.value !== v.defaultValue) v.value = v.defaultValue;
     igualar(v, n);

@@ -567,3 +567,49 @@ fieldset[disabled] #armf [data-vao] {
 .tom .li small::after {
   content: ' ▾';
 }
+
+/* conta de luz: um aparelho por bloco, com a barra do que ele gasta */
+.gasto {
+  border-top: 1px solid var(--line);
+  padding: 10px 0 4px;
+}
+.gasto > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.gasto > i {
+  display: block;
+  height: 5px;
+  min-width: 2px;
+  margin: 6px 0;
+  border-radius: 3px;
+  background: var(--frio);
+}
+.gasto small {
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.gasto .f {
+  align-items: end;
+}
+/* com um campo só, ele fica ao lado do texto */
+.gasto.um {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 8px;
+}
+.gasto.um > div:first-child,
+.gasto.um > i {
+  grid-column: 1/-1;
+}
+.gasto.um .f {
+  display: block;
+  margin: 0 0 6px;
+}
+label.meu input,
+label.meu select {
+  font-weight: 700;
+  border-color: var(--link);
+}
