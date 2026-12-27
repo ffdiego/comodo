@@ -1,13 +1,22 @@
 import type { EstadoPonto, Modulo, TipoAbertura, TipoComodo } from '../modelo/tipos';
 import type { Ferramenta } from '../estado/loja';
 
-export const MODULOS: [Modulo, string, string][] = [
+/** Contas sobre a casa pronta: cada uma é uma aba do botão Análises. */
+export const ANALISES: [Modulo, string][] = [
+  ['sol', 'Sol'],
+  ['conforto', 'Conforto'],
+  ['conta', 'Conta de luz'],
+  ['robo', 'Robô'],
+];
+export const ehAnalise = (m: string): boolean => ANALISES.some(([k]) => k === m);
+/** Botões da barra, na ordem do trabalho: a planta, o que vai nela e o que se confere depois. */
+export const MODULOS: [Modulo | 'analises', string, string][] = [
+  ['planta', 'Planta', '<path d="M3 3h18v18H3zM3 12h7M14 12h7M12 3v5M12 15v6"/>'],
   [
     'estilo',
     'Decoração',
     '<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.6-2.2-.5-1.6.5-2.8 2-2.8H18a3 3 0 003-3c0-5.5-4-10-9-10zM7.5 12h.01M10 7.5h.01M15 7.5h.01"/>',
   ],
-  ['planta', 'Planta', '<path d="M3 3h18v18H3zM3 12h7M14 12h7M12 3v5M12 15v6"/>'],
   ['pintura', 'Pintura', '<path d="M4 4h13v6H4zM17 7h3v5h-9v3M9 15h4v6H9z"/>'],
   [
     'moveis',
@@ -20,13 +29,7 @@ export const MODULOS: [Modulo, string, string][] = [
     '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.3 1 2.5h6c0-1.2.3-1.8 1-2.5A6 6 0 0012 3z"/>',
   ],
   ['eletrica', 'Elétrica', '<path d="M8 3v5M16 3v5M5 8h14v3a7 7 0 01-14 0zM12 18v3"/>'],
-  ['conforto', 'Conforto', '<path d="M10 13.5V5a2 2 0 114 0v8.5a4.5 4.5 0 11-4 0zM12 9v8M17 5h3M17 9h2"/>'],
-  ['conta', 'Conta de luz', '<path d="M13 2L5 14h6l-1 8 9-12h-6z"/>'],
-  [
-    'robo',
-    'Robô',
-    '<path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 10a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM5 9.5a9.5 9.5 0 0114 0"/>',
-  ],
+  ['analises', 'Análises', '<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>'],
   ['resumo', 'Resumo', '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>'],
 ];
 export const ESTADOS: Record<EstadoPonto, string> = {

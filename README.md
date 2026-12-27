@@ -126,10 +126,16 @@ Com o módulo Pintura aberto, o clique pinta a parede da mira. No celular, arras
 O movimento está em [`src/geometria/caminhar.ts`](src/geometria/caminhar.ts), e os controles, em
 [`src/interacao/andar.ts`](src/interacao/andar.ts).
 
+## Análises
+
+**Análises** junta as contas sobre a casa pronta, uma aba para cada: Sol, Conforto, Conta de luz e Robô. O botão volta à
+última aba aberta. A aba Sol acende o sol no desenho, e sair dela devolve a luz de antes. Uma análise nova é mais uma
+entrada em `ANALISES`, em [`src/ui/rotulos.ts`](src/ui/rotulos.ts), e o seu painel em `src/ui/paineis/`.
+
 ## Sol
 
 O botão **Sol** ilumina a casa com o sol de um dia e de uma hora: no 3D, com sombra de paredes, teto e móveis, e na planta,
-como manchas no piso. **Passar o dia** anima do nascer ao pôr do sol. Em **Iluminação** ficam a cidade, o norte e os
+como manchas no piso. **Passar o dia** anima do nascer ao pôr do sol. A aba **Sol**, em **Análises**, tem a cidade, o norte e os
 horários em que entra sol direto por cada abertura. Sem o campo `lugar`, a cidade é a
 capital mais provável pelo fuso do aparelho. Enquanto a planta não traz o campo `norte`, ele é suposto como o alto
 do desenho, e a barra avisa.
@@ -147,9 +153,9 @@ aberto, ou fica em pé no lugar mais livre. É só para ver: não entra na decor
 
 ## Robô aspirador
 
-O módulo **Robô** mostra quanto do piso um robô aspirador limpa com a decoração que está na tela, em quanto tempo,
+A aba **Robô**, em **Análises**, mostra quanto do piso um robô aspirador limpa com a decoração que está na tela, em quanto tempo,
 embaixo de que móveis ele não entra e a comparação entre modelos. Na planta, verde é o que ele limpa e vermelho é piso
-livre em que ele não chega. Sem base na decoração, o módulo supõe uma no melhor lugar que achar
+livre em que ele não chega. Sem base na decoração, a aba supõe uma no melhor lugar que achar
 ([`src/geometria/doca.ts`](src/geometria/doca.ts)). A base também é um móvel do catálogo, em Área de serviço.
 
 A conta está em [`src/geometria/robo.ts`](src/geometria/robo.ts): divide o piso em quadradinhos de 2 cm, tira o que o
@@ -180,7 +186,7 @@ Não são módulos à parte: são classes do catálogo de móveis, para não hav
 
 ## Conforto térmico
 
-O módulo **Conforto** estima a temperatura de cada cômodo por estação, com e sem ar-condicionado, o tamanho do aparelho
+A aba **Conforto**, em **Análises**, estima a temperatura de cada cômodo por estação, com e sem ar-condicionado, o tamanho do aparelho
 em BTU/h e quanto ajudam cortina, película e janela aberta. A conta está em [`src/conforto/`](src/conforto) e repete um
 dia típico, de 15 em 15 minutos, até a casa entrar no ritmo:
 
@@ -197,7 +203,7 @@ Serve para comparar opções. Os fatores de cortina, película e vento são valo
 
 ## Conta de luz
 
-O módulo **Conta de luz** estima o gasto do mês em cada estação, por aparelho, e deixa trocar o uso: horas de ar e de
+A aba **Conta de luz**, em **Análises**, estima o gasto do mês em cada estação, por aparelho, e deixa trocar o uso: horas de ar e de
 ventilador por cômodo, minutos de banho, horas de computador e assim por diante. A conta está em
 [`src/energia/`](src/energia):
 
