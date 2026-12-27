@@ -53,6 +53,15 @@ então quem fechar sem salvar encontra as mudanças na volta, ainda por salvar. 
 Quem usou o aplicativo quando as versões eram da casa toda não perde nada: elas são divididas por cômodo na primeira
 abertura (`src/modelo/migrar.ts`).
 
+## Link
+
+O endereço da página acompanha o que está na tela, para mandar a alguém: `#/planta/estilo/comodo/layout`, como em
+`#/apartamento-com-sacada/industrial/escritorio/mesa-no-meio`. Com a casa toda na tela, é `#/planta/estilo`, e os cômodos
+que fogem do estilo vêm depois do `?`. Só as plantas e decorações que vêm no aplicativo entram no link, porque as da
+pessoa ficam no navegador dela. Quem abre vê a decoração como uma mudança por salvar: nada do que tinha se perde. O
+formato está em [`src/modelo/link.ts`](src/modelo/link.ts), e quem abre e atualiza, em
+[`src/acoes/link.ts`](src/acoes/link.ts).
+
 ## O arquivo da planta
 
 Medidas em centímetros, `x` para a direita e `y` para baixo. O exemplo completo é

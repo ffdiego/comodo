@@ -1,6 +1,7 @@
 import './estilo/index.css';
 import { copia } from './modelo/texto';
 import type { Colecao, Modulo } from './modelo/tipos';
+import { atualizarEndereco, ligarLink } from './acoes/link';
 import { conectar, pendentes } from './estado/gravacao';
 import { passosGuardados } from './estado/historico';
 import { aoMudar, e, montar, planta, recalcular, type Vista } from './estado/loja';
@@ -67,7 +68,13 @@ function iniciar(d: unknown): void {
   if ((d as Retomada | null)?.modo) retomar(d as Retomada);
   enquadrar();
   tela();
-  void conectar(() => arrastando2d() || arrastando3d(), enquadrar);
+  void conectar(
+    () => arrastando2d() || arrastando3d(),
+    () => {
+      enquadrar();
+      ligarLink();
+    },
+  );
 }
 
 if (pequeno.matches) e.edita = false;
@@ -75,6 +82,7 @@ if (!cena) e.vista = '2d'; // sem WebGL, sobra a planta
 
 aoMudar(tela);
 aoMudar(conferirAndar);
+aoMudar(atualizarEndereco);
 ligarTela();
 ligarPaineis();
 ligarInspetor();

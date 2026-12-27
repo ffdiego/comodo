@@ -30,7 +30,7 @@ function doComodo(c: ComodoG): string {
   const { id, d, minha } = decoracaoDo(c.id);
   const minhas = minhasDo(c.id);
   const atual = minha
-    ? `<label>Nome<input id="dn_nome" maxlength="60" value="${esc(d.nome)}"></label><p class="nota">Esta é sua: mude em Móveis, Pintura, Iluminação e Elétrica.</p><div class="bt">${botaoCopiar(c.id, 'Duplicar')}<button data-excluir="${esc(id)}" class="risco">Excluir</button></div>`
+    ? `<label>Nome<input id="dn_nome" maxlength="60" value="${esc(d.nome)}"></label><p class="nota">Esta é sua: mude em Móveis, Pintura, Iluminação e Elétrica. Ela fica só com você: o link da página leva apenas as prontas.</p><div class="bt">${botaoCopiar(c.id, 'Duplicar')}<button data-excluir="${esc(id)}" class="risco">Excluir</button></div>`
     : `<p class="nota"><b>${esc(nomeDe(d))}.</b> ${esc(d.nota ?? '')} É pronta e não muda: Editar cria uma cópia sua.</p><div class="bt">${botaoCopiar(c.id, 'Editar')}</div>`;
   const cartoes = (L: [string, DecoracaoComodo][], meu: boolean) =>
     `<div class="decos">${L.map(([k, q]) => cartao(c, k, q, meu, k === id)).join('')}</div>`;

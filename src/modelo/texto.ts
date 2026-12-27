@@ -16,6 +16,8 @@ export const semAcento = (s: string): string =>
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
+/** Texto que serve de id e de pedaço de endereço. */
+export const emId = (s: string): string => semAcento(s).replace(/[^a-z0-9]+/g, '-');
 export const copia = <X>(o: X): X => JSON.parse(JSON.stringify(o));
 
 let seq = 0;
