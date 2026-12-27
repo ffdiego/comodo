@@ -1,7 +1,11 @@
 import { BRANCA, tintaDaFace } from '../catalogo';
 import { comodoDaPeca, faces, type Geometria } from '../geometria';
 import { copia } from './texto';
-import type { Casa, Decoracao, DecoracaoComodo, Item, Piso } from './tipos';
+import type { Casa, Pronta, Decoracao, DecoracaoComodo, Item, Piso } from './tipos';
+
+/** Nome completo: o da decoração e o do layout, se ela tiver mais de um. */
+export const nomeDe = (d: DecoracaoComodo & Pick<Partial<Pronta>, 'layout'>): string =>
+  d.layout ? `${d.nome}: ${d.layout}` : d.nome;
 
 /** O que uma decoração põe em um cômodo, sem nome. */
 export type Parte = Pick<DecoracaoComodo, 'piso' | 'acab' | 'itens'>;
@@ -54,7 +58,7 @@ export const separar = (casa: Casa, dono: Map<string, string>, c: string): Parte
 const emOrdem = (o: object) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
 /** Texto que só muda quando a decoração muda. Luz acesa ou apagada é teste, não mudança. */
 export const assinatura = (p: Parte, comIds = true): string => {
-  const fora = comIds ? ['off'] : ['off', 'id', 'cmd'];
+  const fora = comIds ? ['off', 'br'] : ['off', 'br', 'id', 'cmd'];
   const itens = p.itens.map((i) => JSON.stringify(emOrdem(i).filter(([k, v]) => !fora.includes(k) && v != null)));
   return JSON.stringify([p.piso, emOrdem(p.acab), comIds ? itens : itens.sort()]);
 };

@@ -30,6 +30,7 @@ import { cliqueConforto, ligarConforto, mudarConforto, painelConforto } from './
 import { painelEletrica } from './eletrica';
 import { painelLuz } from './luz';
 import { painelMoveis } from './moveis';
+import { aplicarCena } from './cenas';
 import { painelPintura } from './pintura';
 import { painelPlanta } from './planta';
 import { mudarSol } from './sol';
@@ -63,6 +64,7 @@ function acender(qual?: string, cena?: string): void {
   const f = () => {
     for (const i of itens()) {
       if (moduloDe(i.t) !== 'luz') continue;
+      if (!qual || i.id === qual) delete i.br;
       if (!qual) i.off = cena === '0' || (cena === 'a' && !INDIRETAS.includes(i.t));
       else if (i.id === qual) i.off = !i.off;
     }
@@ -174,6 +176,7 @@ export function ligarPaineis(): void {
       pegarFerramenta(d.f as Ferramenta);
     } else if (d.corte) escolherCorte(e.corte === d.corte ? '' : d.corte);
     else if (d.bloco) novoBloco(d.bloco as Bloco['tipo']);
+    else if (d.cenade != null) aplicarCena(d.cenade, d.qual ?? '');
     else if (d.liga || d.cena) acender(d.liga, d.cena);
     else if (d.cx)
       editar(() => {

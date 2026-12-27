@@ -30,6 +30,11 @@ publica.
 - **Estilo**: decorações prontas que combinam. Quando um estilo tem todos os cômodos, a barra de cima aplica na casa
   toda de uma vez. Os que não têm (hardware e teclados mecânicos) aparecem só nos cômodos em que existem.
 
+- **Layout**: outro arranjo dos móveis dentro do mesmo estilo e do mesmo cômodo. Por enquanto só o industrial tem mais de
+  um, na sala, no escritório, na suíte e na cozinha. Trocar de layout é como trocar de decoração: a montagem guarda o id.
+- **Cena de luz**: quais spots acendem, e com que brilho, para um uso do cômodo (filme, jantar, café). Aparece em
+  **Decoração** e em **Iluminação**, e só serve para ver: não muda a decoração nem pede para salvar.
+
 O aplicativo vem com três plantas: **Apartamento com sacada**, que abre na primeira visita, **Apartamento sem sacada** e
 **Apartamento térreo**, que se adicionam em **Plantas**. As três têm os mesmos estilos, cada um com os móveis arrumados
 para o espaço dela.
@@ -212,6 +217,10 @@ testes/
 - **Trazer mais decorações prontas**: acrescente em `plantas/nome.decoracoes.json`, com o mesmo nome da planta. Cada uma
   é de um cômodo e de um estilo; nas peças, o que faltar vale o do catálogo. Os testes conferem se tudo cabe, se há
   tomada por perto e se dá para chegar à cadeira e à cama. O formato está em `src/prontas.ts`.
+  Para dar outro layout a um estilo, repita `comodo`, `estilo` e `nome` e acrescente `layout`, com o nome dele. O id sai
+  desse nome (`sala/industrial/mesa-para-quatro`), então mudar o nome solta quem já escolheu o layout. `com` aponta o
+  layout de outro cômodo que completa este. Em `cenas`, `luz` leva do id da luminária ao brilho, de 0 a 1: um número, ou
+  um por spot no trilho. A luminária que não está na cena fica apagada.
   Quando um cômodo é igual ao de outra planta, `herda` usa as decorações dela sem copiar, como o térreo faz.
 - **Criar um móvel**: acrescente uma linha em `src/catalogo/pecas.ts` (tipo, nome, medidas) e o modelo 3D em
   `src/catalogo/modelos/`. Os modelos são funções que se ajustam às medidas.

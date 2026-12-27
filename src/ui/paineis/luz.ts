@@ -1,7 +1,8 @@
-import { T, lmBase, moduloDe } from '../../catalogo';
+import { T, brilhoMedio, lmBase, moduloDe } from '../../catalogo';
 import { e, itens } from '../../estado/loja';
 import { esc } from '../../modelo/texto';
 import type { Item } from '../../modelo/tipos';
+import { cenasDo } from './cenas';
 import { painelSol } from './sol';
 import { grade, soVer, titulo, travaDoFoco } from './partes';
 
@@ -19,8 +20,8 @@ export function painelLuz(): string {
     e.G.comodos
       .map((c) => {
         const M2 = L.filter((i) => e.G.comodo(i.x, i.y)?.id === c.id),
-          lm = M2.filter((i) => !i.off).reduce((s, i) => s + (i.lm || lmBase(i.t)), 0);
-        return `<h3>${esc(c.nome)}</h3>${M2.map(liga).join('')}<p class="nota">${M2.length ? `${Math.round(lm / c.area)} lm por m² com o que está aceso` : 'Sem luminária'}</p>`;
+          lm = M2.filter((i) => !i.off).reduce((s, i) => s + (i.lm || lmBase(i.t)) * brilhoMedio(i), 0);
+        return `<h3>${esc(c.nome)}</h3>${cenasDo(c.id)}${M2.map(liga).join('')}<p class="nota">${M2.length ? `${Math.round(lm / c.area)} lm por m² com o que está aceso` : 'Sem luminária'}</p>`;
       })
       .join('') +
     `<p class="nota">Regra prática: perto de 100 lm/m² fica aconchegante, 200 a 300 serve para cozinhar e trabalhar. É uma soma simples, não mede a claridade real.</p>` +
