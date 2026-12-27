@@ -63,6 +63,8 @@ export interface Comodo {
   areas: Area[];
   /** se dá para pôr ar-condicionado; sem isso, vale o costume para o tipo de cômodo */
   ar?: boolean;
+  /** quantas tomadas a obra entrega nele, sem contar o ponto do ar; sem isso, ninguém informou */
+  tomadas?: number;
 }
 export interface Bloco extends Area {
   id: string;

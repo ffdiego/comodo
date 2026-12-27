@@ -75,8 +75,10 @@ Medidas em centímetros, `x` para a direita e `y` para baixo. O exemplo completo
   "aberturas": [
     { "id": "p", "tipo": "porta", "parede": "a", "pos": 100, "l": 80, "h": 210, "dobradica": "inicio", "lado": 1 },
   ],
-  // área interna, em um ou mais retângulos (l = largura, p = profundidade)
-  "comodos": [{ "id": "s", "nome": "Sala", "tipo": "sala", "areas": [{ "x": 5, "y": 5, "l": 390, "p": 290 }] }],
+  // área interna, em um ou mais retângulos (l = largura, p = profundidade). tomadas = quantas a obra entrega (opcional)
+  "comodos": [
+    { "id": "s", "nome": "Sala", "tipo": "sala", "tomadas": 3, "areas": [{ "x": 5, "y": 5, "l": 390, "p": 290 }] },
+  ],
   // shaft ou sanca
   "blocos": [],
   // louças e bancadas: x,y é o centro, r o ângulo, t o tipo no catálogo
@@ -145,6 +147,14 @@ A conta está em [`src/geometria/robo.ts`](src/geometria/robo.ts): divide o piso
 modelo 3D de cada peça tem abaixo da altura do robô (pés, bases) e segue da base até onde o diâmetro dele passa. O tempo
 é a área limpa vezes 1,2 a 1,6 minuto por m² nos que têm mapa, faixa dos testes do Vacuum Wars. Nos que não têm, vale 2,8
 a 4,3, que é uma estimativa. Os modelos e as medidas deles estão em [`src/catalogo/robos.ts`](src/catalogo/robos.ts).
+
+## Tomadas que faltam
+
+Em **Elétrica**, cada cômodo mostra quantas tomadas a decoração pede, quantas a planta traz (`tomadas`, no cômodo) e
+quantas faltam. Os cartões de **Decoração** mostram o que falta em cada opção. A conta sai dos aparelhos, não dos pontos
+desenhados, que são sugestão: os que ficam a até 1,20 m uns dos outros dividem um ponto, até 1270 VA, e os fortes têm o
+seu. Ela só compara quantidades, porque a posição das tomadas da obra não é conhecida. Está em
+[`src/eletrica/necessidade.ts`](src/eletrica/necessidade.ts).
 
 ## Marcenaria, pedra e vidro
 

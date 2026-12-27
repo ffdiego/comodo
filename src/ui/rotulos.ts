@@ -33,6 +33,9 @@ export const ESTADOS: Record<EstadoPonto, string> = {
   ok: 'Decidida, a instalar',
   existe: 'Já existe no imóvel',
 };
+/** "falta 1 tomada", ou nada quando não falta. */
+export const tomadasFaltando = (n = 0): string =>
+  n ? `${n > 1 ? 'faltam' : 'falta'} ${n} ${n > 1 ? 'tomadas' : 'tomada'}` : '';
 export const ABERTURAS: Record<TipoAbertura, string> = {
   porta: 'Porta',
   janela: 'Janela',
