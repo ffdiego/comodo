@@ -16,6 +16,6 @@ export const grade = (f: (t: string) => boolean) =>
     .map((k) => cartao(k))
     .join('')}</div>`;
 export const titulo = (t: string, p = '') => `<h2>${t}</h2>${p ? `<p class="nota">${p}</p>` : ''}`;
-export const soVer = '<p class="nota so-ver">Toque em Editar, no alto, para mudar.</p>';
+export const soVer = '<p class="nota so-ver">Toque no lápis, no alto, para mudar.</p>';
 /** Com um cômodo aberto e decoração pronta nele, oferece criar uma cópia para mudar. */
 export const travaDoFoco = () => (e.foco && !livre(e.foco) ? oferta(e.foco) : '');

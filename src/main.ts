@@ -6,6 +6,7 @@ import { conectar, pendentes } from './estado/gravacao';
 import { passosGuardados } from './estado/historico';
 import { aoMudar, e, montar, planta, recalcular, type Vista } from './estado/loja';
 import { lembrar } from './estado/preferencias';
+import { ligarBalao } from './ui/balao';
 import { ligarBiblioteca } from './ui/biblioteca';
 import { ligarComparar } from './ui/comparar';
 import { ligarInspetor } from './ui/inspetor';
@@ -94,6 +95,7 @@ ligarPonteiro3d();
 ligarSoltar();
 ligarAndar();
 ligarTeclado();
+ligarBalao();
 
 const hot = window.claude?.hot;
 hot?.snapshot?.(guardarRetomada);

@@ -68,9 +68,10 @@ export function mostrarSol(): void {
   for (const q of document.querySelectorAll<HTMLElement>('[data-dia]'))
     q.setAttribute('aria-pressed', String(e.data.slice(5) === q.dataset.dia));
   const suposto = planta().norte == null;
-  $('ajustesol').textContent = suposto ? 'Norte suposto. Ajustar' : 'Norte e janelas';
+  $('ajustesol').ariaLabel = suposto ? 'Norte suposto. Ajustar' : 'Norte e janelas';
   $('ajustesol').classList.toggle('tem', suposto);
-  $('passa').textContent = passando ? 'Parar' : 'Passar o dia';
+  $('passa').ariaLabel = passando ? 'Parar' : 'Passar o dia';
+  $('passa').classList.toggle('tem', !!passando);
 }
 
 let passando = 0;
